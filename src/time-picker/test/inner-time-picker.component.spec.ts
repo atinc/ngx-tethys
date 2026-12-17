@@ -175,6 +175,130 @@ describe('ThyInnerTimePickerComponent', () => {
             expect(customMeridiansContainer.innerText).toEqual(customMeridians[0]);
         }));
 
+        it('should keep entered seconds when the bound day changes', fakeAsync(() => {
+            fixtureInstance.showMeridian = false;
+            fixtureInstance.showSeconds = true;
+            fixtureInstance.optionalSeconds = true;
+            fixtureInstance.startDate = new Date('2013-11-05 12:00:30');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            expect(getSecondsContainer().value).toBe('');
+
+            const secondsContainer = getSecondsContainer();
+            secondsContainer.value = '30';
+            dispatchFakeEvent(secondsContainer, 'change');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+
+            fixtureInstance.startDate = new Date('2013-11-06 12:00:30');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            expect(getSecondsContainer().value).toBe('30');
+            expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(true);
+        }));
+
+        it('should restore only seconds when the seconds input is invalid', fakeAsync(() => {
+            fixtureInstance.showMeridian = false;
+            fixtureInstance.showSeconds = true;
+            fixtureInstance.optionalSeconds = true;
+            fixtureInstance.startDate = new Date('2013-11-05 12:00:30');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
+
+            const secondsContainer = getSecondsContainer();
+            secondsContainer.value = '99';
+            dispatchFakeEvent(secondsContainer, 'change');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            expect(getSecondsContainer().value).toBe('30');
+            expect(getSecondsContainer().classList.contains('is-invalid')).toBe(true);
+            expect(getHoursContainer().value).toBe('12');
+            expect(getMinutesContainer().value).toBe('00');
+
+            secondsContainer.value = '30';
+            dispatchFakeEvent(secondsContainer, 'change');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+
+            secondsContainer.value = '99';
+            dispatchFakeEvent(secondsContainer, 'change');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            expect(getSecondsContainer().value).toBe('30');
+            expect(getHoursContainer().value).toBe('12');
+            expect(getMinutesContainer().value).toBe('00');
+            expect(dateChangeSpy).not.toHaveBeenCalledWith(null);
+            expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(true);
+
+            secondsContainer.value = '';
+            dispatchFakeEvent(secondsContainer, 'change');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            secondsContainer.value = '99';
+            dispatchFakeEvent(secondsContainer, 'change');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            expect(getSecondsContainer().value).toBe('00');
+            expect(getSecondsContainer().classList.contains('is-invalid')).toBe(true);
+            expect(getHoursContainer().value).toBe('12');
+            expect(getMinutesContainer().value).toBe('00');
+        }));
+
+        it('should restore minute precision when the seconds input is cleared', fakeAsync(() => {
+            fixtureInstance.showMeridian = false;
+            fixtureInstance.showSeconds = true;
+            fixtureInstance.optionalSeconds = true;
+            fixtureInstance.prefillSeconds = true;
+            fixtureInstance.startDate = new Date('2013-11-05 12:00:30');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            expect(getSecondsContainer().value).toBe('30');
+
+            const secondsContainer = getSecondsContainer();
+            secondsContainer.value = '';
+            dispatchFakeEvent(secondsContainer, 'change');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            expect(getSecondsContainer().value).toBe('');
+            expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(false);
+
+            fixtureInstance.startDate = new Date('2013-11-06 12:00:30');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            expect(getSecondsContainer().value).toBe('');
+            expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(false);
+        }));
+
+        it('should keep seconds empty when the day changes before seconds are entered', fakeAsync(() => {
+            fixtureInstance.showMeridian = false;
+            fixtureInstance.showSeconds = true;
+            fixtureInstance.optionalSeconds = true;
+            fixtureInstance.startDate = new Date('2013-11-05 12:00:30');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+
+            fixtureInstance.startDate = new Date('2013-11-06 12:00:47');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            expect(getSecondsContainer().value).toBe('');
+            expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(false);
+        }));
+
         it('should show custom placeholder when set placeholder', fakeAsync(() => {
             fixture.detectChanges();
             fixtureInstance.showSeconds = true;
@@ -185,7 +309,7 @@ describe('ThyInnerTimePickerComponent', () => {
             const minutesContainer = getMinutesContainer();
             const secondsContainer = getSecondsContainer();
             const defaultPlaceholder = `${hoursContainer.placeholder}:${minutesContainer.placeholder}:${secondsContainer.placeholder}`;
-            expect(defaultPlaceholder).toEqual('HH:MM:SS');
+            expect(defaultPlaceholder).toEqual('HH:MM:ss');
 
             const placeholder = '小时:分钟:秒';
             fixtureInstance.hoursPlaceholder = placeholder.slice(0, 2);
@@ -338,8 +462,8 @@ describe('ThyInnerTimePickerComponent', () => {
             fixture.detectChanges();
             flush();
             fixture.detectChanges();
-            expect(dateChangeSpy).toHaveBeenCalledTimes(3);
-            expect(dateChangeSpy).toHaveBeenCalledWith(null);
+            expect(dateChangeSpy).toHaveBeenCalledTimes(2);
+            expect(getSecondsContainer().value).toBe('02');
         }));
 
         it('should change half day when click meridian btn', fakeAsync(() => {
@@ -463,6 +587,8 @@ describe('ThyInnerTimePickerComponent', () => {
             [showMeridian]="showMeridian"
             [showMinutes]="showMinutes"
             [showSeconds]="showSeconds"
+            [optionalSeconds]="optionalSeconds"
+            [prefillSeconds]="prefillSeconds"
             [meridians]="meridians"
             [hoursPlaceholder]="hoursPlaceholder"
             [minutesPlaceholder]="minutesPlaceholder"
@@ -495,13 +621,17 @@ class ThyTestInnerTimePickerBaseComponent {
 
     showSeconds = false;
 
+    optionalSeconds = false;
+
+    prefillSeconds = false;
+
     meridians: string[] = ['AM', 'PM'];
 
     hoursPlaceholder = 'HH';
 
     minutesPlaceholder = 'MM';
 
-    secondsPlaceholder = 'SS';
+    secondsPlaceholder = 'ss';
 
     hourStep = 1;
 

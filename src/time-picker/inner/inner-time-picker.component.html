@@ -99,7 +99,7 @@
             (wheel)="prevDef($event); changeSeconds(secondsStep() * wheelSign($event), 'wheel')"
             (keydown.ArrowUp)="changeSeconds(secondsStep(), 'key')"
             (keydown.ArrowDown)="changeSeconds(-secondsStep(), 'key')"
-            (change)="updateSeconds($event.target.value)" />
+            (change)="updateSeconds($event.target.value, $event.target)" />
         </td>
       }
       <!-- space between -->

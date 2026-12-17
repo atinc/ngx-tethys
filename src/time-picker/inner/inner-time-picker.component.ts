@@ -64,6 +64,10 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
     readonly showMinutes = input<boolean>(this._config.showMinutes);
     /** show seconds in timePicker */
     readonly showSeconds = input<boolean>(this._config.showSeconds);
+    /** seconds input may stay empty; used when confirming second precision separately */
+    readonly optionalSeconds = input(false);
+    /** when true with optionalSeconds, still render seconds from the bound value */
+    readonly prefillSeconds = input(false);
     /** meridian labels based on locale */
     readonly meridians = input<string[]>(this._config.meridians);
     /** minimum time user can select */
@@ -113,6 +117,10 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
     onTouched = Function.prototype;
 
     private timerPickerSubscription = new Subscription();
+
+    private secondsTouched = false;
+
+    private secondsCleared = false;
 
     constructor() {
         const _cd = this._cd;
@@ -166,6 +174,8 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
 
     changeSeconds(step: number, source: TimeChangeSource = ''): void {
         this.resetValidation();
+        this.secondsTouched = true;
+        this.secondsCleared = false;
         this._store.changeSeconds({ step, source }, this.timeZone());
     }
 
@@ -203,17 +213,29 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
         this._updateTime();
     }
 
-    updateSeconds(seconds: string) {
+    updateSeconds(seconds: string, input?: HTMLInputElement) {
         this.resetValidation();
         this.seconds = seconds;
+        if (this.optionalSeconds() && !seconds.trim()) {
+            this.secondsTouched = false;
+            this.secondsCleared = true;
+        } else if (seconds.trim()) {
+            this.secondsTouched = true;
+            this.secondsCleared = false;
+        }
 
         const isValid = isSecondInputValid(this.seconds) && this.isValidLimit();
 
         if (!isValid) {
+            const currentSeconds = this.currentSecondsText();
+            this.seconds = currentSeconds;
+            this.secondsTouched = true;
+            this.secondsCleared = false;
+            if (input) {
+                input.value = currentSeconds;
+            }
             this.invalidSeconds = true;
             this.isValid.emit(false);
-            this.onChange(null);
-
             return;
         }
 
@@ -235,9 +257,16 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
     }
 
     _updateTime() {
-        const _seconds = this.showSeconds() ? this.seconds : void 0;
         const _minutes = this.showMinutes() ? this.minutes : void 0;
-        if (!isInputValid(this.hours, _minutes, _seconds, this.isPM())) {
+        const secondsForUpdate = this.showSeconds() ? (this.seconds.trim() ? this.seconds : '0') : this.seconds;
+        const secondsForValid = this.showSeconds() ? this.seconds : void 0;
+        if (this.showSeconds() && this.optionalSeconds() && !this.seconds.trim()) {
+            if (!isHourInputValid(this.hours, this.isPM()) || !isMinuteInputValid(this.minutes!) || !this.isValidLimit()) {
+                this.isValid.emit(false);
+                this.onChange(null);
+                return;
+            }
+        } else if (!isInputValid(this.hours, _minutes, secondsForValid, this.isPM()) || !this.isValidLimit()) {
             this.isValid.emit(false);
             this.onChange(null);
 
@@ -248,11 +277,21 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
             {
                 hour: this.hours,
                 minute: this.minutes,
-                seconds: this.seconds,
+                seconds: secondsForUpdate,
                 isPM: this.isPM()
             },
             this.timeZone()
         );
+    }
+
+    hasSecondsValue(): boolean {
+        if (!this.showSeconds()) {
+            return false;
+        }
+        if (this.optionalSeconds()) {
+            return this.seconds.trim() !== '';
+        }
+        return isSecondInputValid(this.seconds);
     }
 
     toggleMeridian(): void {
@@ -271,6 +310,8 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
         if (obj && isValidDate(obj)) {
             this._store.writeValue(parseTime(obj, this.timeZone()));
         } else if (obj == null) {
+            this.secondsTouched = false;
+            this.secondsCleared = false;
             this._store.writeValue(null);
         }
     }
@@ -290,6 +331,14 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
 
     ngOnDestroy(): void {
         this.timerPickerSubscription.unsubscribe();
+    }
+
+    private currentSecondsText(): string {
+        const value = this._store.snapshot.value;
+        if (!value || !isValidDate(value)) {
+            return '';
+        }
+        return padNumber(parseTime(value, this.timeZone()).getUTCSeconds());
     }
 
     private _renderTime(value: string | Date): void {
@@ -317,6 +366,8 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
 
         this.hours = padNumber(_hours);
         this.minutes = padNumber(_value.getMinutes());
-        this.seconds = padNumber(_value.getUTCSeconds());
+        const hideOptionalSeconds =
+            this.showSeconds() && this.optionalSeconds() && (this.secondsCleared || (!this.secondsTouched && !this.prefillSeconds()));
+        this.seconds = hideOptionalSeconds ? '' : padNumber(_value.getUTCSeconds());
     }
 }

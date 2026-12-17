@@ -3,19 +3,39 @@ import { ThyI18nLocale } from 'ngx-tethys/i18n';
 import { SafeAny } from 'ngx-tethys/types';
 import { coerceArray, helpers, TinyDate } from 'ngx-tethys/util';
 import { CompatibleValue, RangeAdvancedValue } from './inner-types';
-import { ThyCompatibleDate, DateEntry, ThyDateGranularity, ThyDateRangeEntry, ThyPanelMode, ThyShortcutValue } from './standard-types';
+import {
+    ThyCompatibleDate,
+    DateEntry,
+    DateWithTime,
+    ThyDateGranularity,
+    ThyDateRangeEntry,
+    ThyPanelMode,
+    ThyShortcutValue
+} from './standard-types';
+
+export function normalizeDateWithTime(with_time: number): DateWithTime {
+    if (with_time === DateWithTime.withSecond) {
+        return DateWithTime.withSecond;
+    }
+    if (with_time === DateWithTime.withMinute || with_time > 0) {
+        return DateWithTime.withMinute;
+    }
+    return DateWithTime.none;
+}
 
 export function transformDateValue(
     value: ThyCompatibleDate | CompatibleValue | number | DateEntry | ThyDateRangeEntry | RangeAdvancedValue | null
 ): {
     value: ThyCompatibleDate | null;
     withTime?: boolean;
+    dateWithTime?: DateWithTime;
     flexibleDateGranularity?: ThyDateGranularity;
 } {
     if (!value) {
         return { value: null };
     }
     let withTime;
+    let dateWithTime: DateWithTime | undefined;
     let flexibleDateGranularity: ThyDateGranularity | undefined = undefined;
     if (value && typeof value === 'number') {
         value = convertDate(value);
@@ -31,7 +51,8 @@ export function transformDateValue(
     if (value && instanceOfDateEntry(value as DateEntry)) {
         const { date, with_time } = value as DateEntry;
         value = date ? convertDate(date) : null;
-        withTime = !!with_time;
+        dateWithTime = normalizeDateWithTime(with_time);
+        withTime = dateWithTime !== DateWithTime.none;
     }
     if (value && instanceOfRangeEntry(value as ThyDateRangeEntry)) {
         const rangeValue = value as ThyDateRangeEntry;
@@ -56,7 +77,7 @@ export function transformDateValue(
             value[1] = convertDate(rangeValue.end.nativeDate);
         }
     }
-    return { value: value as ThyCompatibleDate, withTime, flexibleDateGranularity };
+    return { value: value as ThyCompatibleDate, withTime, dateWithTime, flexibleDateGranularity };
 }
 
 export function getFlexibleAdvancedReadableValue(
@@ -126,7 +147,7 @@ export function hasValue(value: CompatibleValue): boolean {
 export function makeValue(
     value: ThyCompatibleDate | null,
     isRange: boolean = false,
-    withTime: boolean,
+    dateWithTime: DateWithTime,
     timeZone?: string
 ): CompatibleValue | null {
     if (isRange) {
@@ -136,7 +157,13 @@ export function makeValue(
             return null;
         }
         const date = new TinyDate(value as Date, timeZone);
-        return withTime ? date.setSeconds(0) : date.startOfDay();
+        if (dateWithTime === DateWithTime.withSecond) {
+            return date;
+        }
+        if (dateWithTime === DateWithTime.withMinute) {
+            return date.setSeconds(0);
+        }
+        return date.startOfDay();
     }
 }
 
@@ -243,6 +270,41 @@ export function hasTimeInStringDate(dateStr: string, timeZone?: string): boolean
     const formatDate = fixStringDate(dateStr, timeZone);
     const timeRegex = /(\d{1,2}:\d{1,2}(:\d{1,2})?)|(^\d{1,2}时\d{1,2}分(\d{1,2}秒)?)$/;
     return timeRegex.test(formatDate);
+}
+
+export function hasSecondsInStringDate(dateStr: string, timeZone?: string): boolean {
+    const formatDate = fixStringDate(dateStr, timeZone);
+    const secondsRegex = /(\d{1,2}:\d{1,2}:\d{1,2})|(^\d{1,2}时\d{1,2}分\d{1,2}秒$)/;
+    return secondsRegex.test(formatDate);
+}
+
+const DATE_TEXT_PATTERN = /^(\d{4})-(\d{1,2})-(\d{1,2})(?: (\d{1,2}:\d{1,2}(?::\d{1,2})?))?$/;
+
+/**
+ * 年月日越界时用上次的值补上，时间原文保留。格式对不上、或没有可回退的值时返回 null。
+ */
+export function salvageDateInput(current: string, baseline: string | null): string | null {
+    const currentParts = current.trim().match(DATE_TEXT_PATTERN);
+    if (!currentParts) {
+        return null;
+    }
+    const baselineParts = baseline?.trim().match(DATE_TEXT_PATTERN);
+    const pick = (value: string, fallback: string | undefined, min: number, max: number) => {
+        const number = Number(value);
+        const picked = number >= min && number <= max ? number : fallback === undefined ? NaN : Number(fallback);
+        if (Number.isNaN(picked)) {
+            return null;
+        }
+        return picked < 10 ? `0${picked}` : `${picked}`;
+    };
+    const year = pick(currentParts[1], baselineParts?.[1], 1000, 9999);
+    const month = pick(currentParts[2], baselineParts?.[2], 1, 12);
+    const day = year && month ? pick(currentParts[3], baselineParts?.[3], 1, new Date(Number(year), Number(month), 0).getDate()) : null;
+    if (!year || !month || !day) {
+        return null;
+    }
+    const date = `${year}-${month}-${day}`;
+    return currentParts[4] ? `${date} ${currentParts[4]}` : date;
 }
 
 function fixStringDate(dateStr: string, timeZone?: string) {

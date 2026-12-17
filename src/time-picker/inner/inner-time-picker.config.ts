@@ -38,5 +38,5 @@ export class TimePickerConfig {
     /** placeholder for minutes field in timePicker */
     minutesPlaceholder = 'MM';
     /** placeholder for seconds field in timePicker */
-    secondsPlaceholder = 'SS';
+    secondsPlaceholder = 'ss';
 }
