@@ -900,7 +900,7 @@ describe('ThyDatePickerComponent', () => {
             const minuteText = format(new TinyDate(date * 1000).startOfDay().nativeDate, 'yyyy-MM-dd HH:mm');
             expect(getPickerTrigger().value).toBe(minuteText);
             const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
-            commitPickerInput(minuteText.replace(/-(\d{2})-/, '-13-') + ':30');
+            commitPickerInput(`${minuteText.replace(/-(\d{2})-/, '-13-')}:30`);
 
             const expectedText = `${minuteText}:30`;
             expect(getPickerTrigger().value).toBe(expectedText);
