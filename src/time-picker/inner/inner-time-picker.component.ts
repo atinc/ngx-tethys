@@ -122,6 +122,8 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
 
     private secondsCleared = false;
 
+    private blockConfirm = false;
+
     constructor() {
         const _cd = this._cd;
         const _store = this._store;
@@ -148,12 +150,6 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
         );
     }
 
-    resetValidation(): void {
-        this.invalidHours = false;
-        this.invalidMinutes = false;
-        this.invalidSeconds = false;
-    }
-
     prevDef($event: Event) {
         $event.preventDefault();
     }
@@ -163,125 +159,103 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
     }
 
     changeHours(step: number, source: TimeChangeSource = ''): void {
-        this.resetValidation();
+        this.invalidHours = false;
         this._store.changeHours({ step, source }, this.timeZone());
     }
 
     changeMinutes(step: number, source: TimeChangeSource = ''): void {
-        this.resetValidation();
+        this.invalidMinutes = false;
         this._store.changeMinutes({ step, source }, this.timeZone());
     }
 
     changeSeconds(step: number, source: TimeChangeSource = ''): void {
-        this.resetValidation();
+        this.invalidSeconds = false;
         this.secondsTouched = true;
         this.secondsCleared = false;
         this._store.changeSeconds({ step, source }, this.timeZone());
     }
 
-    updateHours(hours: string): void {
-        this.resetValidation();
-        this.hours = hours;
-
-        const isValid = isHourInputValid(this.hours, this.isPM()) && this.isValidLimit();
-
-        if (!isValid) {
-            this.invalidHours = true;
-            this.isValid.emit(false);
-            this.onChange(null);
-
-            return;
-        }
-
-        this._updateTime();
+    updateHours(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        this.hours = input.value;
+        this.applyField('hours', input, isHourInputValid(this.hours, this.isPM()));
     }
 
-    updateMinutes(minutes: string) {
-        this.resetValidation();
-        this.minutes = minutes;
-
-        const isValid = isMinuteInputValid(this.minutes) && this.isValidLimit();
-
-        if (!isValid) {
-            this.invalidMinutes = true;
-            this.isValid.emit(false);
-            this.onChange(null);
-
-            return;
-        }
-
-        this._updateTime();
+    updateMinutes(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        this.minutes = input.value;
+        this.applyField('minutes', input, isMinuteInputValid(this.minutes));
     }
 
-    updateSeconds(seconds: string, input?: HTMLInputElement) {
-        this.resetValidation();
-        this.seconds = seconds;
-        if (this.optionalSeconds() && !seconds.trim()) {
+    updateSeconds(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        const previousTouched = this.secondsTouched;
+        const previousCleared = this.secondsCleared;
+        this.seconds = input.value;
+        const emptyOptional = this.optionalSeconds() && !this.seconds.trim();
+        if (emptyOptional) {
             this.secondsTouched = false;
             this.secondsCleared = true;
-        } else if (seconds.trim()) {
+        } else if (this.seconds.trim()) {
             this.secondsTouched = true;
             this.secondsCleared = false;
         }
+        if (!(emptyOptional || isSecondInputValid(this.seconds)) || !this.commitTime()) {
+            this.secondsTouched = previousTouched;
+            this.secondsCleared = previousCleared;
+            this.rejectField('seconds', input);
+            return;
+        }
+        this.markFieldInvalid('seconds', false);
+        this.writeInputValue(input, this.seconds);
+    }
 
-        const isValid = isSecondInputValid(this.seconds) && this.isValidLimit();
-
-        if (!isValid) {
-            const currentSeconds = this.currentSecondsText();
-            this.seconds = currentSeconds;
-            this.secondsTouched = true;
-            this.secondsCleared = false;
-            if (input) {
-                input.value = currentSeconds;
-            }
+    validateFields(): boolean {
+        const committed = this.committedFields();
+        const secondsText = this.seconds ?? '';
+        const optionalEmptySeconds = this.showSeconds() && this.optionalSeconds() && !secondsText.trim();
+        const hoursValid = isHourInputValid(this.hours, this.isPM());
+        const minutesValid = !this.showMinutes() || isMinuteInputValid(this.minutes);
+        const secondsValid = !this.showSeconds() || optionalEmptySeconds || isSecondInputValid(secondsText);
+        if (!hoursValid) {
+            this.hours = committed.hours;
+            this.invalidHours = true;
+        }
+        if (!minutesValid) {
+            this.minutes = committed.minutes;
+            this.invalidMinutes = true;
+        }
+        if (!secondsValid) {
+            this.seconds = committed.seconds;
             this.invalidSeconds = true;
-            this.isValid.emit(false);
-            return;
         }
-
-        this._updateTime();
+        if (!hoursValid || !minutesValid || !secondsValid) {
+            this._cd.markForCheck();
+            return false;
+        }
+        return true;
     }
 
-    isValidLimit(): boolean {
-        return isInputLimitValid(
-            {
-                hour: this.hours,
-                minute: this.minutes,
-                seconds: this.seconds,
-                isPM: this.isPM()
-            },
-            this.max(),
-            this.min(),
-            this.timeZone()
-        );
+    shouldBlockConfirm(): boolean {
+        const blocked = this.blockConfirm;
+        this.blockConfirm = false;
+        return blocked;
     }
 
-    _updateTime() {
-        const _minutes = this.showMinutes() ? this.minutes : void 0;
-        const secondsForUpdate = this.showSeconds() ? (this.seconds.trim() ? this.seconds : '0') : this.seconds;
-        const secondsForValid = this.showSeconds() ? this.seconds : void 0;
-        if (this.showSeconds() && this.optionalSeconds() && !this.seconds.trim()) {
-            if (!isHourInputValid(this.hours, this.isPM()) || !isMinuteInputValid(this.minutes!) || !this.isValidLimit()) {
-                this.isValid.emit(false);
-                this.onChange(null);
-                return;
-            }
-        } else if (!isInputValid(this.hours, _minutes, secondsForValid, this.isPM()) || !this.isValidLimit()) {
-            this.isValid.emit(false);
-            this.onChange(null);
-
-            return;
+    private commitTime(): boolean {
+        const next = this.valuesForCommit();
+        if (
+            !isInputLimitValid(
+                { hour: next.hour, minute: next.minute, seconds: next.seconds, isPM: this.isPM() },
+                this.max(),
+                this.min(),
+                this.timeZone()
+            )
+        ) {
+            return false;
         }
-
-        this._store.setTime(
-            {
-                hour: this.hours,
-                minute: this.minutes,
-                seconds: secondsForUpdate,
-                isPM: this.isPM()
-            },
-            this.timeZone()
-        );
+        this._store.setTime({ hour: next.hour, minute: next.minute, seconds: next.seconds, isPM: this.isPM() }, this.timeZone());
+        return true;
     }
 
     hasSecondsValue(): boolean {
@@ -333,12 +307,70 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
         this.timerPickerSubscription.unsubscribe();
     }
 
-    private currentSecondsText(): string {
+    private writeInputValue(input: HTMLInputElement, value: string): void {
+        input.value = value ?? '';
+        this._cd.markForCheck();
+    }
+
+    private committedFields(): { hours: string; minutes: string; seconds: string } {
         const value = this._store.snapshot.value;
         if (!value || !isValidDate(value)) {
-            return '';
+            return { hours: '', minutes: '', seconds: '' };
         }
-        return padNumber(parseTime(value, this.timeZone()).getUTCSeconds());
+
+        return this.displayedClock(parseTime(value, this.timeZone()));
+    }
+
+    private valuesForCommit(): { hour: string; minute: string; seconds: string } {
+        const committed = this.committedFields();
+        const secondsText = this.seconds ?? '';
+        const hour = isHourInputValid(this.hours, this.isPM()) ? this.hours : committed.hours;
+        const minute = !this.showMinutes() || isMinuteInputValid(this.minutes) ? this.minutes : committed.minutes;
+        let seconds = secondsText;
+        if (this.showSeconds()) {
+            const optionalEmpty = this.optionalSeconds() && !secondsText.trim();
+            if (optionalEmpty) {
+                seconds = '0';
+            } else if (!isSecondInputValid(secondsText)) {
+                seconds = committed.seconds.trim() ? committed.seconds : '0';
+            }
+        }
+        return { hour, minute, seconds };
+    }
+
+    private applyField(field: 'hours' | 'minutes' | 'seconds', input: HTMLInputElement, valid: boolean): void {
+        if (!valid || !this.commitTime()) {
+            this.rejectField(field, input);
+            return;
+        }
+        this.markFieldInvalid(field, false);
+        this.writeInputValue(input, this[field]);
+    }
+
+    private rejectField(field: 'hours' | 'minutes' | 'seconds', input: HTMLInputElement): void {
+        this.markFieldInvalid(field);
+        this.revertField(field, input);
+        this.blockConfirm = true;
+        queueMicrotask(() => {
+            this.blockConfirm = false;
+        });
+    }
+
+    private revertField(field: 'hours' | 'minutes' | 'seconds', input: HTMLInputElement): void {
+        const committed = this.committedFields();
+        const previous = committed[field];
+        if (field === 'hours') {
+            this.hours = previous;
+        } else if (field === 'minutes') {
+            this.minutes = previous;
+        } else {
+            this.seconds = previous;
+            if (!previous.trim()) {
+                this.secondsTouched = false;
+                this.secondsCleared = this.optionalSeconds();
+            }
+        }
+        this.writeInputValue(input, previous);
     }
 
     private _renderTime(value: string | Date): void {
@@ -352,22 +384,36 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
         }
 
         const _value = parseTime(value, this.timeZone());
-        const _hoursPerDayHalf = 12;
-        let _hours = _value.getHours();
-
         if (this.showMeridian()) {
-            this.meridian = this.meridians()[_hours >= _hoursPerDayHalf ? 1 : 0];
-            _hours = _hours % _hoursPerDayHalf;
-            // should be 12 PM, not 00 PM
-            if (_hours === 0) {
-                _hours = _hoursPerDayHalf;
-            }
+            this.meridian = this.meridians()[_value.getHours() >= 12 ? 1 : 0];
         }
+        const displayed = this.displayedClock(_value);
+        this.hours = displayed.hours;
+        this.minutes = displayed.minutes;
+        this.seconds = displayed.seconds;
+    }
 
-        this.hours = padNumber(_hours);
-        this.minutes = padNumber(_value.getMinutes());
+    private displayedClock(value: Date): { hours: string; minutes: string; seconds: string } {
+        let hours = value.getHours();
+        if (this.showMeridian()) {
+            hours = hours % 12 || 12;
+        }
         const hideOptionalSeconds =
             this.showSeconds() && this.optionalSeconds() && (this.secondsCleared || (!this.secondsTouched && !this.prefillSeconds()));
-        this.seconds = hideOptionalSeconds ? '' : padNumber(_value.getUTCSeconds());
+        return {
+            hours: padNumber(hours),
+            minutes: padNumber(value.getMinutes()),
+            seconds: hideOptionalSeconds ? '' : padNumber(value.getSeconds())
+        };
+    }
+
+    private markFieldInvalid(field: 'hours' | 'minutes' | 'seconds', invalid = true): void {
+        if (field === 'hours') {
+            this.invalidHours = invalid;
+        } else if (field === 'minutes') {
+            this.invalidMinutes = invalid;
+        } else {
+            this.invalidSeconds = invalid;
+        }
     }
 }

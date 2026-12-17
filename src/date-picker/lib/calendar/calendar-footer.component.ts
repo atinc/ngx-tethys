@@ -84,7 +84,10 @@ export class CalendarFooter implements OnInit {
         }
     }
 
-    onSelectTime(date: Date): void {
+    onSelectTime(date: Date | null): void {
+        if (!date || isNaN(new Date(date).getTime())) {
+            return;
+        }
         this.selectTime.emit(new TinyDate(date, this.timeZone()));
     }
 
@@ -92,8 +95,12 @@ export class CalendarFooter implements OnInit {
         if (this.disableTimeConfirm()) {
             return;
         }
+        const picker = this.innerTimePicker();
+        if (picker && (!picker.validateFields() || picker.shouldBlockConfirm())) {
+            return;
+        }
         this.selectTime.emit(this.value()!);
-        const withSecond = !!this.innerTimePicker()?.hasSecondsValue();
+        const withSecond = !!picker?.hasSecondsValue();
         this.clickOk.emit({ withSecond });
     }
 

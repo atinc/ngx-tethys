@@ -267,6 +267,7 @@ export class ThyTimePicker implements OnInit, ControlValueAccessor {
     }
 
     onKeyupEnter() {
+        this.commitCustomInput();
         this.confirmValue(this.value);
         this.closeOverlay();
     }
@@ -320,10 +321,8 @@ export class ThyTimePicker implements OnInit, ControlValueAccessor {
             this.openState = false;
             this.blur();
             if (this.showText()?.length) {
-                if (!this.validateCustomizeInput(this.showText())) {
-                    this.setValue(this.originValue);
-                } else {
-                    this.showText.set(new TinyDate(this.value!).format(this.thyFormat()));
+                if (this.commitCustomInput()) {
+                    this.emitValue();
                 }
             } else {
                 if (!this.thyAllowClear()) {
@@ -350,8 +349,12 @@ export class ThyTimePicker implements OnInit, ControlValueAccessor {
 
     writeValue(value: Date | number): void {
         if (value && isValid(value)) {
-            this.originValue = new TinyDate(value)?.nativeDate;
-            this.setValue(new TinyDate(value).nativeDate);
+            const next = new TinyDate(value).nativeDate;
+            if (this.openState && this.value && next.getTime() === this.value.getTime()) {
+                return;
+            }
+            this.originValue = next;
+            this.setValue(next);
         } else {
             const defaultValue = new TinyDate().setHms(0, 0, 0).nativeDate;
             this.setValue(defaultValue);
@@ -405,13 +408,9 @@ export class ThyTimePicker implements OnInit, ControlValueAccessor {
             this.openOverlay();
         }
         if (value?.length) {
-            if (this.validateCustomizeInput(value)) {
-                const formatter = value.split(':');
-                const hour = formatter[0] || 0;
-                const minute = formatter[1] || 0;
-                const second = formatter[2] || 0;
-                this.setValue(new TinyDate().setHms(+hour, +minute, +second).nativeDate, false);
-                this.originValue = new TinyDate(this.value!)?.nativeDate;
+            const parsed = this.resolveInputTime(value);
+            if (parsed && !parsed.rolledBack) {
+                this.setValue(new TinyDate().setHms(parsed.hour, parsed.minute, parsed.second).nativeDate, false);
                 this.emitValue();
             }
         } else {
@@ -427,19 +426,79 @@ export class ThyTimePicker implements OnInit, ControlValueAccessor {
         }
     }
 
-    private validateCustomizeInput(value: string): boolean {
-        let valid = false;
-        if (value.length > this.thyFormat().length) {
-            return valid;
+    /**
+     * 只回退越界的时、分或秒，其余段保留本次输入。结构对不上时返回 null，由调用方回退整段。
+     */
+    private resolveInputTime(value: string): { hour: number; minute: number; second: number; rolledBack: boolean } | null {
+        if (!value || value.length > this.thyFormat().length) {
+            return null;
         }
-        const formatRule = this.thyFormat().split(':');
-        const formatter = value.split(':');
-        valid = !formatRule
-            .map((m, i) => {
-                return !!formatter[i];
-            })
-            .includes(false);
-        return valid;
+        const fields = this.inputFields();
+        const pieces = value.split(':');
+        if (pieces.length !== fields.length) {
+            return null;
+        }
+        const baseline = this.baselineTime();
+        const next = { ...baseline };
+        let rolledBack = false;
+        const max = { hour: 23, minute: 59, second: 59 };
+        fields.forEach((field, index) => {
+            const raw = pieces[index];
+            const number = Number(raw);
+            if (/^\d+$/.test(raw) && number <= max[field]) {
+                next[field] = number;
+            } else {
+                rolledBack = true;
+            }
+        });
+        return { hour: next.hour, minute: next.minute, second: next.second, rolledBack };
+    }
+
+    private commitCustomInput(): boolean {
+        const text = this.showText();
+        if (!text?.length) {
+            return false;
+        }
+        const parsed = this.resolveInputTime(text);
+        const keepPreview = !!(parsed && !parsed.rolledBack && this.value && isValid(this.value));
+        const previousOrigin = this.originValue?.getTime();
+        const previousValue = this.value?.getTime();
+        const next = keepPreview
+            ? this.value
+            : parsed
+              ? new TinyDate().setHms(parsed.hour, parsed.minute, parsed.second).nativeDate
+              : this.originValue;
+        this.setValue(next);
+        if (this.value && isValid(this.value)) {
+            this.originValue = new TinyDate(this.value).nativeDate;
+        }
+        return keepPreview ? previousOrigin !== this.originValue?.getTime() : previousValue !== this.value?.getTime();
+    }
+
+    private inputFields(): Array<'hour' | 'minute' | 'second'> {
+        const format = this.thyFormat();
+        const fields: Array<'hour' | 'minute' | 'second'> = [];
+        if (format.includes('H') || format.includes('h')) {
+            fields.push('hour');
+        }
+        if (format.includes('m')) {
+            fields.push('minute');
+        }
+        if (format.includes('s')) {
+            fields.push('second');
+        }
+        return fields.length ? fields : ['hour', 'minute', 'second'];
+    }
+
+    private baselineTime(): { hour: number; minute: number; second: number } {
+        if (this.originValue && isValid(this.originValue)) {
+            return {
+                hour: this.originValue.getHours(),
+                minute: this.originValue.getMinutes(),
+                second: this.originValue.getSeconds()
+            };
+        }
+        return { hour: 0, minute: 0, second: 0 };
     }
 
     private disabledUserOperation() {

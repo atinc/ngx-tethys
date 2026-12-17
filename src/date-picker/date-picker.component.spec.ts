@@ -934,6 +934,31 @@ describe('ThyDatePickerComponent', () => {
             });
         }));
 
+        it('should roll back only the illegal hour, minute, or second in the date input', fakeAsync(() => {
+            const date = 1587629556;
+            fixtureInstance.thyValue = { date, with_time: 2 } as DateEntry;
+            fixtureInstance.thyShowTime = true;
+            flush();
+            fixture.detectChanges();
+            openPickerByClickTrigger();
+            fixture.detectChanges();
+            tick(500);
+            fixture.detectChanges();
+            const shown = getPickerTrigger().value;
+            const [datePart, timePart] = shown.split(' ');
+            const [, minutes, seconds] = timePart.split(':');
+            spyOn(fixtureInstance, 'thyOnChange');
+
+            commitPickerInput(`${datePart} 15:${minutes}:99`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 15:${minutes}:${seconds}`);
+
+            commitPickerInput(`${datePart} 15:99:40`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 15:${minutes}:40`);
+
+            commitPickerInput(`${datePart} 25:22:40`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 15:22:40`);
+        }));
+
         it('should commit a valid custom format when show time is enabled', fakeAsync(() => {
             const formatValue = 'yyyy年MM月dd日 HH:mm';
             const date = 1587629556;
@@ -1029,6 +1054,61 @@ describe('ThyDatePickerComponent', () => {
             fixture.detectChanges();
             expect(getTimePickerWrap()).toBeDefined();
             expect((queryFromOverlay('.time-picker-wrap input.thy-time-picker-field') as HTMLInputElement).value).toBe('11');
+        }));
+
+        it('should keep other fields when panel seconds change, and block confirm after an illegal value', fakeAsync(() => {
+            const initial = new Date('2018-11-11 11:22:00');
+            fixtureInstance.thyValue = { date: new TinyDate(initial).getUnixTime(), with_time: 1 } as DateEntry;
+            fixtureInstance.thyShowTime = true;
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            openPickerByClickTrigger();
+            fixture.detectChanges();
+            tick(500);
+            fixture.detectChanges();
+
+            const timeFields = () =>
+                overlayContainerElement.querySelectorAll('calendar-footer .thy-time-picker-field') as NodeListOf<HTMLInputElement>;
+            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            timeFields()[2].value = '30';
+            dispatchFakeEvent(timeFields()[2], 'change');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            expect(timeFields()[0].value).toBe('11');
+            expect(timeFields()[1].value).toBe('22');
+            expect(timeFields()[2].value).toBe('30');
+
+            timeFields()[2].value = '99';
+            dispatchFakeEvent(timeFields()[2], 'change');
+            fixture.detectChanges();
+            expect(timeFields()[1].value).toBe('22');
+            expect(timeFields()[2].value).toBe('30');
+            expect(timeFields()[2].classList.contains('is-invalid')).toBe(true);
+
+            dispatchMouseEvent(queryFromOverlay('.time-picker-btn-wrap > .time-picker-ok-btn')!, 'click');
+            fixture.detectChanges();
+            expect(thyOnChange).not.toHaveBeenCalled();
+
+            flush();
+            timeFields()[2].value = '45';
+            dispatchFakeEvent(timeFields()[2], 'change');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            expect(timeFields()[2].classList.contains('is-invalid')).toBe(false);
+
+            dispatchMouseEvent(queryFromOverlay('.time-picker-btn-wrap > .time-picker-ok-btn')!, 'click');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            const result = thyOnChange.calls.mostRecent().args[0] as { date: number; with_time: number };
+            const saved = new TinyDate(result.date * 1000);
+            expect(saved.getHours()).toBe(11);
+            expect(saved.getMinutes()).toBe(22);
+            expect(saved.getSeconds()).toBe(45);
+            expect(result.with_time).toBe(2);
         }));
 
         it('should support thyPlacement', fakeAsync(() => {

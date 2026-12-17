@@ -200,11 +200,11 @@ describe('ThyInnerTimePickerComponent', () => {
             expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(true);
         }));
 
-        it('should restore only seconds when the seconds input is invalid', fakeAsync(() => {
+        it('should roll invalid seconds back and mark the field invalid', fakeAsync(() => {
             fixtureInstance.showMeridian = false;
             fixtureInstance.showSeconds = true;
             fixtureInstance.optionalSeconds = true;
-            fixtureInstance.startDate = new Date('2013-11-05 12:00:30');
+            fixtureInstance.startDate = new Date('2013-11-05 12:22:00');
             fixture.detectChanges();
             flush();
             fixture.detectChanges();
@@ -216,16 +216,21 @@ describe('ThyInnerTimePickerComponent', () => {
             fixture.detectChanges();
             flush();
             fixture.detectChanges();
-            expect(getSecondsContainer().value).toBe('30');
+            expect(getSecondsContainer().value).toBe('');
             expect(getSecondsContainer().classList.contains('is-invalid')).toBe(true);
             expect(getHoursContainer().value).toBe('12');
-            expect(getMinutesContainer().value).toBe('00');
+            expect(getMinutesContainer().value).toBe('22');
+            expect(dateChangeSpy).not.toHaveBeenCalled();
 
             secondsContainer.value = '30';
             dispatchFakeEvent(secondsContainer, 'change');
             fixture.detectChanges();
             flush();
             fixture.detectChanges();
+            expect(getSecondsContainer().value).toBe('30');
+            expect(getSecondsContainer().classList.contains('is-invalid')).toBe(false);
+            expect(getMinutesContainer().value).toBe('22');
+            expect(getHoursContainer().value).toBe('12');
 
             secondsContainer.value = '99';
             dispatchFakeEvent(secondsContainer, 'change');
@@ -233,25 +238,14 @@ describe('ThyInnerTimePickerComponent', () => {
             flush();
             fixture.detectChanges();
             expect(getSecondsContainer().value).toBe('30');
-            expect(getHoursContainer().value).toBe('12');
-            expect(getMinutesContainer().value).toBe('00');
-            expect(dateChangeSpy).not.toHaveBeenCalledWith(null);
-            expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(true);
-
-            secondsContainer.value = '';
-            dispatchFakeEvent(secondsContainer, 'change');
-            fixture.detectChanges();
-            flush();
-            fixture.detectChanges();
-            secondsContainer.value = '99';
-            dispatchFakeEvent(secondsContainer, 'change');
-            fixture.detectChanges();
-            flush();
-            fixture.detectChanges();
-            expect(getSecondsContainer().value).toBe('00');
             expect(getSecondsContainer().classList.contains('is-invalid')).toBe(true);
             expect(getHoursContainer().value).toBe('12');
-            expect(getMinutesContainer().value).toBe('00');
+            expect(getMinutesContainer().value).toBe('22');
+            expect(dateChangeSpy).toHaveBeenCalledTimes(1);
+            const emitted = dateChangeSpy.calls.mostRecent().args[0] as Date;
+            expect(emitted.getHours()).toBe(12);
+            expect(emitted.getMinutes()).toBe(22);
+            expect(emitted.getSeconds()).toBe(30);
         }));
 
         it('should restore minute precision when the seconds input is cleared', fakeAsync(() => {
@@ -429,7 +423,7 @@ describe('ThyInnerTimePickerComponent', () => {
             expect(getSecondsContainer().value).toEqual(inputValue);
         }));
 
-        it('should show invalid behavior when change time is invalid value', fakeAsync(() => {
+        it('should roll each illegal time field back and mark that field invalid', fakeAsync(() => {
             fixture.detectChanges();
             const dateStr = `2013-11-05 11:05:02`;
             fixtureInstance.startDate = dateStr;
@@ -446,24 +440,37 @@ describe('ThyInnerTimePickerComponent', () => {
             fixture.detectChanges();
             flush();
             fixture.detectChanges();
-            expect(dateChangeSpy).toHaveBeenCalledTimes(1);
-            expect(dateChangeSpy).toHaveBeenCalledWith(null);
+            expect(dateChangeSpy).not.toHaveBeenCalled();
+            expect(getHoursContainer().value).toBe('11');
+            expect(getHoursContainer().classList.contains('is-invalid')).toBe(true);
+            expect(getMinutesContainer().value).toBe('05');
+            expect(getMinutesContainer().classList.contains('is-invalid')).toBe(false);
+            expect(getSecondsContainer().value).toBe('02');
 
             minutesContainer.value = '115';
             dispatchFakeEvent(minutesContainer, 'change');
             fixture.detectChanges();
             flush();
             fixture.detectChanges();
-            expect(dateChangeSpy).toHaveBeenCalledTimes(2);
-            expect(dateChangeSpy).toHaveBeenCalledWith(null);
+            expect(dateChangeSpy).not.toHaveBeenCalled();
+            expect(getHoursContainer().value).toBe('11');
+            expect(getMinutesContainer().value).toBe('05');
+            expect(getMinutesContainer().classList.contains('is-invalid')).toBe(true);
+            expect(getSecondsContainer().value).toBe('02');
+            expect(getSecondsContainer().classList.contains('is-invalid')).toBe(false);
 
             secondsContainer.value = '115';
             dispatchFakeEvent(secondsContainer, 'change');
             fixture.detectChanges();
             flush();
             fixture.detectChanges();
-            expect(dateChangeSpy).toHaveBeenCalledTimes(2);
+            expect(dateChangeSpy).not.toHaveBeenCalled();
+            expect(getHoursContainer().value).toBe('11');
+            expect(getMinutesContainer().value).toBe('05');
             expect(getSecondsContainer().value).toBe('02');
+            expect(getHoursContainer().classList.contains('is-invalid')).toBe(true);
+            expect(getMinutesContainer().classList.contains('is-invalid')).toBe(true);
+            expect(getSecondsContainer().classList.contains('is-invalid')).toBe(true);
         }));
 
         it('should change half day when click meridian btn', fakeAsync(() => {
@@ -500,11 +507,14 @@ describe('ThyInnerTimePickerComponent', () => {
             fixture.detectChanges();
             flush();
             fixture.detectChanges();
-            expect(dateChangeSpy).toHaveBeenCalledTimes(1);
-            expect(dateChangeSpy).toHaveBeenCalledWith(null);
+            expect(dateChangeSpy).not.toHaveBeenCalled();
+            expect(getHoursContainer().value).toBe('11');
+            expect(getHoursContainer().classList.contains('is-invalid')).toBe(true);
+            expect(getMinutesContainer().value).toBe('05');
+            expect(getSecondsContainer().value).toBe('02');
         }));
 
-        it('should show invalid behavior when change minutes out of 60', fakeAsync(() => {
+        it('should roll illegal minutes back and keep a valid hour edit', fakeAsync(() => {
             fixture.detectChanges();
             const date = new Date();
             fixtureInstance.startDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 11, 5, 2);
@@ -514,7 +524,6 @@ describe('ThyInnerTimePickerComponent', () => {
             fixture.detectChanges();
             const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
             const hoursContainer = getHoursContainer();
-            const minutesContainer = getMinutesContainer();
             hoursContainer.value = '10';
             fixtureInstance.timePicker().minutes = '66';
             dispatchFakeEvent(hoursContainer, 'change');
@@ -522,7 +531,12 @@ describe('ThyInnerTimePickerComponent', () => {
             flush();
             fixture.detectChanges();
             expect(dateChangeSpy).toHaveBeenCalledTimes(1);
-            expect(dateChangeSpy).toHaveBeenCalledWith(null);
+            const emitted = dateChangeSpy.calls.mostRecent().args[0] as Date;
+            expect(emitted.getHours()).toBe(10);
+            expect(emitted.getMinutes()).toBe(5);
+            expect(emitted.getSeconds()).toBe(2);
+            expect(getHoursContainer().value).toBe('10');
+            expect(getMinutesContainer().value).toBe('05');
         }));
     });
 

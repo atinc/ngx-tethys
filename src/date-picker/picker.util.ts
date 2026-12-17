@@ -278,10 +278,12 @@ export function hasSecondsInStringDate(dateStr: string, timeZone?: string): bool
     return secondsRegex.test(formatDate);
 }
 
-const DATE_TEXT_PATTERN = /^(\d{4})-(\d{1,2})-(\d{1,2})(?: (\d{1,2}:\d{1,2}(?::\d{1,2})?))?$/;
+const DATE_TEXT_PATTERN = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(.*))?$/;
+const TIME_TEXT_PATTERN = /^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/;
 
 /**
- * 年月日越界时用上次的值补上，时间原文保留。格式对不上、或没有可回退的值时返回 null。
+ * 年月日或时分秒里，只有越界的那一段回退到上次的值，其余保持本次输入。
+ * 时间整段无法识别时，回退整段时间。没有可回退的值时返回 null。
  */
 export function salvageDateInput(current: string, baseline: string | null): string | null {
     const currentParts = current.trim().match(DATE_TEXT_PATTERN);
@@ -304,7 +306,48 @@ export function salvageDateInput(current: string, baseline: string | null): stri
         return null;
     }
     const date = `${year}-${month}-${day}`;
-    return currentParts[4] ? `${date} ${currentParts[4]}` : date;
+    if (currentParts[4] === undefined) {
+        return date;
+    }
+    const time = salvageTimeText(currentParts[4], baselineParts?.[4]);
+    return time ? `${date} ${time}` : date;
+}
+
+function salvageTimeText(current: string, baseline: string | undefined): string | null {
+    const currentParts = current.trim().match(TIME_TEXT_PATTERN);
+    const baselineParts = baseline?.trim().match(TIME_TEXT_PATTERN);
+    if (!currentParts) {
+        return baselineParts ? baseline!.trim() : null;
+    }
+    const pick = (value: string, fallback: string | undefined, max: number) => {
+        const number = Number(value);
+        if (Number.isInteger(number) && number >= 0 && number <= max) {
+            return number;
+        }
+        if (fallback === undefined) {
+            return null;
+        }
+        const fallbackNumber = Number(fallback);
+        return Number.isInteger(fallbackNumber) ? fallbackNumber : null;
+    };
+    const hour = pick(currentParts[1], baselineParts?.[1], 24);
+    const minute = pick(currentParts[2], baselineParts?.[2], 60);
+    if (hour === null || minute === null) {
+        return null;
+    }
+    const clock = `${padTimePart(hour)}:${padTimePart(minute)}`;
+    if (currentParts[3] === undefined) {
+        return clock;
+    }
+    const second = pick(currentParts[3], baselineParts?.[3], 60);
+    if (second === null) {
+        return clock;
+    }
+    return `${clock}:${padTimePart(second)}`;
+}
+
+function padTimePart(value: number): string {
+    return value < 10 ? `0${value}` : `${value}`;
 }
 
 function fixStringDate(dateStr: string, timeZone?: string) {

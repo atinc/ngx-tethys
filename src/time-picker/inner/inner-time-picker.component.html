@@ -55,7 +55,7 @@
           (wheel)="prevDef($event); changeHours(hourStep() * wheelSign($event), 'wheel')"
           (keydown.ArrowUp)="changeHours(hourStep(), 'key')"
           (keydown.ArrowDown)="changeHours(-hourStep(), 'key')"
-          (change)="updateHours($event.target.value)" />
+          (change)="updateHours($event)" />
       </td>
 
       <!-- divider -->
@@ -77,7 +77,7 @@
             (wheel)="prevDef($event); changeMinutes(minuteStep() * wheelSign($event), 'wheel')"
             (keydown.ArrowUp)="changeMinutes(minuteStep(), 'key')"
             (keydown.ArrowDown)="changeMinutes(-minuteStep(), 'key')"
-            (change)="updateMinutes($event.target.value)" />
+            (change)="updateMinutes($event)" />
         </td>
       }
       <!-- divider -->
@@ -99,7 +99,7 @@
             (wheel)="prevDef($event); changeSeconds(secondsStep() * wheelSign($event), 'wheel')"
             (keydown.ArrowUp)="changeSeconds(secondsStep(), 'key')"
             (keydown.ArrowDown)="changeSeconds(-secondsStep(), 'key')"
-            (change)="updateSeconds($event.target.value, $event.target)" />
+            (change)="updateSeconds($event)" />
         </td>
       }
       <!-- space between -->
