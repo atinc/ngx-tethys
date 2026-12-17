@@ -85,7 +85,7 @@ export class CalendarFooter implements OnInit {
     }
 
     onSelectTime(date: Date | null): void {
-        if (!date || isNaN(new Date(date).getTime())) {
+        if (!date || isNaN(date.getTime())) {
             return;
         }
         this.selectTime.emit(new TinyDate(date, this.timeZone()));

@@ -301,7 +301,7 @@ export function salvageDateInput(current: string, baseline: string | null): stri
     };
     const year = pick(currentParts[1], baselineParts?.[1], 1000, 9999);
     const month = pick(currentParts[2], baselineParts?.[2], 1, 12);
-    const day = year && month ? pick(currentParts[3], baselineParts?.[3], 1, new Date(Number(year), Number(month), 0).getDate()) : null;
+    const day = year && month ? pick(currentParts[3], baselineParts?.[3], 1, new TinyDate(`${year}-${month}-01`).getDaysInMonth()) : null;
     if (!year || !month || !day) {
         return null;
     }
