@@ -330,8 +330,8 @@ function salvageTimeText(current: string, baseline: string | undefined): string 
         const fallbackNumber = Number(fallback);
         return Number.isInteger(fallbackNumber) ? fallbackNumber : null;
     };
-    const hour = pick(currentParts[1], baselineParts?.[1], 24);
-    const minute = pick(currentParts[2], baselineParts?.[2], 60);
+    const hour = pick(currentParts[1], baselineParts?.[1], 23);
+    const minute = pick(currentParts[2], baselineParts?.[2], 59);
     if (hour === null || minute === null) {
         return null;
     }
@@ -339,7 +339,7 @@ function salvageTimeText(current: string, baseline: string | undefined): string 
     if (currentParts[3] === undefined) {
         return clock;
     }
-    const second = pick(currentParts[3], baselineParts?.[3], 60);
+    const second = pick(currentParts[3], baselineParts?.[3], 59);
     if (second === null) {
         return clock;
     }

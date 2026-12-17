@@ -957,6 +957,18 @@ describe('ThyDatePickerComponent', () => {
 
             commitPickerInput(`${datePart} 25:22:40`);
             expect(getPickerTrigger().value).toBe(`${datePart} 15:22:40`);
+
+            commitPickerInput(`${datePart} 23:59:59`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 23:59:59`);
+
+            commitPickerInput(`${datePart} 24:59:59`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 23:59:59`);
+
+            commitPickerInput(`${datePart} 23:60:59`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 23:59:59`);
+
+            commitPickerInput(`${datePart} 23:59:60`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 23:59:59`);
         }));
 
         it('should commit a valid custom format when show time is enabled', fakeAsync(() => {
