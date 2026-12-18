@@ -1,6 +1,6 @@
 {
   "name": "ngx-tethys",
-  "version": "22.0.11",
+  "version": "22.0.12",
   "repository": {
     "type": "git",
     "url": "git+ssh://git@github.com/atinc/ngx-tethys.git"

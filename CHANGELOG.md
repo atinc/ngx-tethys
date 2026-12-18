@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [22.0.12](github.com/atinc/ngx-tethys/compare/22.0.11...22.0.12) (2026-12-18)
+
+
+### Bug Fixes
+
+* **select:** ignore user selection while disabled ([#4036](/github.com/atinc/ngx-tethys/issues/4036)) ([d0073b3](github.com/atinc/ngx-tethys/commits/d0073b31ed5fc0d682e6671aaaa4435c0121cff1))
+
+
+### Features
+
+* #TINFR-4222 选择时间支持可选秒 ([#4057](/github.com/atinc/ngx-tethys/issues/4057)) ([3d037b7](github.com/atinc/ngx-tethys/commits/3d037b7e3b19edf10f5841b40a16248ce19afc19)), closes [#TINFR-4222](github.com/atinc/ngx-tethys/issues/TINFR-4222) [#TINFR-4222](github.com/atinc/ngx-tethys/issues/TINFR-4222) [#TINFR-4222](github.com/atinc/ngx-tethys/issues/TINFR-4222) [#TINFR-4222](github.com/atinc/ngx-tethys/issues/TINFR-4222) [#TINFR-4222](github.com/atinc/ngx-tethys/issues/TINFR-4222) [#TINFR-4222](github.com/atinc/ngx-tethys/issues/TINFR-4222) [#TINFR-4222](github.com/atinc/ngx-tethys/issues/TINFR-4222) [#TINFR-4222](github.com/atinc/ngx-tethys/issues/TINFR-4222)
+
 ## [22.0.11](github.com/atinc/ngx-tethys/compare/22.0.10...22.0.11) (2026-11-24)
 
 
