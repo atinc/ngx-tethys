@@ -40,6 +40,7 @@
       (calendarChange)="onCalendarChange($event)"
       [showTime]="thyShowTime()"
       [mustShowTime]="withTime"
+      [dateWithTime]="dateWithTime"
       [format]="thyFormat()"
       [dateRender]="thyDateRender()"
       [disabledDate]="thyDisabledDate()"
@@ -52,6 +53,7 @@
       (dateValueChange)="onDateValueChange($event)"
       [className]="thyPanelClassName()"
       (resultOk)="onResultOk()"
+      (timePrecisionChange)="onTimePrecisionChange($event)"
       [timeZone]="thyTimeZone()"></date-popup>
   }
 </thy-picker>

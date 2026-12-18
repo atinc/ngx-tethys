@@ -21,7 +21,7 @@ import {
 } from '@angular/core';
 import { AbstractPickerComponent } from './abstract-picker.component';
 import { DatePopup } from './lib/popups/date-popup.component';
-import { ThyDateChangeEvent, ThyPanelMode } from './standard-types';
+import { DateWithTime, ThyDateChangeEvent, ThyPanelMode } from './standard-types';
 import { CompatibleValue } from './inner-types';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -75,6 +75,8 @@ export abstract class PickerDirective extends AbstractPickerComponent implements
 
     private showTimePickerChangeSubscription?: OutputRefSubscription;
 
+    private timePrecisionChangeSubscription?: OutputRefSubscription;
+
     private dateValueChangeSubscription?: OutputRefSubscription;
 
     private datePopupRef?: ComponentRef<DatePopup>;
@@ -101,6 +103,7 @@ export abstract class PickerDirective extends AbstractPickerComponent implements
                         value: this.thyValue,
                         showTime: this.thyShowTime(),
                         mustShowTime: this.withTime,
+                        dateWithTime: this.dateWithTime,
                         format: this.thyFormat(),
                         dateRender: this.thyDateRender(),
                         disabledDate: this.thyDisabledDate(),
@@ -144,6 +147,13 @@ export abstract class PickerDirective extends AbstractPickerComponent implements
             }
             this.showTimePickerChangeSubscription = componentInstance?.showTimePickerChange?.subscribe((event: boolean) =>
                 this.onShowTimePickerChange(event)
+            );
+
+            if (this.timePrecisionChangeSubscription) {
+                this.timePrecisionChangeSubscription.unsubscribe();
+            }
+            this.timePrecisionChangeSubscription = componentInstance?.timePrecisionChange?.subscribe((precision: DateWithTime) =>
+                this.onTimePrecisionChange(precision)
             );
 
             if (this.dateValueChangeSubscription) {
@@ -193,6 +203,9 @@ export abstract class PickerDirective extends AbstractPickerComponent implements
         if (this.showTimePickerChangeSubscription) {
             this.showTimePickerChangeSubscription.unsubscribe();
         }
+        if (this.timePrecisionChangeSubscription) {
+            this.timePrecisionChangeSubscription.unsubscribe();
+        }
         if (this.dateValueChangeSubscription) {
             this.dateValueChangeSubscription.unsubscribe();
         }
@@ -207,7 +220,8 @@ export abstract class PickerDirective extends AbstractPickerComponent implements
     }
 
     onShowTimePickerChange(show: boolean): void {
-        this.withTime = show;
+        this.setTimePickerState(show);
         this.datePopupRef?.setInput('mustShowTime', show);
+        this.datePopupRef?.setInput('dateWithTime', this.dateWithTime);
     }
 }

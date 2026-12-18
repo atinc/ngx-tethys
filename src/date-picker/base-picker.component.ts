@@ -21,8 +21,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractPickerComponent } from './abstract-picker.component';
 import { CompatibleValue, RangeAdvancedValue } from './inner-types';
 import { ThyPicker } from './picker.component';
-import { hasTimeInStringDate, isValidStringDate, parseStringDate, transformDateValue } from './picker.util';
-import { ThyCompatibleDate, ThyPanelMode } from './standard-types';
+import {
+    hasSecondsInStringDate,
+    hasTimeInStringDate,
+    isValidStringDate,
+    parseStringDate,
+    salvageDateInput,
+    transformDateValue
+} from './picker.util';
+import { DateWithTime, ThyCompatibleDate, ThyDateRangeEntry, ThyPanelMode } from './standard-types';
 import { QUARTER_FORMAT } from './date-picker.config';
 
 /**
@@ -43,6 +50,8 @@ export class BasePicker extends AbstractPickerComponent implements OnInit, OnCha
     initialized!: boolean;
 
     private innerPreviousDate: string | null = null;
+
+    private innerPreviousDateWithTime = DateWithTime.none;
 
     private thyPicker = viewChild.required<ThyPicker>('thyPicker');
 
@@ -122,7 +131,14 @@ export class BasePicker extends AbstractPickerComponent implements OnInit, OnCha
         if (!this.flexible()) {
             this.closeOverlay();
         }
-        this.innerPreviousDate = this.thyPicker().getReadableValue(this.thyValue!);
+        this.rememberInputBaseline();
+    }
+
+    override writeValue(originalValue: ThyCompatibleDate | ThyDateRangeEntry): void {
+        super.writeValue(originalValue);
+        if (!this.isRange) {
+            this.rememberInputBaseline();
+        }
     }
 
     onInputValueChange(formatDate: string | null | Array<null>) {
@@ -130,9 +146,14 @@ export class BasePicker extends AbstractPickerComponent implements OnInit, OnCha
             const compatibleValue = formatDate ? (formatDate as unknown as CompatibleValue) : null;
             this.restoreTimePickerState(compatibleValue);
             super.onValueChange(compatibleValue!);
+            this.rememberInputBaseline();
             return;
         }
         let value = formatDate as string;
+        if (this.thyShowTime()) {
+            this.commitShowTimeInput(value);
+            return;
+        }
         const valueValid = isValidStringDate(value, this.thyTimeZone());
         const valueLimitValid = valueValid ? this.isValidDateLimit(parseStringDate(value, this.thyTimeZone())) : false;
         if (valueValid && valueLimitValid) {
@@ -140,13 +161,76 @@ export class BasePicker extends AbstractPickerComponent implements OnInit, OnCha
         } else {
             value = this.innerPreviousDate!;
         }
-        const tinyDate = value
-            ? this.thyShowTime()
-                ? parseStringDate(value, this.thyTimeZone())
-                : parseStringDate(value, this.thyTimeZone()).startOfDay()
-            : null;
+        const tinyDate = value ? parseStringDate(value, this.thyTimeZone()).startOfDay() : null;
         this.restoreTimePickerState(tinyDate);
         super.onValueChange(tinyDate!);
+        this.rememberInputBaseline();
+    }
+
+    private commitShowTimeInput(value: string): void {
+        const candidate = this.usesStructuredDateText()
+            ? salvageDateInput(value, this.innerPreviousDate)
+            : this.isAcceptableDateString(value)
+              ? value
+              : null;
+        const text = candidate && this.isAcceptableDateString(candidate) ? candidate : this.innerPreviousDate;
+        if (!text || !this.isAcceptableDateString(text)) {
+            this.restoreTimePickerState(null);
+            super.onValueChange(null!);
+            this.rememberInputBaseline();
+            return;
+        }
+        if (text === this.innerPreviousDate) {
+            this.dateWithTime = this.innerPreviousDateWithTime;
+        } else {
+            this.applyDateWithTimeFromString(text);
+        }
+        this.withTime = this.dateWithTime !== DateWithTime.none;
+        const tinyDate = parseStringDate(text, this.thyTimeZone());
+        this.restoreTimePickerState(tinyDate);
+        super.onValueChange(tinyDate);
+        this.rememberInputBaseline();
+    }
+
+    private rememberInputBaseline(): void {
+        if (this.isRange) {
+            this.innerPreviousDate = this.thyPicker().getReadableValue(this.thyValue!);
+            this.innerPreviousDateWithTime = this.dateWithTime;
+            return;
+        }
+        this.innerPreviousDateWithTime = this.dateWithTime;
+        const value = this.thyValue;
+        if (!value || Array.isArray(value)) {
+            this.innerPreviousDate = null;
+            return;
+        }
+        const format =
+            this.dateWithTime === DateWithTime.withSecond
+                ? 'yyyy-MM-dd HH:mm:ss'
+                : this.dateWithTime === DateWithTime.withMinute || this.thyShowTime()
+                  ? 'yyyy-MM-dd HH:mm'
+                  : 'yyyy-MM-dd';
+        this.innerPreviousDate = value.format(format);
+    }
+
+    private usesStructuredDateText(): boolean {
+        const format = this.thyFormat();
+        return !format || ['yyyy-MM-dd', 'yyyy-MM-dd HH:mm', 'yyyy-MM-dd HH:mm:ss'].includes(format);
+    }
+
+    private applyDateWithTimeFromString(value: string): void {
+        if (hasSecondsInStringDate(value, this.thyTimeZone())) {
+            this.dateWithTime = DateWithTime.withSecond;
+        } else if (hasTimeInStringDate(value, this.thyTimeZone())) {
+            this.dateWithTime = DateWithTime.withMinute;
+        } else {
+            this.dateWithTime = DateWithTime.none;
+        }
+        this.withTime = this.dateWithTime !== DateWithTime.none;
+    }
+
+    private isAcceptableDateString(value: string): boolean {
+        return isValidStringDate(value, this.thyTimeZone()) && this.isValidDateLimit(parseStringDate(value, this.thyTimeZone()));
     }
 
     setFormat() {
@@ -156,7 +240,11 @@ export class BasePicker extends AbstractPickerComponent implements OnInit, OnCha
                 quarter: `yyyy-${QUARTER_FORMAT}`,
                 month: 'yyyy-MM',
                 week: this.locale().weekThFormat,
-                date: this.thyShowTime() ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'
+                date: this.thyShowTime()
+                    ? this.dateWithTime === DateWithTime.withSecond
+                        ? 'yyyy-MM-dd HH:mm:ss'
+                        : 'yyyy-MM-dd HH:mm'
+                    : 'yyyy-MM-dd'
             };
             this.thyFormat.set(this.flexible() ? (inputFormats['date'] as string) : (inputFormats[this.thyMode] as string));
         }
@@ -171,7 +259,7 @@ export class BasePicker extends AbstractPickerComponent implements OnInit, OnCha
     }
 
     onShowTimePickerChange(show: boolean): void {
-        this.withTime = show;
+        this.setTimePickerState(show);
     }
 
     onResultOk(): void {
@@ -214,7 +302,7 @@ export class BasePicker extends AbstractPickerComponent implements OnInit, OnCha
     onInputDate(value: string) {
         if (value && isValidStringDate(value, this.thyTimeZone())) {
             if (this.thyShowTime()) {
-                this.withTime = hasTimeInStringDate(value, this.thyTimeZone());
+                this.applyDateWithTimeFromString(value);
             }
             this.thyValue = parseStringDate(value, this.thyTimeZone());
         }

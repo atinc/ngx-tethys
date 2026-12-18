@@ -1,10 +1,23 @@
-import { ChangeDetectionStrategy, Component, input, model, effect, OnInit, output, signal, Signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    input,
+    model,
+    effect,
+    OnInit,
+    output,
+    signal,
+    Signal,
+    viewChild
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ThyButton } from 'ngx-tethys/button';
 import { injectLocale, ThyDatePickerLocale } from 'ngx-tethys/i18n';
 import { ThyIcon } from 'ngx-tethys/icon';
 import { ThyInnerTimePicker } from 'ngx-tethys/time-picker';
 import { coerceBooleanProperty, TinyDate } from 'ngx-tethys/util';
+import { DateWithTime, SupportTimeOptions } from '../../standard-types';
 
 /**
  * @private
@@ -17,10 +30,15 @@ import { coerceBooleanProperty, TinyDate } from 'ngx-tethys/util';
     imports: [ThyIcon, ThyInnerTimePicker, FormsModule, ThyButton]
 })
 export class CalendarFooter implements OnInit {
+    readonly DateWithTime = DateWithTime;
     /**
-     * 是否支持设置时间 (时、分)
+     * 是否支持设置时间 (时、分、秒)
      */
-    readonly showTime = input(false, { transform: coerceBooleanProperty });
+    readonly showTime = input<SupportTimeOptions | boolean>(false);
+
+    readonly dateWithTime = input(DateWithTime.none);
+
+    readonly showTimeEnabled = computed(() => coerceBooleanProperty(this.showTime()));
 
     /**
      * 是否展示时间 (时、分)
@@ -35,7 +53,9 @@ export class CalendarFooter implements OnInit {
 
     readonly selectTime = output<TinyDate>();
 
-    readonly clickOk = output<void>();
+    readonly clickOk = output<{ withSecond: boolean }>();
+
+    private readonly innerTimePicker = viewChild(ThyInnerTimePicker);
 
     readonly clickRemove = output<void>();
 
@@ -64,7 +84,10 @@ export class CalendarFooter implements OnInit {
         }
     }
 
-    onSelectTime(date: Date): void {
+    onSelectTime(date: Date | null): void {
+        if (!date || isNaN(date.getTime())) {
+            return;
+        }
         this.selectTime.emit(new TinyDate(date, this.timeZone()));
     }
 
@@ -72,8 +95,13 @@ export class CalendarFooter implements OnInit {
         if (this.disableTimeConfirm()) {
             return;
         }
+        const picker = this.innerTimePicker();
+        if (picker && (!picker.validateFields() || picker.shouldBlockConfirm())) {
+            return;
+        }
         this.selectTime.emit(this.value()!);
-        this.clickOk.emit();
+        const withSecond = !!picker?.hasSecondsValue();
+        this.clickOk.emit({ withSecond });
     }
 
     onClear() {
@@ -92,7 +120,7 @@ export class CalendarFooter implements OnInit {
         if (this.mustShowTime()) {
             this.changeTimeShowMode('show');
         } else {
-            if (this.showTime()) {
+            if (this.showTimeEnabled()) {
                 this.changeTimeShowMode('can');
             }
         }

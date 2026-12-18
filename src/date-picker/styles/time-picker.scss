@@ -7,6 +7,18 @@
     line-height: 50px;
     border-top: solid 1px variables.$gray-200;
 
+    &.time-picker-section-with-seconds {
+        .time-picker-wrap table td {
+            padding: 0 1px;
+        }
+
+        .thy-time-picker-field {
+            width: 30px;
+            padding: 2px 3px;
+            font-size: variables.$font-size-sm;
+        }
+    }
+
     thy-inner-time-picker {
         margin: 10px 0;
         line-height: 0;

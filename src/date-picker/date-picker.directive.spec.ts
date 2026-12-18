@@ -13,7 +13,13 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { TinyDate } from 'ngx-tethys/util';
 import { ThyPopover, ThyPopoverConfig, ThyPopoverModule } from 'ngx-tethys/popover';
 import { ThyPropertyOperation } from 'ngx-tethys/property-operation';
-import { ThyDatePickerDirective, DatePopup, CompatiblePresets, ThyShortcutPosition } from 'ngx-tethys/date-picker';
+import {
+    ThyDatePickerDirective,
+    DatePopup,
+    CompatiblePresets,
+    ThyShortcutPosition,
+    DateWithTime
+} from 'ngx-tethys/date-picker';
 
 registerLocaleData(zh);
 
@@ -173,11 +179,11 @@ describe('ThyPickerDirective', () => {
                 openPickerByClickTrigger();
 
                 showTimePickerChange$.next(true);
-                expect(setInputSpy).toHaveBeenCalledTimes(1);
+                expect(setInputSpy).toHaveBeenCalledTimes(2);
 
                 afterClosed$.next();
                 showTimePickerChange$.next(true);
-                expect(setInputSpy).toHaveBeenCalledTimes(1);
+                expect(setInputSpy).toHaveBeenCalledTimes(2);
             }));
 
             it('should support thyShowShortcut', fakeAsync(() => {
@@ -518,6 +524,7 @@ describe('ThyPickerDirective', () => {
             panelMode: 'date',
             showTime: false,
             mustShowTime: false,
+            dateWithTime: DateWithTime.none,
             format: undefined,
             dateRender: undefined,
             disabledDate: undefined,

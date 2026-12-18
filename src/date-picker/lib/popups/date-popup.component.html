@@ -1,4 +1,4 @@
-<div class="{{ prefixCls }}-picker-container {{ className() }}">
+<div class="{{ prefixCls }}-picker-container {{ className() }} {{ showTimeEnabled() ? prefixCls + '-picker-container-with-seconds' : '' }}">
   <div
     class="{{ prefixCls }} {{ showWeek() ? prefixCls + '-week-number' : '' }}
      {{ isRange() ? prefixCls + '-range' : '' }} {{ prefixCls }}-picker-shortcut-{{ shortcutPosition() === 'left' ? 'left' : 'bottom' }}">
@@ -84,12 +84,13 @@
   <calendar-footer
     [showTime]="showTime()"
     [mustShowTime]="mustShowTime()"
+    [dateWithTime]="dateWithTime()"
     [value]="value()"
     [timeZone]="timeZone()"
     [disableTimeConfirm]="disableTimeConfirm()"
     (showTimePickerChange)="onShowTimePickerChange($event)"
     (selectTime)="onSelectTime($event)"
-    (clickOk)="onClickOk()"
+    (clickOk)="onClickOk($event)"
     (clickRemove)="onClickRemove()"></calendar-footer>
 </ng-template>
 

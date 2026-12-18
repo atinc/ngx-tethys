@@ -125,7 +125,7 @@ export class TinyDate implements Record<string, any> {
                 this.nativeDate = new TZDate(date, this.useTimeZone);
             } else if (typeof ngDevMode === 'undefined' || ngDevMode) {
                 throw new Error(
-                    `The input date type is not supported expect Date | string | number | { date: number; with_time: 0 | 1}, actual ${JSON.stringify(
+                    `The input date type is not supported expect Date | string | number | { date: number; with_time: 0 | 1 | 2}, actual ${JSON.stringify(
                         date
                     )}`
                 );

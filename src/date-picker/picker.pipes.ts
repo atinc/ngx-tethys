@@ -6,7 +6,7 @@ import { QUARTER_FORMAT } from './date-picker.config';
 import { ThyDatePickerConfigService } from './date-picker.service';
 import { AdvancedSelectableCell } from './inner-types';
 import { getFlexibleAdvancedReadableValue, transformDateValue } from './picker.util';
-import { ThyCompatibleDate, DateEntry, ThyDateGranularity, ThyDateRangeEntry } from './standard-types';
+import { ThyCompatibleDate, DateEntry, DateWithTime, ThyDateGranularity, ThyDateRangeEntry } from './standard-types';
 
 /**
  * @private
@@ -20,10 +20,16 @@ export class ThyDatePickerFormatPipe implements PipeTransform {
     private i18n = inject(ThyI18nService);
 
     transform(originalValue: ThyCompatibleDate | DateEntry | ThyDateRangeEntry, formatStr?: string, separator?: string): string {
-        const { value, withTime, flexibleDateGranularity } = transformDateValue(originalValue);
+        const { value, dateWithTime, flexibleDateGranularity } = transformDateValue(originalValue);
 
         if (!formatStr) {
-            formatStr = withTime ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd';
+            if (dateWithTime === DateWithTime.withSecond) {
+                formatStr = 'yyyy-MM-dd HH:mm:ss';
+            } else if (dateWithTime === DateWithTime.withMinute) {
+                formatStr = 'yyyy-MM-dd HH:mm';
+            } else {
+                formatStr = 'yyyy-MM-dd';
+            }
         }
         const currentSeparator = ` ${(separator ?? this.datePickerConfigService.separator)?.trim()} `;
         if (!Array.isArray(value)) {
@@ -82,9 +88,15 @@ export class ThyQuarterPickerFormatPipe implements PipeTransform {
 })
 export class ThyDatePickerFormatStringPipe implements PipeTransform {
     transform(originalValue: ThyCompatibleDate | DateEntry | ThyDateRangeEntry): string {
-        const { withTime } = transformDateValue(originalValue);
+        const { dateWithTime } = transformDateValue(originalValue);
 
-        return withTime ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd';
+        if (dateWithTime === DateWithTime.withSecond) {
+            return 'yyyy-MM-dd HH:mm:ss';
+        }
+        if (dateWithTime === DateWithTime.withMinute) {
+            return 'yyyy-MM-dd HH:mm';
+        }
+        return 'yyyy-MM-dd';
     }
 }
 
