@@ -17,6 +17,21 @@ export type ThyDateGranularity = 'year' | 'quarter' | 'month' | 'day';
 
 export type ThyShortcutValue = number | Date | (() => number | Date);
 
+export enum DateWithTime {
+    /**
+     * 只记录日期
+     */
+    none = 0,
+    /**
+     * 记录小时/分钟
+     */
+    withMinute = 1,
+    /**
+     * 记录小时/分钟/秒
+     */
+    withSecond = 2
+}
+
 export interface SupportTimeOptions {
     thyFormat?: string;
     thyHourStep?: number;
@@ -33,7 +48,7 @@ export interface SupportTimeOptions {
 
 export interface DateEntry {
     date: number | null | Date;
-    with_time: 0 | 1;
+    with_time: DateWithTime;
 }
 
 export interface ThyDateRangeEntry {

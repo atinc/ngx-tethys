@@ -326,6 +326,58 @@ describe('ThyTimePickerComponent', () => {
             tick();
             expect(valueChange.calls.mostRecent().args[0]).toBeNull();
         }));
+
+        it('should roll back only the illegal hour, minute, or second', fakeAsync(() => {
+            const date = new Date();
+            date.setHours(17, 6, 0);
+            fixtureInstance.value = date;
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            openOverlay();
+
+            commitTimeInput('17:06:99');
+            expect(getTimePickerInput().value).toBe('17:06:00');
+
+            openOverlay();
+            commitTimeInput('17:06:30');
+            expect(getTimePickerInput().value).toBe('17:06:30');
+
+            openOverlay();
+            commitTimeInput('17:99:30');
+            expect(getTimePickerInput().value).toBe('17:06:30');
+
+            openOverlay();
+            commitTimeInput('25:22:30');
+            expect(getTimePickerInput().value).toBe('17:22:30');
+
+            fixtureInstance.format = 'HH:mm';
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            openOverlay();
+            commitTimeInput('17:99');
+            expect(getTimePickerInput().value).toBe('17:22');
+        }));
+
+        it('should keep the original time when an illegal edit passes through a partial value', fakeAsync(() => {
+            const date = new Date();
+            date.setHours(16, 25, 58);
+            fixtureInstance.value = date;
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            openOverlay();
+
+            typeTimeInput('6:25:58');
+            commitTimeInput('26:25:58');
+            expect(getTimePickerInput().value).toBe('16:25:58');
+
+            openOverlay();
+            typeTimeInput('16:9:58');
+            commitTimeInput('16:99:58');
+            expect(getTimePickerInput().value).toBe('16:25:58');
+        }));
     });
 
     describe('ngModel testing', () => {
@@ -404,6 +456,27 @@ describe('ThyTimePickerComponent', () => {
             expect(valueChange.calls.mostRecent().args[0].getTime() === date.getTime()).toBeTruthy();
         }));
     });
+
+    function typeTimeInput(value: string) {
+        const input = getTimePickerInput();
+        input.value = value;
+        dispatchFakeEvent(input, 'input');
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+    }
+
+    function commitTimeInput(value: string) {
+        const input = getTimePickerInput();
+        input.value = value;
+        dispatchFakeEvent(input, 'input');
+        fixture.detectChanges();
+        tick();
+        dispatchMouseEvent(document.body, 'click');
+        fixture.detectChanges();
+        tick(200);
+        fixture.detectChanges();
+    }
 
     function openOverlay() {
         fixture.detectChanges();

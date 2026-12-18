@@ -845,6 +845,21 @@ describe('ThyDatePickerComponent', () => {
             expect(thyOnChange).toHaveBeenCalledWith({ date: new TinyDate(date * 1000).startOfDay().getUnixTime(), with_time: 0 });
         }));
 
+        it('should show hours and minutes when thyShowTime is true and date is selected without setting time', fakeAsync(() => {
+            const date = 1587629556;
+            const initial = { date, with_time: 0 } as DateEntry;
+            fixtureInstance.thyValue = initial;
+            fixtureInstance.thyShowTime = true;
+            flush();
+            fixture.detectChanges();
+            openPickerByClickTrigger();
+            dispatchMouseEvent(getSelectedDayCell(), 'click');
+            fixture.detectChanges();
+            tick(500);
+            fixture.detectChanges();
+            expect(getPickerTrigger().value).toBe(format(new TinyDate(date * 1000).startOfDay().nativeDate, 'yyyy-MM-dd HH:mm'));
+        }));
+
         it('should use format rule yyyy-MM-dd HH:mm when with_time is 1', fakeAsync(() => {
             const initial = { date: 1587629556, with_time: 1 } as DateEntry;
             fixtureInstance.thyValue = initial;
@@ -856,6 +871,130 @@ describe('ThyDatePickerComponent', () => {
             tick(500);
             fixture.detectChanges();
             expect(getPickerTrigger().value).toBe(format(new Date(1587629556000), 'yyyy-MM-dd HH:mm'));
+        }));
+
+        it('should use format rule yyyy-MM-dd HH:mm:ss when with_time is 2', fakeAsync(() => {
+            const initial = { date: 1587629556, with_time: 2 } as DateEntry;
+            fixtureInstance.thyValue = initial;
+            fixtureInstance.thyShowTime = true;
+            flush();
+            fixture.detectChanges();
+            openPickerByClickTrigger();
+            fixture.detectChanges();
+            tick(500);
+            fixture.detectChanges();
+            expect(getPickerTrigger().value).toBe(format(new Date(1587629556000), 'yyyy-MM-dd HH:mm:ss'));
+        }));
+
+        it('should keep typed seconds when an invalid month is rolled back', fakeAsync(() => {
+            const date = 1587629556;
+            fixtureInstance.thyValue = { date, with_time: 0 } as DateEntry;
+            fixtureInstance.thyShowTime = true;
+            flush();
+            fixture.detectChanges();
+            openPickerByClickTrigger();
+            fixture.detectChanges();
+            tick(500);
+            fixture.detectChanges();
+
+            const minuteText = format(new TinyDate(date * 1000).startOfDay().nativeDate, 'yyyy-MM-dd HH:mm');
+            expect(getPickerTrigger().value).toBe(minuteText);
+            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            commitPickerInput(`${minuteText.replace(/-(\d{2})-/, '-13-')}:30`);
+
+            const expectedText = `${minuteText}:30`;
+            expect(getPickerTrigger().value).toBe(expectedText);
+            expect(thyOnChange).toHaveBeenCalledWith({
+                date: new TinyDate(expectedText).getUnixTime(),
+                with_time: 2
+            });
+        }));
+
+        it('should roll illegal time text back to the previous time', fakeAsync(() => {
+            const date = 1587629556;
+            fixtureInstance.thyValue = { date, with_time: 2 } as DateEntry;
+            fixtureInstance.thyShowTime = true;
+            flush();
+            fixture.detectChanges();
+            openPickerByClickTrigger();
+            fixture.detectChanges();
+            tick(500);
+            fixture.detectChanges();
+            const shown = getPickerTrigger().value;
+            expect(shown).toBe(format(new Date(date * 1000), 'yyyy-MM-dd HH:mm:ss'));
+
+            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            const datePart = shown.slice(0, 10);
+            commitPickerInput(`${datePart} 11:00x`);
+
+            expect(getPickerTrigger().value).toBe(shown);
+            expect(thyOnChange).toHaveBeenCalledWith({
+                date: new TinyDate(shown).getUnixTime(),
+                with_time: 2
+            });
+        }));
+
+        it('should roll back only the illegal hour, minute, or second in the date input', fakeAsync(() => {
+            const date = 1587629556;
+            fixtureInstance.thyValue = { date, with_time: 2 } as DateEntry;
+            fixtureInstance.thyShowTime = true;
+            flush();
+            fixture.detectChanges();
+            openPickerByClickTrigger();
+            fixture.detectChanges();
+            tick(500);
+            fixture.detectChanges();
+            const shown = getPickerTrigger().value;
+            const [datePart, timePart] = shown.split(' ');
+            const [, minutes, seconds] = timePart.split(':');
+            spyOn(fixtureInstance, 'thyOnChange');
+
+            commitPickerInput(`${datePart} 15:${minutes}:99`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 15:${minutes}:${seconds}`);
+
+            commitPickerInput(`${datePart} 15:99:40`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 15:${minutes}:40`);
+
+            commitPickerInput(`${datePart} 25:22:40`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 15:22:40`);
+
+            commitPickerInput(`${datePart} 23:59:59`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 23:59:59`);
+
+            commitPickerInput(`${datePart} 24:59:59`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 23:59:59`);
+
+            commitPickerInput(`${datePart} 23:60:59`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 23:59:59`);
+
+            commitPickerInput(`${datePart} 23:59:60`);
+            expect(getPickerTrigger().value).toBe(`${datePart} 23:59:59`);
+        }));
+
+        it('should commit a valid custom format when show time is enabled', fakeAsync(() => {
+            const formatValue = 'yyyy年MM月dd日 HH:mm';
+            const date = 1587629556;
+            fixtureInstance.thyFormat = formatValue;
+            fixtureInstance.thyValue = { date, with_time: 1 } as DateEntry;
+            fixtureInstance.thyShowTime = true;
+            flush();
+            fixture.detectChanges();
+            openPickerByClickTrigger();
+            fixture.detectChanges();
+            tick(500);
+            fixture.detectChanges();
+
+            const shown = getPickerTrigger().value;
+            expect(shown).toBe(new TinyDate(date * 1000).format(formatValue));
+            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            const next = shown.replace(/\d{2}:\d{2}$/, '11:00');
+            commitPickerInput(next);
+
+            expect(getPickerTrigger().value).toBe(next);
+            expect(thyOnChange).toHaveBeenCalledWith({
+                date: new TinyDate(next).getUnixTime(),
+                with_time: 1
+            });
         }));
 
         it('should use format rule yyyy年MM月dd日 HH:mm when initial value is empty', fakeAsync(() => {
@@ -927,6 +1066,61 @@ describe('ThyDatePickerComponent', () => {
             fixture.detectChanges();
             expect(getTimePickerWrap()).toBeDefined();
             expect((queryFromOverlay('.time-picker-wrap input.thy-time-picker-field') as HTMLInputElement).value).toBe('11');
+        }));
+
+        it('should keep other fields when panel seconds change, and block confirm after an illegal value', fakeAsync(() => {
+            const initial = new Date('2018-11-11 11:22:00');
+            fixtureInstance.thyValue = { date: new TinyDate(initial).getUnixTime(), with_time: 1 } as DateEntry;
+            fixtureInstance.thyShowTime = true;
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            openPickerByClickTrigger();
+            fixture.detectChanges();
+            tick(500);
+            fixture.detectChanges();
+
+            const timeFields = () =>
+                overlayContainerElement.querySelectorAll('calendar-footer .thy-time-picker-field') as NodeListOf<HTMLInputElement>;
+            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            timeFields()[2].value = '30';
+            dispatchFakeEvent(timeFields()[2], 'change');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            expect(timeFields()[0].value).toBe('11');
+            expect(timeFields()[1].value).toBe('22');
+            expect(timeFields()[2].value).toBe('30');
+
+            timeFields()[2].value = '99';
+            dispatchFakeEvent(timeFields()[2], 'change');
+            fixture.detectChanges();
+            expect(timeFields()[1].value).toBe('22');
+            expect(timeFields()[2].value).toBe('30');
+            expect(timeFields()[2].classList.contains('is-invalid')).toBe(true);
+
+            dispatchMouseEvent(queryFromOverlay('.time-picker-btn-wrap > .time-picker-ok-btn')!, 'click');
+            fixture.detectChanges();
+            expect(thyOnChange).not.toHaveBeenCalled();
+
+            flush();
+            timeFields()[2].value = '45';
+            dispatchFakeEvent(timeFields()[2], 'change');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            expect(timeFields()[2].classList.contains('is-invalid')).toBe(false);
+
+            dispatchMouseEvent(queryFromOverlay('.time-picker-btn-wrap > .time-picker-ok-btn')!, 'click');
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            const result = thyOnChange.calls.mostRecent().args[0] as { date: number; with_time: number };
+            const saved = new TinyDate(result.date * 1000);
+            expect(saved.getHours()).toBe(11);
+            expect(saved.getMinutes()).toBe(22);
+            expect(saved.getSeconds()).toBe(45);
+            expect(result.with_time).toBe(2);
         }));
 
         it('should support thyPlacement', fakeAsync(() => {
@@ -1365,6 +1559,16 @@ describe('ThyDatePickerComponent', () => {
 
     function getPickerTrigger(): HTMLInputElement {
         return debugElement.query(By.css('thy-picker input.thy-calendar-picker-input')).nativeElement as HTMLInputElement;
+    }
+
+    function commitPickerInput(value: string) {
+        const input = getPickerTrigger();
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        dispatchFakeEvent(input, 'blur');
+        fixture.detectChanges();
+        tick(500);
+        fixture.detectChanges();
     }
 
     function getPickerTriggerWrapper(): HTMLInputElement {
