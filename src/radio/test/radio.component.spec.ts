@@ -1,4 +1,4 @@
-import { Component, DebugElement, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -7,7 +7,6 @@ import { ThyRadioModule, ThyRadio, ThyRadioGroup, ThyRadioOption } from 'ngx-tet
 @Component({
     selector: 'thy-radio-test',
     template: ` <label thyRadio [thyLabelText]="labelText" [thyDisabled]="isDisabled"></label> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyRadioModule, FormsModule]
 })
 class RadioTestComponent {
@@ -42,15 +41,18 @@ describe('radio component', () => {
 
     it('should select when click', () => {
         labelNode.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixture.nativeElement.children[0].children[0].checked).toBe(true);
     });
 
     it('should have correct class when it‘s isDisabled has changed', () => {
         testRadioComponent.labelText = null;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(labelNode.classList.contains('form-check-no-label-text')).toBeTruthy();
         testRadioComponent.isDisabled = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(labelNode.tabIndex).toBe(-1);
     });
@@ -70,7 +72,6 @@ describe('radio component', () => {
         </thy-radio-group>
         <p class="mt-2">选中的选项值： {{ checkedValue }}</p>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyRadioModule, FormsModule]
 })
 class RadioGroupTestComponent {
@@ -96,6 +97,7 @@ describe('thy-radio-group component', () => {
         groupComponent = groupFixture.componentInstance;
         radioGroupDebugComponent = groupFixture.debugElement.query(By.directive(ThyRadioGroup));
         labelComponent = radioGroupDebugComponent.nativeElement.children;
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
     });
 
@@ -103,20 +105,25 @@ describe('thy-radio-group component', () => {
         expect(groupFixture).toBeTruthy();
         expect(groupComponent).toBeTruthy();
         expect(labelComponent).toBeTruthy();
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
     });
 
     it(`should has class thyRadioButton to thy-radio-group`, fakeAsync(() => {
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         tick(500);
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         expect(labelComponent[1].classList.contains('btn')).toBeTruthy();
     }));
 
     it(`should change select value`, fakeAsync(() => {
         groupComponent.checkedValue = 2;
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         tick(500);
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         expect(labelComponent[1].classList.contains('form-check-checked')).toBeTruthy();
     }));
@@ -124,8 +131,10 @@ describe('thy-radio-group component', () => {
     it(`should  has class Toggle inline to thy-radio-group`, fakeAsync(() => {
         groupComponent.inlineStatus = true;
         groupComponent.checkedValue = 3;
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         tick(500);
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         expect(labelComponent[2].classList.contains('form-check-checked')).toBeTruthy();
         [1, 2, 3].forEach((element: number, index: number) => {
@@ -143,6 +152,7 @@ describe('thy-radio-group component', () => {
 
         ['sm', 'md', 'lg'].forEach(size => {
             groupComponent.size = size;
+            groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             groupFixture.detectChanges();
             expect(radioGroupElement.classList.contains(buttonGroupSizeMap[size])).toBeTruthy();
         });
@@ -151,13 +161,17 @@ describe('thy-radio-group component', () => {
     it('should update disable status success', fakeAsync(() => {
         groupComponent.disabled = true;
         groupComponent.checkedValue = 1;
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         tick();
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         expect(groupComponent.checkedValue).toBe(1);
         labelComponent[2].click();
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         flush();
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         expect(labelComponent[2].classList).not.toContain('form-check-checked');
         expect(groupComponent.checkedValue).toBe(1);
@@ -166,13 +180,17 @@ describe('thy-radio-group component', () => {
     it('should thyRadioButton disable status success', fakeAsync(() => {
         groupComponent.disabled = true;
         groupComponent.checkedValue = 1;
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         tick();
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         expect(groupComponent.checkedValue).toBe(1);
         labelComponent[1].click();
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         flush();
+        groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         groupFixture.detectChanges();
         expect(labelComponent[1].classList).not.toContain('form-check-checked');
         expect(groupComponent.checkedValue).toBe(1);
@@ -192,7 +210,6 @@ describe('thy-radio-group component', () => {
             <label thyRadio thyLabelText="投影二" [thyValue]="'b'"></label>
         </thy-radio-group>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyRadioModule, FormsModule]
 })
 class RadioGroupOptionsTestComponent {
@@ -210,7 +227,6 @@ class RadioGroupOptionsTestComponent {
 @Component({
     selector: 'thy-radio-group-options-reactive-test',
     template: ` <thy-radio-group [formControl]="control" [thyOptions]="options" [thyDisabled]="disabled"></thy-radio-group> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyRadioModule, ReactiveFormsModule]
 })
 class RadioGroupOptionsReactiveTestComponent {
@@ -226,7 +242,6 @@ class RadioGroupOptionsReactiveTestComponent {
 @Component({
     selector: 'thy-radio-group-inline-attribute-test',
     template: ` <thy-radio-group [(ngModel)]="checkedValue" thyInline [thyOptions]="options"></thy-radio-group> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyRadioModule, FormsModule]
 })
 class RadioGroupInlineAttributeTestComponent {
@@ -254,14 +269,17 @@ describe('thy-radio-group options mode', () => {
     });
 
     it('should render options when thyOptions is not empty', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(groupDebugElement.nativeElement.querySelectorAll('input[type="radio"]').length).toBe(3);
         expect(groupDebugElement.nativeElement.querySelectorAll('.form-check-label')[0].textContent.trim()).toBe('Apple');
     });
 
     it('should check option from ngModel value', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const inputs = groupDebugElement.nativeElement.querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>;
         expect(inputs[0].checked).toBe(true);
@@ -269,22 +287,28 @@ describe('thy-radio-group options mode', () => {
     }));
 
     it('should update ngModel when click option', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const labels = groupDebugElement.nativeElement.querySelectorAll('.form-check') as NodeListOf<HTMLElement>;
         labels[1].click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.checkedValue).toBe('pear');
     }));
 
     it('should not select disabled option', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const inputs = groupDebugElement.nativeElement.querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>;
@@ -292,8 +316,10 @@ describe('thy-radio-group options mode', () => {
 
         const labels = groupDebugElement.nativeElement.querySelectorAll('.form-check') as NodeListOf<HTMLElement>;
         labels[2].click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.checkedValue).toBe('apple');
@@ -301,8 +327,10 @@ describe('thy-radio-group options mode', () => {
 
     it('should disable all options when thyDisabled is true', fakeAsync(() => {
         testComponent.disabled = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const inputs = groupDebugElement.nativeElement.querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>;
@@ -311,18 +339,21 @@ describe('thy-radio-group options mode', () => {
 
     it('should apply inline flex class when thyInline is true', () => {
         testComponent.inline = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(groupDebugElement.nativeElement.classList.contains('radio-group-layout-flex')).toBe(true);
     });
 
     it('should apply flex class when deprecated thyLayout is flex', () => {
         testComponent.layout = 'flex';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(groupDebugElement.nativeElement.classList.contains('radio-group-layout-flex')).toBe(true);
     });
 
     it('should coerce static thyInline attribute to true', () => {
         const staticFixture = TestBed.createComponent(RadioGroupInlineAttributeTestComponent);
+        staticFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         staticFixture.detectChanges();
         const group = staticFixture.debugElement.query(By.directive(ThyRadioGroup));
         expect(group.componentInstance.thyInline()).toBe(true);
@@ -330,6 +361,7 @@ describe('thy-radio-group options mode', () => {
     });
 
     it('should prefer options over projected content when thyOptions is not empty', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const groupElement = groupDebugElement.nativeElement as HTMLElement;
         expect(groupElement.querySelectorAll('input[type="radio"]').length).toBe(3);
@@ -339,8 +371,10 @@ describe('thy-radio-group options mode', () => {
 
     it('should fall back to content projection when thyOptions is empty', fakeAsync(() => {
         testComponent.options = [];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const groupElement = groupDebugElement.nativeElement as HTMLElement;
@@ -349,20 +383,26 @@ describe('thy-radio-group options mode', () => {
     }));
 
     it('should keep content projection selection working after switching from options mode', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         testComponent.options = [];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const labels = groupDebugElement.nativeElement.querySelectorAll('[thyRadio]') as NodeListOf<HTMLElement>;
         expect(labels.length).toBe(2);
         labels[1].click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.checkedValue).toBe('b');
@@ -371,8 +411,10 @@ describe('thy-radio-group options mode', () => {
 
     it('should keep projected selection after options ↔ content round-trip', fakeAsync(() => {
         testComponent.options = [];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(groupDebugElement.nativeElement.querySelectorAll('[thyRadio]').length).toBe(2);
 
@@ -380,8 +422,10 @@ describe('thy-radio-group options mode', () => {
             { label: 'Apple', value: 'apple' },
             { label: 'Pear', value: 'pear' }
         ];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const groupElement = groupDebugElement.nativeElement as HTMLElement;
@@ -389,15 +433,19 @@ describe('thy-radio-group options mode', () => {
         expect(groupElement.querySelectorAll('input[type="radio"]').length).toBe(2);
 
         testComponent.options = [];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const labels = groupElement.querySelectorAll('[thyRadio]') as NodeListOf<HTMLElement>;
         expect(labels.length).toBe(2);
         labels[0].click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testComponent.checkedValue).toBe('a');
         expect(labels[0].classList.contains('form-check-checked')).toBe(true);
@@ -421,27 +469,35 @@ describe('thy-radio-group options reactive forms', () => {
     });
 
     it('should work with formControl and boolean values', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const labels = groupDebugElement.nativeElement.querySelectorAll('.form-check') as NodeListOf<HTMLElement>;
         labels[1].click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.control.value).toBe(true);
     }));
 
     it('should respect formControl disable', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         testComponent.control.disable();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const inputs = groupDebugElement.nativeElement.querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>;
@@ -449,23 +505,31 @@ describe('thy-radio-group options reactive forms', () => {
     }));
 
     it('should keep formControl disable when thyDisabled toggles back to false', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         testComponent.control.disable();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         testComponent.disabled = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         testComponent.disabled = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const inputs = groupDebugElement.nativeElement.querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>;
@@ -473,8 +537,10 @@ describe('thy-radio-group options reactive forms', () => {
 
         const labels = groupDebugElement.nativeElement.querySelectorAll('.form-check') as NodeListOf<HTMLElement>;
         labels[1].click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testComponent.control.value).toBe('apple');
     }));

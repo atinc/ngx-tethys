@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyIconModule } from 'ngx-tethys/icon';
@@ -9,7 +9,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 @Component({
     selector: 'thy-popover-header-basic',
     template: '<thy-popover-header thyTitle="I am popover header" (thyClosed)="close()"></thy-popover-header>',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPopoverModule]
 })
 class PopoverHeaderBasicComponent {
@@ -19,7 +18,6 @@ class PopoverHeaderBasicComponent {
 @Component({
     selector: 'thy-popover-header-translation',
     template: '<thy-popover-header thyTitleTranslationKey="Translation Key Title"></thy-popover-header>',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPopoverModule]
 })
 class PopoverHeaderTranslationComponent {}
@@ -36,7 +34,6 @@ class PopoverHeaderTranslationComponent {}
             </ng-template>
         </thy-popover-header>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPopoverModule, ThyIconModule]
 })
 class PopoverHeaderTemplateBasicComponent {
@@ -46,7 +43,6 @@ class PopoverHeaderTemplateBasicComponent {
 @Component({
     selector: 'thy-popover-body-basic',
     template: '<thy-popover-body></thy-popover-body>',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPopoverModule]
 })
 class PopoverBodyBasicComponent {}
@@ -66,6 +62,7 @@ describe('popover-layout', () => {
 
         beforeEach(() => {
             popoverBasicFixture = TestBed.createComponent(PopoverHeaderBasicComponent);
+            popoverBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             popoverBasicFixture.detectChanges();
             popoverHeaderDebugElement = popoverBasicFixture.debugElement.query(By.directive(ThyPopoverHeader));
             popoverHeaderElement = popoverHeaderDebugElement.nativeElement;
@@ -113,6 +110,7 @@ describe('popover-layout', () => {
 
             const closeButton = popoverBasicFixture.nativeElement.querySelector('.close');
             closeButton.click();
+            popoverBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             popoverBasicFixture.detectChanges();
             expect(closeSpy).toHaveBeenCalled();
         });
@@ -130,6 +128,7 @@ describe('popover-layout', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(PopoverHeaderTranslationComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             popoverHeaderElement = fixture.debugElement.query(By.directive(ThyPopoverHeader)).nativeElement;
         });
@@ -158,6 +157,7 @@ describe('popover-layout', () => {
 
         beforeEach(() => {
             popoverBasicFixture = TestBed.createComponent(PopoverBodyBasicComponent);
+            popoverBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             popoverBasicFixture.detectChanges();
             popoverBodyDebugElement = popoverBasicFixture.debugElement.query(By.directive(ThyPopoverBody));
             popoverBodyElement = popoverBodyDebugElement.nativeElement;
@@ -189,6 +189,7 @@ describe('popover-layout', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(PopoverHeaderTemplateBasicComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             popoverHeaderDebugElement = fixture.debugElement.query(By.directive(ThyPopoverHeader));
             popoverHeaderElement = popoverHeaderDebugElement.nativeElement;
@@ -201,6 +202,7 @@ describe('popover-layout', () => {
         });
 
         it('should have header when has header template', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const headerTemplate = fixture.debugElement.query(By.css('.header-template'));
             expect(headerTemplate).toBeTruthy();
@@ -210,15 +212,18 @@ describe('popover-layout', () => {
         it('should have close', () => {
             const close = jasmine.createSpy('popover close');
             fixture.componentInstance.close = close;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             clickClose();
             expect(close).toHaveBeenCalled();
         });
 
         function clickClose() {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const closeElement = fixture.debugElement.nativeElement.querySelector('.close');
             dispatchMouseEvent(closeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }
     });

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { TestBed, waitForAsync, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyTags, ThyTagModule } from 'ngx-tethys/tag';
@@ -13,7 +13,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             <thy-tag id="tag1">Tag1</thy-tag>
         </thy-tags>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTagModule, ThyIconModule]
 })
 export class ThyTagsBasicTestComponent implements OnInit {
@@ -33,6 +32,7 @@ describe('thy-tags', () => {
 
     beforeEach(() => {
         fixture = TestBed.createComponent(ThyTagsBasicTestComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 

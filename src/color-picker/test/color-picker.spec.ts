@@ -2,7 +2,7 @@ import { OverlayContainer } from '@angular/cdk/overlay';
 import { Platform } from '@angular/cdk/platform';
 import { CommonModule, NgStyle } from '@angular/common';
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, DebugElement, ElementRef, inject as coreInject, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ElementRef, inject as coreInject, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, inject, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -49,7 +49,6 @@ import { ThyCoordinatesDirective } from '../coordinates.directive';
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [CommonModule, FormsModule, ThyDialogModule, ThyColorPickerModule, ThyPopoverModule, ThyColorPickerPanel, NgStyle]
 })
 class ThyDemoColorPickerComponent {
@@ -94,7 +93,6 @@ class ThyDemoColorPickerComponent {
             [defaultColor]="defaultColor"
             [transparentColorSelectable]="transparentColorSelectable"></thy-color-picker-panel>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [CommonModule, FormsModule, ThyDialogModule, ThyColorPickerModule, ThyPopoverModule, ThyColorPickerPanel]
 })
 class ThyDemoColorDefaultPanelComponent {
@@ -113,7 +111,6 @@ class ThyDemoColorDefaultPanelComponent {
 @Component({
     selector: 'thy-demo-picker-panel',
     template: ` <thy-color-picker-custom-panel [pickerColorChange]="pickerColorChange" [color]="color"></thy-color-picker-custom-panel> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [CommonModule, FormsModule, ThyDialogModule, ThyColorPickerModule, ThyPopoverModule, ThyColorPickerCustomPanel]
 })
 class ThyDemoPickerPanelComponent {
@@ -141,7 +138,6 @@ class ThyDemoPickerPanelComponent {
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [CommonModule, FormsModule, ThyDialogModule, ThyColorPickerModule, ThyPopoverModule, ThyCoordinatesDirective]
 })
 class ThyDemoCoordinatesDirectiveComponent {
@@ -211,8 +207,10 @@ describe(`color-picker`, () => {
 
     describe('color-picker directive', () => {
         function openDefaultPanel() {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(boxElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }
@@ -224,13 +222,16 @@ describe(`color-picker`, () => {
         it('should get correct style when disabled', fakeAsync(() => {
             expect(boxElement.classList.contains('thy-color-picker-disabled')).toBeFalsy();
             fixtureInstance.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(boxElement.classList.contains('thy-color-picker-disabled')).toBeTruthy();
             const index = colorPickerDebugElement.attributes.tabindex;
             expect(index).toBe('-1');
             fixtureInstance.disabled = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const tabindex = colorPickerDebugElement.attributes.tabindex;
             expect(tabindex).toBe('0');
@@ -239,9 +240,11 @@ describe(`color-picker`, () => {
         it('should open color-picker default panel', fakeAsync(() => {
             openDefaultPanel();
             expect(overlayContainerElement).toBeTruthy();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const overlayPaneElement: HTMLElement = overlayContainerElement.querySelector('.cdk-overlay-pane')!;
             expect(overlayPaneElement).toBeTruthy();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayPaneElement.style.width).toEqual('286px');
             const colorDefaultPanelElement: HTMLElement = overlayContainerElement.querySelector('.thy-color-picker-panel')!;
@@ -251,8 +254,10 @@ describe(`color-picker`, () => {
         it('should open color-picker panel when trigger is hover', fakeAsync(() => {
             fixtureInstance.trigger = 'hover';
             fixtureInstance.hasBackdrop = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(boxElement, 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -265,6 +270,7 @@ describe(`color-picker`, () => {
             const moreButton: HTMLElement = overlayContainerElement.querySelector('.more-color')!;
             expect(moreButton).toBeTruthy();
             dispatchMouseEvent(moreButton, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             const customColorPanelElement: HTMLElement = overlayContainerElement.querySelector('.thy-color-picker-custom-panel')!;
@@ -277,9 +283,11 @@ describe(`color-picker`, () => {
         it('should close color-picker panel when mouseleave', fakeAsync(() => {
             fixtureInstance.trigger = 'hover';
             fixtureInstance.hasBackdrop = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             dispatchMouseEvent(boxElement, 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             let defaultColorPanelElement = overlayContainerElement.querySelector('.thy-color-picker-panel');
@@ -287,6 +295,7 @@ describe(`color-picker`, () => {
             expect(moreButton).toBeTruthy();
 
             dispatchMouseEvent(moreButton, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             let customColorPanelElement: HTMLElement = overlayContainerElement.querySelector('.thy-color-picker-custom-panel')!;
@@ -296,6 +305,7 @@ describe(`color-picker`, () => {
 
             const spanElement = fixture.debugElement.nativeElement.querySelector('span');
             dispatchMouseEvent(spanElement, 'mousemove');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             defaultColorPanelElement = overlayContainerElement.querySelector('.thy-color-picker-panel');
@@ -309,8 +319,10 @@ describe(`color-picker`, () => {
             fixtureInstance.hideDelay = 500;
             fixtureInstance.trigger = 'hover';
             fixtureInstance.hasBackdrop = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(boxElement, 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.querySelector('.thy-color-picker-panel')).toBeFalsy();
 
@@ -319,6 +331,7 @@ describe(`color-picker`, () => {
 
             const spanElement = fixture.debugElement.nativeElement.querySelector('span');
             dispatchMouseEvent(spanElement, 'mousemove');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.querySelector('.thy-color-picker-panel')).toBeTruthy();
 
@@ -332,6 +345,7 @@ describe(`color-picker`, () => {
             const moreButton: HTMLElement = overlayContainerElement.querySelector('.more-color')!;
             expect(moreButton).toBeTruthy();
             dispatchMouseEvent(moreButton, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             let pickerPanelElement: HTMLElement = overlayContainerElement.querySelector('.thy-color-picker-custom-panel')!;
@@ -339,6 +353,7 @@ describe(`color-picker`, () => {
 
             dispatchMouseEvent(moreButton, 'click');
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             pickerPanelElement = overlayContainerElement.querySelector('.thy-color-picker-custom-panel')!;
             expect(pickerPanelElement).toBeTruthy();
@@ -354,6 +369,7 @@ describe(`color-picker`, () => {
             const change = spyOn(colorPickerDebugElement.componentInstance.colorPicker(), 'onChangeFn');
 
             colorPickerDebugElement.componentInstance.colorPicker().onModelChange('#ffffff');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(colorPickerDebugElement.componentInstance.colorPicker().color).toEqual('#ffffff');
             expect(change).toHaveBeenCalled();
@@ -362,8 +378,10 @@ describe(`color-picker`, () => {
         it('should dispatch thyPanelOpen', fakeAsync(() => {
             const panelOpen = jasmine.createSpy('panel open');
             fixture.componentInstance.panelOpen = panelOpen;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openDefaultPanel();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(panelOpen).toHaveBeenCalled();
             expect(panelOpen).toHaveBeenCalledWith((colorPickerDirective as any).popoverRef);
@@ -372,11 +390,14 @@ describe(`color-picker`, () => {
         it('should dispatch thyPanelClose', fakeAsync(() => {
             const panelClose = jasmine.createSpy('panel close');
             fixture.componentInstance.panelClose = panelClose;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openDefaultPanel();
             colorPickerDebugElement.componentInstance.colorPicker()?.hide();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             flush();
@@ -387,6 +408,7 @@ describe(`color-picker`, () => {
         it('should get recentColors from localStorage', fakeAsync(() => {
             localStorage.setItem('recentColors', '["#ff0000"]');
             openDefaultPanel();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.defaultPanel().recentColors).toEqual(['#ff0000']);
             localStorage.setItem('recentColors', '');
@@ -395,6 +417,7 @@ describe(`color-picker`, () => {
         it('should not has backdrop when thyHasBackdrop is false', fakeAsync(() => {
             fixtureInstance.hasBackdrop = false;
             openDefaultPanel();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.querySelector('.thy-popover-container')).toBeTruthy();
             expect(overlayContainerElement.querySelector('.cdk-overlay-backdrop')).toBeFalsy();
@@ -402,15 +425,18 @@ describe(`color-picker`, () => {
             const moreButton: HTMLElement = overlayContainerElement.querySelector('.more-color')!;
             expect(moreButton).toBeTruthy();
             dispatchMouseEvent(moreButton, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             const pickerPanelElement: HTMLElement = overlayContainerElement.querySelector('.thy-color-picker-custom-panel')!;
             dispatchMouseEvent(pickerPanelElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.querySelector('.thy-color-picker-panel')).toBeTruthy();
             expect(overlayContainerElement.querySelector('.thy-color-picker-custom-panel')).toBeTruthy();
 
             dispatchMouseEvent(boxElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(overlayContainerElement.querySelector('.thy-color-picker-panel')).toBeFalsy();
@@ -422,6 +448,7 @@ describe(`color-picker`, () => {
             expect(overlayContainerElement).toBeTruthy();
             colorPickerDebugElement.componentInstance.colorPicker().hide();
             expect(overlayContainerElement.querySelector('thy-default-picker-active')).toBeFalsy();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -470,15 +497,18 @@ describe('color-default-panel', () => {
 
     describe('default-panel-component', () => {
         it('should change default panel color after dispatch selectColor', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const defaultPanel = fixtureInstance.defaultPanel()!;
             defaultPanel.selectColor('#ff0000');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(defaultPanel.color()).toEqual('#ff0000');
             expect(fixtureInstance.defaultPanelColor).toEqual('#ff0000');
         }));
 
         it('should return correct icon color', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.defaultPanel()!.getIconColor('#ffffff')).toEqual('black');
             expect(fixtureInstance.defaultPanel()!.getIconColor('#000000')).toEqual('white');
@@ -488,15 +518,19 @@ describe('color-default-panel', () => {
             const moreButton: HTMLElement = document.querySelector('.more-color')!;
             expect(moreButton).toBeTruthy();
             dispatchMouseEvent(moreButton, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
             fixtureInstance.defaultPanel().newColor = '#fafafa';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixtureInstance.thyPopover.closeAll();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
 
@@ -506,15 +540,19 @@ describe('color-default-panel', () => {
         it('should set correct recent color when recentColors has items', fakeAsync(() => {
             const moreButton: HTMLElement = document.querySelector('.more-color')!;
             dispatchMouseEvent(moreButton, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
             fixtureInstance.defaultPanel().recentColors = ['#aaaaaa', '#fafafa'];
             fixtureInstance.defaultPanel().newColor = '#fafafa';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyPopover.closeAll();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(localStorage.getItem('recentColors')).toEqual('["#fafafa","#aaaaaa"]');
@@ -522,14 +560,17 @@ describe('color-default-panel', () => {
 
         it('should show default color select item when defaultColor has value', fakeAsync(() => {
             const quickColor = '#333333';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.defaultColor = quickColor;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             const quickColorEl = document.querySelector('.quick-color')!;
             expect(quickColorEl.textContent).toBe('默认颜色');
             expect(fixtureInstance.defaultPanelColor).not.toBe(quickColor);
             dispatchMouseEvent(quickColorEl, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(fixtureInstance.defaultPanelColor).toBe(quickColor);
@@ -537,15 +578,18 @@ describe('color-default-panel', () => {
 
         it('should show transparent color select item when defaultColor is empty and transparentColorSelectable is true', fakeAsync(() => {
             const quickColor = 'transparent';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.defaultColor = undefined;
             fixtureInstance.transparentColorSelectable = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             const quickColorEl = document.querySelector('.quick-color')!;
             expect(quickColorEl.textContent).toBe('无填充色');
             expect(fixtureInstance.defaultPanelColor).not.toBe(quickColor);
             dispatchMouseEvent(quickColorEl, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(fixtureInstance.defaultPanelColor).toBe(quickColor);
@@ -582,8 +626,10 @@ describe('picker-panel', () => {
 
     describe('picker-panel-component', () => {
         it('should called colorChangeEvent', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.pickerPanel().colorChangeEvent(new ThyColor('#ccc'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const defaultColorPanel = overlayContainerElement.querySelector('.thy-color-picker-panel');
             expect(defaultColorPanel).toBeFalsy();
@@ -592,6 +638,7 @@ describe('picker-panel', () => {
         it('should show correct hex input', fakeAsync(() => {
             fixtureInstance.color = '#1122334F';
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
             const input = fixtureInstance.elementRef.nativeElement.querySelector('.hex-column input') as HTMLInputElement;
@@ -623,11 +670,13 @@ describe('coordinates-directive', () => {
 
     describe('coordinates-directive', () => {
         it('should change when mousedown', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             boxRect = boxElement.getBoundingClientRect();
             dispatchMouseEvent(boxElement, 'mousedown', 100, 100);
             dispatchMouseEvent(document, 'mousemove', 200, 200);
             dispatchMouseEvent(document, 'mouseup');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.e.x).toEqual(200);
             expect(fixtureInstance.e.y).toEqual(200);
@@ -664,6 +713,7 @@ describe(`for touch usage`, () => {
     beforeEach(() => {
         platform.ANDROID = true;
         fixture = TestBed.createComponent(ThyDemoColorPickerComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         buttonElement = fixture.debugElement.nativeElement.querySelector('.box');
     });
@@ -685,11 +735,14 @@ describe(`for touch usage`, () => {
     it('should show the color picker for tap', fakeAsync(() => {
         assertColorPanel(false);
         dispatchTouchEvent(buttonElement, 'touchstart');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100); // tap time
         dispatchTouchEvent(buttonElement, 'touchend');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertColorPanel(true);
         flush();
@@ -698,6 +751,7 @@ describe(`for touch usage`, () => {
     it('should show the color picker for long press', fakeAsync(() => {
         assertColorPanel(false);
         dispatchTouchEvent(buttonElement, 'touchstart');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(600); // default long press time is 500
         assertColorPanel(true);
@@ -706,15 +760,18 @@ describe(`for touch usage`, () => {
 
     it('should not prevent the default action on touchstart', () => {
         const event = dispatchTouchEvent(buttonElement, 'touchstart');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(event.defaultPrevented).toBe(false);
     });
 
     it('should not close with auto close', fakeAsync(() => {
         dispatchTouchEvent(buttonElement, 'touchstart');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         dispatchTouchEvent(buttonElement, 'touchend');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         assertColorPanel(true);
@@ -724,16 +781,19 @@ describe(`for touch usage`, () => {
 
     it('should close on touchmove', fakeAsync(() => {
         dispatchTouchEvent(buttonElement, 'touchstart');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         assertColorPanel(false);
 
         dispatchTouchEvent(buttonElement, 'touchmove');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100); // touch moving
         assertColorPanel(false);
 
         dispatchTouchEvent(buttonElement, 'touchend');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         assertColorPanel(false);

@@ -1,5 +1,5 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { bypassSanitizeProvider, injectDefaultSvgIconSet } from 'ngx-tethys/testing';
 import { THY_DIALOG_LAYOUT_CONFIG, ThyDialogFooter, ThyDialogHeader, ThyDialogModule } from 'ngx-tethys/dialog';
@@ -8,7 +8,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 @Component({
     selector: 'thy-test-dialog-header-basic',
     template: ` <thy-dialog-header [thyDivided]="divided" [thySize]="size" thyTitle="I am dialog header"></thy-dialog-header> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDialogModule]
 })
 class DialogHeaderBasicComponent {
@@ -29,7 +28,6 @@ class DialogHeaderBasicComponent {
         <thy-dialog-footer class="showBorder" [thyDivided]="showBorderTop"> </thy-dialog-footer>
         <thy-dialog-footer class="noConfig"></thy-dialog-footer>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDialogFooter]
 })
 class DialogFooterBasicTestComponent {
@@ -43,7 +41,6 @@ class DialogFooterBasicTestComponent {
 @Component({
     selector: 'thy-test-dialog-header-basic',
     template: ` <thy-dialog-header thyTitleTranslationKey="Translation Key Title"></thy-dialog-header> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDialogModule]
 })
 class DialogHeaderTitleTranslationComponent {}
@@ -65,6 +62,7 @@ describe('dialog-layout', () => {
 
         beforeEach(() => {
             dialogBasicFixture = TestBed.createComponent(DialogHeaderBasicComponent);
+            dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             dialogBasicFixture.detectChanges();
             dialogHeaderDebugElement = dialogBasicFixture.debugElement.query(By.directive(ThyDialogHeader));
             dialogHeaderElement = dialogHeaderDebugElement.nativeElement;
@@ -82,6 +80,7 @@ describe('dialog-layout', () => {
         it('should set header divided', () => {
             expect(dialogHeaderElement.classList.contains('thy-dialog-header-divided')).toBeFalsy();
             dialogBasicFixture.componentInstance.divided = true;
+            dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             dialogBasicFixture.detectChanges();
             expect(dialogHeaderElement.classList.contains('thy-dialog-header-divided')).toBeTruthy();
         });
@@ -92,6 +91,7 @@ describe('dialog-layout', () => {
 
         it('should get correct class when size is lg', () => {
             dialogBasicFixture.componentInstance.size = 'lg';
+            dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             dialogBasicFixture.detectChanges();
             expect(dialogHeaderElement.classList.contains('thy-dialog-header-lg')).toBeTruthy();
         });
@@ -113,6 +113,7 @@ describe('dialog-layout', () => {
 
         beforeEach(() => {
             dialogBasicFixture = TestBed.createComponent(DialogHeaderTitleTranslationComponent);
+            dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             dialogBasicFixture.detectChanges();
             dialogHeaderDebugElement = dialogBasicFixture.debugElement.query(By.directive(ThyDialogHeader));
             dialogHeaderElement = dialogHeaderDebugElement.nativeElement;
@@ -148,75 +149,88 @@ describe('dialog-layout', () => {
             });
 
             it('should create dialog footer', () => {
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement).toBeTruthy();
             });
 
             it('should get correct class', () => {
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement.nativeElement.classList.contains('dialog-footer')).toBeTruthy();
                 expect(dialogFooterNewDebugElement.nativeElement.classList.contains('dialog-footer-border-top')).toBeFalsy();
             });
 
             it('should get correct class when thyDivided is none', () => {
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNoConfigDebugElement.nativeElement.classList.contains('dialog-footer-border-top')).toBeFalsy();
             });
 
             it('should get correct class when thyDivided is true', () => {
                 dialogBasicFixture.componentInstance.showBorderTop = true;
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterBorderDebugElement.nativeElement.classList.contains('dialog-footer-border-top')).toBeTruthy();
             });
 
             it('should get correct class when thyDivided is false', () => {
                 dialogBasicFixture.componentInstance.showBorderTop = false;
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterBorderDebugElement.nativeElement.classList.contains('dialog-footer-border-top')).toBeFalsy();
             });
 
             it('should get description when has description template', () => {
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement.query(By.css('.dialog-footer-actions'))).toBeDefined();
             });
 
             it('should get correct class when thyAlign is none', () => {
                 dialogBasicFixture.componentInstance.align = '';
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement.nativeElement.classList.contains('dialog-footer-actions-align-left')).toBeTruthy();
             });
 
             it('should get correct class when thyAlign is left', () => {
                 dialogBasicFixture.componentInstance.align = 'left';
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement.nativeElement.classList.contains('dialog-footer-actions-align-left')).toBeTruthy();
             });
 
             it('should get correct class when thyAlign is center', () => {
                 dialogBasicFixture.componentInstance.align = 'center';
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement.nativeElement.classList.contains('dialog-footer-actions-align-center')).toBeTruthy();
             });
 
             it('should get correct class when thyAlign is right', () => {
                 dialogBasicFixture.componentInstance.align = 'right';
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement.nativeElement.classList.contains('dialog-footer-actions-align-right')).toBeTruthy();
             });
 
             it('should get correct class when thyDivided is none', () => {
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNoConfigDebugElement.nativeElement.classList.contains('dialog-footer-border-top')).toBeFalsy();
             });
 
             it('should get correct class when thyDivided is true', () => {
                 dialogBasicFixture.componentInstance.divided = true;
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement.nativeElement.classList.contains('dialog-footer-border-top')).toBeTruthy();
             });
 
             it('should get correct class when thyDivided is false', () => {
                 dialogBasicFixture.componentInstance.divided = false;
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement.nativeElement.classList.contains('dialog-footer-border-top')).toBeFalsy();
             });
@@ -251,58 +265,68 @@ describe('dialog-layout', () => {
 
             it('should get correct class when thyAlign is none', () => {
                 dialogBasicFixture.componentInstance.align = '';
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNoConfigDebugElement.nativeElement.classList.contains('dialog-footer-actions-align-right')).toBeTruthy();
             });
 
             it('should get correct class when thyAlign is left', () => {
                 dialogBasicFixture.componentInstance.align = 'left';
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement.nativeElement.classList.contains('dialog-footer-actions-align-left')).toBeTruthy();
             });
 
             it('should get correct class when thyAlign is center', () => {
                 dialogBasicFixture.componentInstance.align = 'center';
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement.nativeElement.classList.contains('dialog-footer-actions-align-center')).toBeTruthy();
             });
 
             it('should get correct class when thyAlign is right', () => {
                 dialogBasicFixture.componentInstance.align = 'right';
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement.nativeElement.classList.contains('dialog-footer-actions-align-right')).toBeTruthy();
             });
 
             it('should get correct class when thyDivided is none', () => {
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNoConfigDebugElement.nativeElement.classList.contains('dialog-footer-border-top')).toBeTruthy();
             });
 
             it('should get correct class when thyDivided is true', () => {
                 dialogBasicFixture.componentInstance.divided = true;
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement.nativeElement.classList.contains('dialog-footer-border-top')).toBeTruthy();
             });
 
             it('should get correct class when thyDivided is false', () => {
                 dialogBasicFixture.componentInstance.divided = false;
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNewDebugElement.nativeElement.classList.contains('dialog-footer-border-top')).toBeFalsy();
             });
 
             it('should get correct class when thyDivided is none', () => {
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterNoConfigDebugElement.nativeElement.classList.contains('dialog-footer-border-top')).toBeTruthy();
             });
 
             it('should get correct class when thyDivided is true', () => {
                 dialogBasicFixture.componentInstance.showBorderTop = true;
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterBorderDebugElement.nativeElement.classList.contains('dialog-footer-border-top')).toBeTruthy();
             });
 
             it('should get correct class when thyDivided is false', () => {
                 dialogBasicFixture.componentInstance.showBorderTop = false;
+                dialogBasicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 dialogBasicFixture.detectChanges();
                 expect(dialogFooterBorderDebugElement.nativeElement.classList.contains('dialog-footer-border-top')).toBeFalsy();
             });

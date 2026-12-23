@@ -4,7 +4,7 @@ import { QUARTER_FORMAT } from './date-picker.config';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { registerLocaleData } from '@angular/common';
 import zh from '@angular/common/locales/zh';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, inject, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -102,6 +102,7 @@ describe('ThyRangePickerComponent', () => {
         beforeEach(() => {
             fixtureInstance.useSuite = 1;
             fixtureInstance.thyShowShortcut = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -111,6 +112,7 @@ describe('ThyRangePickerComponent', () => {
         const endDate: number = rangePresets[shortcutIndex].value[1];
 
         it('show should support shortcut preset', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
@@ -164,11 +166,13 @@ describe('ThyRangePickerComponent', () => {
             // thyMinDate/thyMaxDate supports not only Date but also number
             fixtureInstance.thyMinDate = minDate as Date;
             fixtureInstance.thyMaxDate = maxDate.getTime() as number;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             openPickerByClickTrigger();
             const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
             dispatchMouseEvent(shortcutItems[shortcutIndex], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
 
@@ -181,11 +185,13 @@ describe('ThyRangePickerComponent', () => {
         beforeEach(() => {
             fixtureInstance.useSuite = 1;
             fixtureInstance.thyShowShortcut = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should disable shortcut item whose min preset is greater than thyMaxDate', fakeAsync(() => {
             fixtureInstance.thyMaxDate = endOfDay(addDays(new Date(), -7));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             openPickerByClickTrigger();
@@ -207,6 +213,7 @@ describe('ThyRangePickerComponent', () => {
 
         function assertThisWeekShortcut(options: { offsetDays: number; disabled: boolean }) {
             fixtureInstance.thyMinDate = startOfDay(addDays(new TinyDate().endOfWeek({ weekStartsOn: 1 }).getTime(), options.offsetDays));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             openPickerByClickTrigger();
@@ -221,27 +228,35 @@ describe('ThyRangePickerComponent', () => {
         beforeEach(() => (fixtureInstance.useSuite = 1));
 
         it('should open by click and close by click at outside', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerContainer()).not.toBeNull();
 
             dispatchMouseEvent(queryFromOverlay('.cdk-overlay-backdrop'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerContainer()).toBeNull();
         }));
 
         it('should focus on the trigger after a click outside', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
 
             dispatchMouseEvent(queryFromOverlay('.cdk-overlay-backdrop'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerTrigger().matches(':focus-within')).toBeTruthy();
         }));
@@ -250,17 +265,20 @@ describe('ThyRangePickerComponent', () => {
             const clearBtnSelector = By.css('thy-picker .thy-calendar-picker-clear .thy-icon');
             const initial = (fixtureInstance.modelValue = { begin: new Date(), end: new Date() });
             fixtureInstance.thyAllowClear = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.query(clearBtnSelector)).toBeNull();
 
             fixtureInstance.thyAllowClear = true;
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.modelValue).toBe(initial);
             expect(debugElement.query(clearBtnSelector)).toBeDefined();
 
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
             debugElement.query(clearBtnSelector).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.modelValue.begin).toBe(null);
             expect(fixtureInstance.modelValue.end).toBe(null);
@@ -274,12 +292,14 @@ describe('ThyRangePickerComponent', () => {
             fixtureInstance.modelValue = { begin: new Date(), end: new Date() };
 
             fixtureInstance.thyDisabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.query(By.css('thy-picker .thy-input-disabled'))).toBeDefined();
             expect(debugElement.query(By.css('thy-picker i.thy-calendar-picker-clear'))).toBeNull();
 
             fixtureInstance.thyDisabled = false;
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.query(By.css('thy-picker .thy-input-disabled'))).toBeNull();
             expect(debugElement.query(By.css('thy-picker i.thy-calendar-picker-clear'))).toBeDefined();
@@ -288,25 +308,32 @@ describe('ThyRangePickerComponent', () => {
         it('should support thyOpen if assigned', fakeAsync(() => {
             fixtureInstance.useSuite = 2;
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerContainer()).toBeNull();
 
             fixtureInstance.thyOpen = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerContainer()).not.toBeNull();
 
             fixtureInstance.thyOpen = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerContainer()).toBeNull();
         }));
 
         it('should support thyDisabledDate', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const compareDate = new Date('2018-11-15 00:00:00');
             fixtureInstance.modelValue = {
@@ -314,11 +341,14 @@ describe('ThyRangePickerComponent', () => {
                 end: new Date('2018-12-12 12:12:12')
             };
             fixtureInstance.thyDisabledDate = (current: Date) => isSameDay(current, compareDate);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const disabledCell = queryFromOverlay('.thy-calendar-range-left tbody.thy-calendar-tbody td.thy-calendar-disabled-cell');
             expect(disabledCell.textContent.trim()).toBe('15');
@@ -327,44 +357,55 @@ describe('ThyRangePickerComponent', () => {
         it('should support thyPlaceholder as string array', () => {
             const featureKey = 'RIGHT_PLACEHOLDER';
             fixtureInstance.thyPlaceholder = ['Start', featureKey];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerTrigger().getAttribute('placeholder')).toBe(`Start${fixture.componentInstance.thySeparator}RIGHT_PLACEHOLDER`);
         });
 
         it('should support thyPlaceholder as string', () => {
             fixtureInstance.thyPlaceholder = 'Range Date Picker PlaceHolder';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerTrigger().getAttribute('placeholder')).toBe('Range Date Picker PlaceHolder');
         });
 
         it('should support thySize', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerTrigger().classList.contains('form-control-lg')).not.toBeTruthy();
             fixtureInstance.thySize = 'lg';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerTrigger().classList.contains('form-control-lg')).toBeTruthy();
         });
 
         it('should support thySuffixIcon', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerTriggerWrapper().querySelector('.thy-icon-angry')).toBeNull();
             fixtureInstance.thySuffixIcon = 'angry';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerTriggerWrapper().querySelector('.thy-icon-angry')).toBeTruthy();
         });
 
         it('should support thyOpenChange', fakeAsync(() => {
             const thyOpenChange = spyOn(fixtureInstance, 'thyOpenChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOpenChange).toHaveBeenCalledWith(true);
 
             dispatchMouseEvent(queryFromOverlay('.cdk-overlay-backdrop'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOpenChange).toHaveBeenCalledWith(false);
             expect(thyOpenChange).toHaveBeenCalledTimes(2);
@@ -372,6 +413,7 @@ describe('ThyRangePickerComponent', () => {
 
         it('should support thyValue', fakeAsync(() => {
             fixtureInstance.modelValue = { begin: new Date('2018-11-11'), end: new Date('2018-12-11') };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(getFirstSelectedDayCell().textContent.trim()).toBe('11');
@@ -379,6 +421,7 @@ describe('ThyRangePickerComponent', () => {
 
         it('should support thyShowShortcut', fakeAsync(() => {
             fixtureInstance.thyShowShortcut = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(queryFromOverlay('.thy-calendar-picker-shortcut')).toBeTruthy();
@@ -387,6 +430,7 @@ describe('ThyRangePickerComponent', () => {
         it('should support thyShortcutPosition', fakeAsync(() => {
             fixtureInstance.thyShowShortcut = true;
             fixtureInstance.thyShortcutPosition = 'bottom';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(queryFromOverlay('.thy-calendar-picker-shortcut-bottom')).toBeTruthy();
@@ -401,13 +445,16 @@ describe('ThyRangePickerComponent', () => {
                 }
             ];
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
             expect((shortcutItems[shortcutItems.length - 1] as HTMLElement).innerText).toBe('回家那几天');
             dispatchMouseEvent(shortcutItems[shortcutItems.length - 1], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnChange).toHaveBeenCalledWith({
                 begin: new TinyDate('2022-01-29').startOfDay().getUnixTime(),
@@ -423,12 +470,15 @@ describe('ThyRangePickerComponent', () => {
             const rangePresets = shortcutRangesPresets();
             const triggerPreset = Object.assign(rangePresets[0], { disabled: false });
             const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
             dispatchMouseEvent(shortcutItems[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyDateChange).toHaveBeenCalledTimes(1);
             expect(thyDateChange).toHaveBeenCalledWith({
@@ -439,12 +489,15 @@ describe('ThyRangePickerComponent', () => {
 
         it('should default shortcut the last 30 days worked', fakeAsync(() => {
             fixtureInstance.thyShowShortcut = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
             dispatchMouseEvent(shortcutItems[1], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fromUnixTime(fixtureInstance.modelValue.begin as number).getDate()).toBe(
                 new TinyDate(new TinyDate().startOfDay().getTime() - 3600 * 1000 * 24 * 29).getDate()
@@ -454,12 +507,15 @@ describe('ThyRangePickerComponent', () => {
 
         it('should default shortcut this week worked', fakeAsync(() => {
             fixtureInstance.thyShowShortcut = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
             dispatchMouseEvent(shortcutItems[2], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fromUnixTime(fixtureInstance.modelValue.begin as number).getDate()).toBe(
                 new TinyDate(new TinyDate().startOfWeek({ weekStartsOn: 1 }).getTime()).getDate()
@@ -471,12 +527,15 @@ describe('ThyRangePickerComponent', () => {
 
         it('should default shortcut this month worked', fakeAsync(() => {
             fixtureInstance.thyShowShortcut = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
             dispatchMouseEvent(shortcutItems[3], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fromUnixTime(fixtureInstance.modelValue.begin as number).getDate()).toBe(
                 new TinyDate(new TinyDate().startOfMonth().getTime()).getDate()
@@ -486,13 +545,16 @@ describe('ThyRangePickerComponent', () => {
 
         it('should support thyOnCalendarChange', fakeAsync(() => {
             const thyOnCalendarChange = spyOn(fixtureInstance, 'thyOnCalendarChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             const left = getFirstCell('left');
             const leftText = left.textContent.trim();
             dispatchMouseEvent(left, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnCalendarChange).toHaveBeenCalled();
             let result = (thyOnCalendarChange.calls.allArgs()[0] as Date[][])[0];
@@ -500,8 +562,10 @@ describe('ThyRangePickerComponent', () => {
             const right = getFirstCell('right');
             const rightText = right.textContent.trim();
             dispatchMouseEvent(right, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnCalendarChange).toHaveBeenCalled();
             result = (thyOnCalendarChange.calls.allArgs()[1] as Date[][])[0];
@@ -511,12 +575,15 @@ describe('ThyRangePickerComponent', () => {
 
         it('should first date is startOfDay,last date is endOfDay', fakeAsync(() => {
             const thyOnCalendarChange = spyOn(fixtureInstance, 'thyOnCalendarChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             const left = getFirstCell('left');
             dispatchMouseEvent(left, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnCalendarChange).toHaveBeenCalled();
             let result = (thyOnCalendarChange.calls.allArgs()[0] as Date[][])[0];
@@ -524,8 +591,10 @@ describe('ThyRangePickerComponent', () => {
 
             const right = getFirstCell('right');
             dispatchMouseEvent(right, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnCalendarChange).toHaveBeenCalled();
             result = (thyOnCalendarChange.calls.allArgs()[1] as Date[][])[0];
@@ -535,20 +604,25 @@ describe('ThyRangePickerComponent', () => {
         it('should support thyOnChange', fakeAsync(() => {
             fixtureInstance.modelValue = { begin: new Date('2018-11-11'), end: new Date('2018-11-11') };
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
 
             const left = getFirstCell('left'); // Use the first cell
             const leftText = left.textContent.trim();
             dispatchMouseEvent(left, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const right = getFirstCell('right'); // NOTE: At the time "left" clicked, the date panel will be re-rendered
             const rightText = right.textContent.trim();
             dispatchMouseEvent(right, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnChange).toHaveBeenCalled();
             const result = (thyOnChange.calls.allArgs()[0] as ThyDateRangeEntry[])[0];
@@ -562,49 +636,64 @@ describe('ThyRangePickerComponent', () => {
 
         it('should support date panel changes', fakeAsync(() => {
             fixtureInstance.modelValue = { begin: new Date('2018-6-11'), end: new Date('2020-12-12') };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             // Click previous year button
             dispatchMouseEvent(queryFromOverlay(leftYearPrevBtn), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay(leftYearBtn).textContent.indexOf('2017') > -1).toBeTruthy();
             // Click next year button * 2
             dispatchMouseEvent(queryFromOverlay(leftYearNextBtn), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(queryFromOverlay(leftYearNextBtn), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay(leftYearBtn).textContent.indexOf('2019') > -1).toBeTruthy();
             // Click previous month button
             dispatchMouseEvent(queryFromOverlay(leftMonthPrevBtn), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay(leftMonthBtn).textContent.indexOf('5') > -1).toBeTruthy();
             // Click next month button * 2
             dispatchMouseEvent(queryFromOverlay(leftMonthNextBtn), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(queryFromOverlay(leftMonthNextBtn), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay(leftMonthBtn).textContent.indexOf('7') > -1).toBeTruthy();
         }));
 
         it('should show current thy-calendar-next-month-btn and thy-calendar-next-year-btn', fakeAsync(() => {
             fixtureInstance.modelValue = { begin: new Date('2018-10-11'), end: new Date('2018-12-12') };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
 
             assertPreOrNextBtn(leftYearNextBtn, 'd-none');
             assertPreOrNextBtn(rightYearPrevBtn, 'd-none');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(queryFromOverlay(leftMonthNextBtn), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertPreOrNextBtn(leftYearNextBtn, 'd-none');
             assertPreOrNextBtn(rightYearPrevBtn, 'd-none');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(queryFromOverlay(leftYearPrevBtn), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertPreOrNextBtn(leftMonthNextBtn, 'd-block');
             assertPreOrNextBtn(rightMonthPrevBtn, 'd-block');
@@ -618,12 +707,15 @@ describe('ThyRangePickerComponent', () => {
 
         it('should not change value when click ESC', fakeAsync(() => {
             fixtureInstance.modelValue = { begin: new Date('2018-09-11'), end: new Date('2020-09-12') };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
 
             dispatchMouseEvent(queryFromOverlay('.cdk-overlay-backdrop'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(getRangePickerInput().value).toBe(`2018-09-11${fixture.componentInstance.thySeparator}2020-09-12`);
@@ -635,8 +727,10 @@ describe('ThyRangePickerComponent', () => {
 
         it('should specified date provide by "modelValue" be choose', fakeAsync(() => {
             fixtureInstance.modelValue = { begin: new Date('2018-11-11'), end: new Date('2018-12-12') };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500); // Wait writeValue() tobe done
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getFirstSelectedDayCell().textContent.trim()).toBe('11');
 
@@ -644,12 +738,15 @@ describe('ThyRangePickerComponent', () => {
             const left = getFirstCell('left');
             const leftText = left.textContent.trim();
             dispatchMouseEvent(left, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const right = getFirstCell('right');
             const rightText = right.textContent.trim();
             dispatchMouseEvent(right, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fromUnixTime(fixtureInstance.modelValue.begin as number).getDate()).toBe(+leftText);
             expect(fromUnixTime(fixtureInstance.modelValue.end as number).getDate()).toBe(+rightText);
@@ -664,8 +761,10 @@ describe('ThyRangePickerComponent', () => {
 
         it('should range date provide by "modelValue" be choose', fakeAsync(() => {
             fixtureInstance.modelValue = { begin: new Date('2022-08'), end: new Date('2023-12') };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(getFirstSelectedQuarterCell().textContent.trim()).toBe('Q3');
@@ -680,6 +779,7 @@ describe('ThyRangePickerComponent', () => {
 
         it('should show month panel', fakeAsync(() => {
             fixtureInstance.modelValue = { begin: new Date('2018-09-11'), end: new Date('2020-10-12') };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(queryFromOverlay('.thy-calendar-range-left .thy-calendar-month')).toBeTruthy();
@@ -690,36 +790,47 @@ describe('ThyRangePickerComponent', () => {
 
         it('should support previous and next year', fakeAsync(() => {
             fixtureInstance.modelValue = { begin: new Date('2018-09-11'), end: new Date('2018-10-12') };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay(leftMonthBtn).textContent.indexOf('2018') > -1).toBeTruthy();
             expect(queryFromOverlay('.thy-calendar-range-right .thy-calendar-month-btn').textContent.indexOf('2019') > -1).toBeTruthy();
             assertPreOrNextBtn(leftYearNextBtn, 'd-none');
             assertPreOrNextBtn(rightYearPrevBtn, 'd-none');
             dispatchMouseEvent(queryFromOverlay(leftYearPrevBtn), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay(leftMonthBtn).textContent.indexOf('2017') > -1).toBeTruthy();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertPreOrNextBtn(leftYearNextBtn, 'd-block');
             assertPreOrNextBtn(rightYearPrevBtn, 'd-block');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             dispatchMouseEvent(queryFromOverlay(leftYearNextBtn), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay(leftMonthBtn).textContent.indexOf('2018') > -1).toBeTruthy();
         }));
 
         it('should support panel changes', fakeAsync(() => {
             fixtureInstance.modelValue = { begin: new Date('2018-09-11'), end: new Date('2018-10-12') };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(queryFromOverlay(leftMonthBtn), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-range-left .thy-calendar-year')).toBeTruthy();
         }));
@@ -732,6 +843,7 @@ describe('ThyRangePickerComponent', () => {
         });
 
         it('should show flexible panel', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(getPickerContainer()).toBeTruthy();
@@ -740,18 +852,23 @@ describe('ThyRangePickerComponent', () => {
             expect(navItem.length).toBe(2);
             expect((navItem[0] as HTMLElement).innerText).toBe('高级选项');
             expect((navItem[1] as HTMLElement).innerText).toBe('自定义');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(navItem[1], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-date-panel .thy-calendar-date-panel-advanced').hasAttribute('hidden'));
         }));
 
         it('should show flexible custom panel', fakeAsync(() => {
             fixtureInstance.flexibleDateRange = { begin: new Date('2018-09-11'), end: new Date('2018-10-12') };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-date-panel .thy-calendar-date-panel-advanced').hasAttribute('hidden'));
 
@@ -761,12 +878,14 @@ describe('ThyRangePickerComponent', () => {
 
         it('should select advanced year', fakeAsync(() => {
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(getPickerContainer()).toBeTruthy();
             const selectableButtons = overlayContainerElement.querySelectorAll('.selectable-button');
             const yearBtns = Array.from(selectableButtons).slice(0, 3);
             dispatchMouseEvent(yearBtns[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fromUnixTime(fixtureInstance.flexibleDateRange.begin as number).getFullYear()).toBe(new Date().getFullYear());
             expect(fixtureInstance.flexibleDateRange.granularity).toBe('year');
@@ -780,12 +899,14 @@ describe('ThyRangePickerComponent', () => {
 
         it('should select advanced quarter', fakeAsync(() => {
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(getPickerContainer()).toBeTruthy();
             const selectableButtons = overlayContainerElement.querySelectorAll('.selectable-button');
             const quarterBtns = Array.from(selectableButtons).slice(3, 7);
             dispatchMouseEvent(quarterBtns[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(new TinyDate(fromUnixTime(fixtureInstance.flexibleDateRange.begin as number)).getQuarter()).toBe(
                 new TinyDate().getQuarter()
@@ -801,12 +922,14 @@ describe('ThyRangePickerComponent', () => {
 
         it('should select advanced month', fakeAsync(() => {
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(getPickerContainer()).toBeTruthy();
             const selectableButtons = overlayContainerElement.querySelectorAll('.selectable-button');
             const monthBtns = Array.from(selectableButtons).slice(7);
             dispatchMouseEvent(monthBtns[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fromUnixTime(fixtureInstance.flexibleDateRange.begin as number).getMonth()).toBe(new Date().getMonth());
             expect(fixtureInstance.flexibleDateRange.granularity).toBe('month');
@@ -819,13 +942,17 @@ describe('ThyRangePickerComponent', () => {
         }));
 
         it('should select custom date', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             const navItem = overlayContainerElement.querySelectorAll('thy-nav .thy-nav-item');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(navItem[1], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const cells = overlayContainerElement.querySelectorAll(
                 `.thy-calendar-date-panel-flexible tbody.thy-calendar-tbody td.thy-calendar-cell`
@@ -835,8 +962,10 @@ describe('ThyRangePickerComponent', () => {
             const leftText = left.textContent.trim();
             const rightText = right.textContent.trim();
             dispatchMouseEvent(left, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(right, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fromUnixTime(fixtureInstance.flexibleDateRange.begin as number).getDate()).toBe(+leftText);
             expect(fromUnixTime(fixtureInstance.flexibleDateRange.end as number).getDate()).toBe(+rightText);
@@ -844,27 +973,36 @@ describe('ThyRangePickerComponent', () => {
 
         it('should clear worked', fakeAsync(() => {
             fixtureInstance.flexibleDateRange = { begin: new Date('2018-09-11'), end: new Date('2018-10-12'), granularity: 'month' };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             const clearBtn = overlayContainerElement.querySelector('.thy-calendar-date-panel-flexible-tab button')!;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(clearBtn, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.flexibleDateRange.begin).toBeFalsy();
             expect(fixtureInstance.flexibleDateRange.end).toBeFalsy();
             expect(fixtureInstance.flexibleDateRange.granularity).toBeFalsy();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixtureInstance.flexibleDateRange = { begin: new Date('2018-09-11'), end: new Date('2018-10-12') };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(clearBtn, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.flexibleDateRange.begin).toBeFalsy();
             expect(fixtureInstance.flexibleDateRange.end).toBeFalsy();
@@ -872,14 +1010,17 @@ describe('ThyRangePickerComponent', () => {
 
         it('should thyDateChange trigger twice', fakeAsync(() => {
             const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(getPickerContainer()).toBeTruthy();
             const selectableButtons = overlayContainerElement.querySelectorAll('.selectable-button');
             const monthBtns = Array.from(selectableButtons).slice(7);
             dispatchMouseEvent(monthBtns[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(monthBtns[1], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyDateChange).toHaveBeenCalledTimes(2);
             expect(thyDateChange).toHaveBeenCalledWith({
@@ -894,14 +1035,17 @@ describe('ThyRangePickerComponent', () => {
         });
 
         it('should get correct default thyMode', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(queryFromOverlay('.thy-calendar-picker-inner-popup').firstElementChild!.className).not.toContain('thy-calendar-');
         }));
 
         it(`should set thyMode to week`, fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyMode = 'week';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(queryFromOverlay('.thy-calendar-picker-inner-popup').firstElementChild!.className).not.toContain('thy-calendar-');
@@ -909,32 +1053,40 @@ describe('ThyRangePickerComponent', () => {
         }));
 
         it(`should set thyMode to month`, fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyMode = 'month';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(queryFromOverlay('.thy-calendar-picker-inner-popup').firstElementChild!.className).toContain('thy-calendar-month');
         }));
 
         it(`should set thyMode to year`, fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyMode = 'year';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(queryFromOverlay('.thy-calendar-picker-inner-popup').firstElementChild!.className).toContain('thy-calendar-year');
         }));
 
         it('should set thyMode to quarter', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyMode = 'quarter';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(queryFromOverlay('.thy-calendar-picker-inner-popup').firstElementChild!.className).toContain('thy-calendar-quarter');
         }));
 
         it(`should set thyMode to decade`, fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyMode = 'decade';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(queryFromOverlay('.thy-calendar-picker-inner-popup').firstElementChild?.className).toContain('thy-calendar-decade');
@@ -942,20 +1094,27 @@ describe('ThyRangePickerComponent', () => {
 
         it('should thyDateChange trigger twice by year mode', fakeAsync(() => {
             const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyMode = 'year';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const left = getFirstSelectedCellByMode('left', 'year');
             dispatchMouseEvent(left, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const right = getFirstSelectedCellByMode('right', 'year');
             dispatchMouseEvent(right, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyDateChange).toHaveBeenCalled();
             const result = (thyDateChange.calls.allArgs()[0] as any[])[0];
@@ -966,20 +1125,27 @@ describe('ThyRangePickerComponent', () => {
 
         it('should thyDateChange trigger twice by quarter mode', fakeAsync(() => {
             const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyMode = 'quarter';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const left = getFirstSelectedCellByMode('left', 'quarter');
             dispatchMouseEvent(left, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const right = getFirstSelectedCellByMode('right', 'quarter');
             dispatchMouseEvent(right, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyDateChange).toHaveBeenCalled();
             const result = (thyDateChange.calls.allArgs()[0] as any[])[0];
@@ -1032,8 +1198,10 @@ describe('ThyRangePickerComponent', () => {
 
     function openPickerByClickTrigger(): void {
         dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     }
 
@@ -1096,7 +1264,6 @@ describe('ThyRangePickerComponent', () => {
             <div [class.test-first-day]="current.getDate() === 1">{{ current.getDate() }}</div>
         </ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyDatePickerModule]
 })
 class ThyTestRangePickerComponent {

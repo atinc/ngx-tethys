@@ -1,4 +1,4 @@
-import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyStep, ThyStepper } from 'ngx-tethys/stepper';
@@ -30,7 +30,6 @@ import { provideAnimations } from '@angular/platform-browser/animations';
             </thy-step>
         </thy-stepper>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyStepper, ThyStep]
 })
 class ThyDemoStepperComponent {
@@ -57,6 +56,7 @@ describe('ThyStepper', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(ThyDemoStepperComponent);
         testComponent = fixture.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -77,6 +77,7 @@ describe('ThyStepper', () => {
 
         it('should hide stepHeader', () => {
             testComponent.showStepHeader = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const stepHeader = fixture.debugElement.query(By.css('.thy-stepper-header-container'));
             expect(stepHeader).toBeFalsy();
@@ -85,21 +86,25 @@ describe('ThyStepper', () => {
         it('toggle step', () => {
             const stepper = fixture.debugElement.query(By.directive(ThyStepper)).componentInstance;
             stepper.next();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const secondStep = fixture.debugElement.query(By.css('.second-step'));
             expect(secondStep.componentInstance).toBeTruthy();
             stepper.previous();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const firstStep = fixture.debugElement.query(By.css('.first-step'));
             expect(firstStep.componentInstance).toBeTruthy();
 
             stepper.to(2);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(stepper.selectedIndex()).toEqual(2);
         });
 
         it('should success when select specify stepper', () => {
             testComponent.selectedStepperComponent.select();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.selectedStepperComponent).toEqual(testComponent.selectedStepperComponent);
         });
@@ -108,6 +113,7 @@ describe('ThyStepper', () => {
             const stepper = fixture.debugElement.query(By.directive(ThyStepper)).componentInstance;
             fixture.componentInstance.selectedStep = testComponent.selectedStepperComponent;
             fixture.componentInstance.selectedIndex = undefined;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(stepper.selected()).toEqual(testComponent.selectedStepperComponent);
         });
@@ -117,6 +123,7 @@ describe('ThyStepper', () => {
             expect(stepCompletedIcon.nativeElement.classList.contains('thy-icon-check-circle')).toBeTruthy();
 
             fixture.componentInstance.icon = 'check-circle-fill';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(stepCompletedIcon.nativeElement.classList.contains('thy-icon-check-circle-fill')).toBeTruthy();

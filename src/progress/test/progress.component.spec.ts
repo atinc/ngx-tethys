@@ -1,6 +1,6 @@
 import { FocusMonitor } from '@angular/cdk/a11y';
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { Component, DebugElement, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, TemplateRef, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, flushMicrotasks, inject, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -29,7 +29,6 @@ const TOOLTIP_TEMPLATE_MESSAGE = 'this is a template message';
         <thy-progress [thyValue]="value" [thyTips]="tips" [thyColor]="color" [thySize]="size"> 20% </thy-progress>
         <ng-template #demo>{{ message }}</ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyProgress]
 })
 class ThyDemoProgressBasicComponent {
@@ -58,7 +57,6 @@ class ThyDemoProgressBasicComponent {
             20%
         </thy-progress>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyProgress]
 })
 class ThyDemoProgressCircleComponent {
@@ -88,7 +86,6 @@ class ThyDemoProgressCircleComponent {
 @Component({
     selector: 'thy-demo-progress-stacked',
     template: ` <thy-progress [thyValue]="value" [thySize]="size"> </thy-progress> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyProgress]
 })
 class ThyDemoProgressStackedComponent {
@@ -113,7 +110,6 @@ class ThyDemoProgressStackedComponent {
 @Component({
     selector: 'thy-demo-progress-stacked-max',
     template: ` <thy-progress [thyMax]="max" [thyValue]="value" [thySize]="size"> </thy-progress> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyProgress]
 })
 class ThyDemoProgressStackedMaxComponent {
@@ -142,7 +138,6 @@ class ThyDemoProgressStackedMaxComponent {
         <thy-progress [thyValue]="value" [thyTips]="customProgressTooTip"></thy-progress>
         <ng-template #customProgressTooTip let-item>color: {{ item.color }}-value: {{ item.value }}</ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyProgress]
 })
 class ThyDemoProgressTooltipTemplateComponent {
@@ -228,6 +223,7 @@ describe(`ThyProgressComponent`, () => {
         });
 
         it('should be correct class by default type', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponent = fixture.debugElement.query(By.directive(ThyProgressStrip));
             assertProgressAndBarComponentClass();
@@ -235,6 +231,7 @@ describe(`ThyProgressComponent`, () => {
 
         it('should be correct class when input color is success or warning', () => {
             basicTestComponent.color = 'success';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponent = fixture.debugElement.query(By.directive(ThyProgressStrip));
             progressBarElement = progressBarComponent.nativeElement;
@@ -243,6 +240,7 @@ describe(`ThyProgressComponent`, () => {
             expect(progressBarElement.classList.contains(`progress-bar-${basicTestComponent.color}`)).toBe(true);
 
             basicTestComponent.color = 'warning';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponent = fixture.debugElement.query(By.directive(ThyProgressStrip));
             progressBarElement = progressBarComponent.nativeElement;
@@ -253,6 +251,7 @@ describe(`ThyProgressComponent`, () => {
 
         it('should be correct class when input size is sm', () => {
             basicTestComponent.size = 'sm';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponent = fixture.debugElement.query(By.directive(ThyProgressStrip));
             assertProgressAndBarComponentClass();
@@ -260,19 +259,23 @@ describe(`ThyProgressComponent`, () => {
         });
 
         it('should be correct percent with dynamically changed values', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponent = fixture.debugElement.query(By.directive(ThyProgressStrip));
             progressBarElement = progressBarComponent.nativeElement;
             assertProgressAndBarComponentClass();
 
             basicTestComponent.value = 30;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(progressBarElement.style.width).toEqual('30%');
         });
 
         it('should be have a tooltip use string', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponent = fixture.debugElement.query(By.directive(ThyProgressStrip));
             progressBarElement = progressBarComponent.nativeElement;
@@ -286,6 +289,7 @@ describe(`ThyProgressComponent`, () => {
             tick(200);
             expect(getTooltipVisible()).toBe(true);
             expect(overlayContainerElement.textContent).toEqual('');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const tooltipElement = overlayContainerElement.querySelector(`.${TOOLTIP_CLASS}`) as HTMLElement;
             expect(tooltipElement instanceof HTMLElement).toBe(true);
@@ -296,6 +300,7 @@ describe(`ThyProgressComponent`, () => {
             expect(getTooltipVisible()).toBe(true);
 
             tick(tooltipHideDelay);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTooltipVisible()).toBe(false);
             assertTooltipInstance(tooltipDirective, true);
@@ -304,6 +309,7 @@ describe(`ThyProgressComponent`, () => {
             const tooltipElementAfterHide = overlayContainerElement.querySelector(`.${TOOLTIP_CLASS}`) as HTMLElement;
             if (tooltipElementAfterHide) {
                 dispatchTransitionEndEvent(tooltipElementAfterHide, 'opacity');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             }
             flushMicrotasks();
@@ -314,8 +320,10 @@ describe(`ThyProgressComponent`, () => {
             const buttonDebugElement = fixture.debugElement.query(By.css('button'));
             const buttonElement = buttonDebugElement.nativeElement;
             buttonElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponent = fixture.debugElement.query(By.directive(ThyProgressStrip));
             progressBarElement = progressBarComponent.nativeElement;
@@ -329,6 +337,7 @@ describe(`ThyProgressComponent`, () => {
             tick(200);
             expect(getTooltipVisible()).toBe(true);
             expect(overlayContainerElement.textContent).toEqual('');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const tooltipElement = overlayContainerElement.querySelector(`.${TOOLTIP_CLASS}`) as HTMLElement;
             expect(tooltipElement instanceof HTMLElement).toBe(true);
@@ -339,6 +348,7 @@ describe(`ThyProgressComponent`, () => {
             expect(getTooltipVisible()).toBe(true);
 
             tick(tooltipHideDelay);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTooltipVisible()).toBe(false);
             assertTooltipInstance(tooltipDirective, true);
@@ -346,6 +356,7 @@ describe(`ThyProgressComponent`, () => {
             const tooltipElementAfterHide = overlayContainerElement.querySelector(`.${TOOLTIP_CLASS}`) as HTMLElement;
             if (tooltipElementAfterHide) {
                 dispatchTransitionEndEvent(tooltipElementAfterHide, 'opacity');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             }
             // On animation complete, should expect that the tooltip has been detached.
@@ -428,6 +439,7 @@ describe(`ThyProgressComponent`, () => {
             progressComponent = fixture.debugElement.query(By.directive(ThyProgress));
             progressCircleComponent = fixture.debugElement.query(By.directive(ThyProgressCircle));
             progressElement = progressComponent.nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -438,6 +450,7 @@ describe(`ThyProgressComponent`, () => {
 
         it('should show correct color when input color is success or warning', () => {
             circleTestComponent.color = 'success';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressCircleComponent = fixture.debugElement.query(By.directive(ThyProgressCircle));
             progressCircleElement = progressCircleComponent.nativeElement;
@@ -445,6 +458,7 @@ describe(`ThyProgressComponent`, () => {
             expect(progressCircleElement.classList.contains(`progress-circle-${circleTestComponent.color}`)).toBe(true);
 
             circleTestComponent.color = 'warning';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressCircleComponent = fixture.debugElement.query(By.directive(ThyProgressCircle));
             progressCircleElement = progressCircleComponent.nativeElement;
@@ -454,6 +468,7 @@ describe(`ThyProgressComponent`, () => {
 
         it('should show correct size when input size is sm', fakeAsync(() => {
             circleTestComponent.size = 'sm';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
             progressElement = progressComponent.nativeElement;
@@ -464,6 +479,7 @@ describe(`ThyProgressComponent`, () => {
 
         it('should show correct size when input size is 16', fakeAsync(() => {
             circleTestComponent.size = 16 as any;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
             progressElement = progressComponent.nativeElement;
@@ -478,12 +494,14 @@ describe(`ThyProgressComponent`, () => {
             progressCircleComponent = fixture.debugElement.query(By.directive(ThyProgressCircle));
             progressCircleElement = progressCircleComponent.nativeElement;
             circleTestComponent.size = 'md';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const strokeValue: any = null;
             computedCirclePath(strokeValue);
 
             circleTestComponent.value = 30;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const newStrokeValue: any = null;
             computedCirclePath(newStrokeValue, circleTestComponent.value);
@@ -496,6 +514,7 @@ describe(`ThyProgressComponent`, () => {
             tooltipDirective = progressCircleComponent.injector.get<ThyTooltipDirective>(ThyTooltipDirective);
             assertTooltipInstance(tooltipDirective, false);
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             // fake mouseenter event
             dispatchMouseEvent(progressCircleElement, 'mouseenter');
@@ -504,6 +523,7 @@ describe(`ThyProgressComponent`, () => {
             tick(200);
             expect(getTooltipVisible()).toBe(true);
             expect(overlayContainerElement.textContent).toEqual('');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const tooltipElement = overlayContainerElement.querySelector(`.${TOOLTIP_CLASS}`) as HTMLElement;
             expect(tooltipElement instanceof HTMLElement).toBe(true);
@@ -514,6 +534,7 @@ describe(`ThyProgressComponent`, () => {
             expect(getTooltipVisible()).toBe(true);
 
             tick(tooltipHideDelay);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTooltipVisible()).toBe(false);
             assertTooltipInstance(tooltipDirective, true);
@@ -523,12 +544,14 @@ describe(`ThyProgressComponent`, () => {
             progressCircleComponent = fixture.debugElement.query(By.directive(ThyProgressCircle));
             progressCircleElement = progressCircleComponent.nativeElement;
             circleTestComponent.gapDegree = 100;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const strokeValue: any = null;
             computedCirclePath(strokeValue, 20, circleTestComponent.gapDegree);
 
             circleTestComponent.gapDegree = 70;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const newStrokeValue: any = null;
             computedCirclePath(newStrokeValue, 20, circleTestComponent.gapDegree);
@@ -539,11 +562,13 @@ describe(`ThyProgressComponent`, () => {
             progressCircleElement = progressCircleComponent.nativeElement;
             const strokeWidthElement = progressCircleElement.querySelector('path');
             circleTestComponent.strokeWidth = 10;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const strokeWidth = Number(strokeWidthElement?.getAttribute('stroke-width'));
             expect(strokeWidth).toBe(circleTestComponent.strokeWidth);
 
             circleTestComponent.strokeWidth = 20;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const newStrokeWidth = Number(strokeWidthElement?.getAttribute('stroke-width'));
             expect(newStrokeWidth).toBe(circleTestComponent.strokeWidth);
@@ -555,20 +580,24 @@ describe(`ThyProgressComponent`, () => {
             computedPathString();
 
             circleTestComponent.gapPosition = 'bottom';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             computedPathString('bottom');
 
             circleTestComponent.gapPosition = 'left';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             computedPathString('left');
 
             circleTestComponent.gapPosition = 'right';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             computedPathString('right');
         }));
 
         it('should show correct stakeValue when input value is array', fakeAsync(() => {
             (circleTestComponent.value as any) = circleTestComponent.stackedValue;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressCircleComponent = fixture.debugElement.query(By.directive(ThyProgressCircle));
             const path = progressCircleComponent.nativeElement.querySelectorAll('.progress-circle-path');
@@ -620,6 +649,7 @@ describe(`ThyProgressComponent`, () => {
         });
 
         it('should be correct class by stacked value', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponents = fixture.debugElement.queryAll(By.directive(ThyProgressStrip));
             progressBarElements = progressBarComponents.map(item => item.nativeElement);
@@ -635,8 +665,10 @@ describe(`ThyProgressComponent`, () => {
         });
 
         it('should be have a tooltip in second progress bar', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponents = fixture.debugElement.queryAll(By.directive(ThyProgressStrip));
             progressBarElements = progressBarComponents.map(item => item.nativeElement);
@@ -656,6 +688,7 @@ describe(`ThyProgressComponent`, () => {
             assertTooltipInstance(tooltipDirective, false);
             dispatchMouseEvent(progressBarElement, 'mouseleave');
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             tooltipDirective = progressTooltipBarComponent.injector.get<ThyTooltipDirective>(ThyTooltipDirective);
@@ -664,6 +697,7 @@ describe(`ThyProgressComponent`, () => {
             tick(200);
             expect(getTooltipVisible()).toBe(true);
             expect(overlayContainerElement.textContent).toEqual('');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const tooltip = stackedTestComponent.value[1].tips;
             const tooltipElement = overlayContainerElement.querySelector(`.${TOOLTIP_CLASS}`) as HTMLElement;
@@ -675,6 +709,7 @@ describe(`ThyProgressComponent`, () => {
             expect(getTooltipVisible()).toBe(true);
 
             tick(tooltipHideDelay);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTooltipVisible()).toBe(false);
             assertTooltipInstance(tooltipDirective, true);
@@ -682,6 +717,7 @@ describe(`ThyProgressComponent`, () => {
             const tooltipElementAfterHide = overlayContainerElement.querySelector(`.${TOOLTIP_CLASS}`) as HTMLElement;
             if (tooltipElementAfterHide) {
                 dispatchTransitionEndEvent(tooltipElementAfterHide, 'opacity');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             }
             // On animation complete, should expect that the tooltip has been detached.
@@ -704,6 +740,7 @@ describe(`ThyProgressComponent`, () => {
                     color: '#ffd234'
                 }
             ];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponents = fixture.debugElement.queryAll(By.directive(ThyProgressStrip));
             progressBarElements = progressBarComponents.map(item => item.nativeElement);
@@ -783,6 +820,7 @@ describe(`ThyProgressComponent`, () => {
                 }
             ];
             stackedTestComponent.max = 180;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponents = fixture.debugElement.queryAll(By.directive(ThyProgressStrip));
             progressBarElements = progressBarComponents.map(item => item.nativeElement);
@@ -818,6 +856,7 @@ describe(`ThyProgressComponent`, () => {
                 }
             ];
             stackedTestComponent.max = 40;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponents = fixture.debugElement.queryAll(By.directive(ThyProgressStrip));
             progressBarElements = progressBarComponents.map(item => item.nativeElement);
@@ -848,6 +887,7 @@ describe(`ThyProgressComponent`, () => {
                 }
             ];
             stackedTestComponent.max = 30;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponents = fixture.debugElement.queryAll(By.directive(ThyProgressStrip));
             progressBarElements = progressBarComponents.map(item => item.nativeElement);
@@ -870,10 +910,12 @@ describe(`ThyProgressComponent`, () => {
                 }
             ];
             stackedTestComponent.max = 90;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             let progressBarComponent = fixture.debugElement.queryAll(By.directive(ThyProgressStrip))[0].nativeElement;
             expect(progressBarComponent.style.width).toEqual('33.33%');
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             stackedTestComponent.value = [
                 {
@@ -881,10 +923,12 @@ describe(`ThyProgressComponent`, () => {
                     value: 100
                 }
             ];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponent = fixture.debugElement.queryAll(By.directive(ThyProgressStrip))[0].nativeElement;
             expect(progressBarComponent.style.width).toEqual('100%');
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             stackedTestComponent.value = [
                 {
@@ -892,22 +936,28 @@ describe(`ThyProgressComponent`, () => {
                     value: 45
                 }
             ];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponent = fixture.debugElement.queryAll(By.directive(ThyProgressStrip))[0].nativeElement;
             expect(progressBarComponent.style.width).toEqual('50%');
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             stackedTestComponent.max = 180;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponent = fixture.debugElement.queryAll(By.directive(ThyProgressStrip))[0].nativeElement;
             expect(progressBarComponent.style.width).toEqual('25%');
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             stackedTestComponent.max = 90;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponent = fixture.debugElement.queryAll(By.directive(ThyProgressStrip))[0].nativeElement;
             expect(progressBarComponent.style.width).toEqual('50%');
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             stackedTestComponent.value = [
                 {
@@ -915,6 +965,7 @@ describe(`ThyProgressComponent`, () => {
                     value: 90
                 }
             ];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponent = fixture.debugElement.queryAll(By.directive(ThyProgressStrip))[0].nativeElement;
             expect(progressBarComponent.style.width).toEqual('100%');
@@ -923,6 +974,7 @@ describe(`ThyProgressComponent`, () => {
         it('should be correct value with 0 by custom stacked value has max with 0 ', () => {
             stackedTestComponent.value = [];
             stackedTestComponent.max = 0;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponents = fixture.debugElement.queryAll(By.directive(ThyProgressStrip));
             progressBarElements = progressBarComponents.map(item => item.nativeElement);
@@ -980,8 +1032,10 @@ describe(`ThyProgressComponent`, () => {
         });
 
         it('should be created progress tooltip component width component', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             progressBarComponents = fixture.debugElement.queryAll(By.directive(ThyProgressStrip));
             progressBarElements = progressBarComponents.map(item => item.nativeElement);
@@ -998,6 +1052,7 @@ describe(`ThyProgressComponent`, () => {
             tick(200);
             expect(getTooltipVisible()).toBe(true);
             expect(overlayContainerElement.textContent).toEqual('');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const data = toolTipTemplateTestComponent.value[0];
             const tooltipElement = overlayContainerElement.querySelector(`.${TOOLTIP_CLASS}`) as HTMLElement;
@@ -1011,6 +1066,7 @@ describe(`ThyProgressComponent`, () => {
             expect(getTooltipVisible()).toBe(true);
 
             tick(tooltipHideDelay);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTooltipVisible()).toBe(false);
             assertTooltipInstance(tooltipDirective, true);
@@ -1018,6 +1074,7 @@ describe(`ThyProgressComponent`, () => {
             const tooltipElementAfterHide = overlayContainerElement.querySelector(`.${TOOLTIP_CLASS}`) as HTMLElement;
             if (tooltipElementAfterHide) {
                 dispatchTransitionEndEvent(tooltipElementAfterHide, 'opacity');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             }
             // On animation complete, should expect that the tooltip has been detached.
@@ -1033,7 +1090,6 @@ describe(`ThyProgressComponent`, () => {
                 <thy-progress [thyValue]="20" [thyType]="type"></thy-progress>
                 <thy-progress thyShape="circle" [thyValue]="20" [thyType]="type"></thy-progress>
             `,
-            changeDetection: ChangeDetectionStrategy.Eager,
             imports: [ThyProgress]
         })
         class ThyProgressDeprecatedComponent {
@@ -1051,6 +1107,7 @@ describe(`ThyProgressComponent`, () => {
         });
 
         it('should still work with deprecated thyType', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const progressBarElement = fixture.debugElement.query(By.directive(ThyProgressStrip)).nativeElement as HTMLElement;
@@ -1060,6 +1117,7 @@ describe(`ThyProgressComponent`, () => {
             expect(progressCircleElement.classList.contains('progress-circle-success')).toBe(true);
 
             fixture.componentInstance.type = 'warning';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(progressBarElement.classList.contains('progress-bar-warning')).toBe(true);

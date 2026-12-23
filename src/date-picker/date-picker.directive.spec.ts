@@ -3,7 +3,7 @@ import { of, Subject } from 'rxjs';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { registerLocaleData } from '@angular/common';
 import zh from '@angular/common/locales/zh';
-import { Component, DebugElement, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, inject, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -13,13 +13,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { TinyDate } from 'ngx-tethys/util';
 import { ThyPopover, ThyPopoverConfig, ThyPopoverModule } from 'ngx-tethys/popover';
 import { ThyPropertyOperation } from 'ngx-tethys/property-operation';
-import {
-    ThyDatePickerDirective,
-    DatePopup,
-    CompatiblePresets,
-    ThyShortcutPosition,
-    DateWithTime
-} from 'ngx-tethys/date-picker';
+import { ThyDatePickerDirective, DatePopup, CompatiblePresets, ThyShortcutPosition, DateWithTime } from 'ngx-tethys/date-picker';
 
 registerLocaleData(zh);
 
@@ -60,6 +54,7 @@ describe('ThyPickerDirective', () => {
         describe('general api testing', () => {
             it('should support thyDefaultPickerValue', fakeAsync(() => {
                 fixtureInstance.thyDefaultPickerValue = new Date('2021-10-10');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 openPickerByClickTrigger();
                 expect(getSelectedDayCell().textContent.trim()).toBe('10');
@@ -70,6 +65,7 @@ describe('ThyPickerDirective', () => {
             it('should support thyMaxDate', fakeAsync(() => {
                 fixtureInstance.thyValue = new Date('2021-10-10 10:00');
                 fixtureInstance.thyMaxDate = new Date('2021-10-10');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 openPickerByClickTrigger();
                 const selectedCell = getSelectedDayCell();
@@ -81,6 +77,7 @@ describe('ThyPickerDirective', () => {
             it('should support thyMinDate', fakeAsync(() => {
                 fixtureInstance.thyValue = new Date('2021-10-11 11:00');
                 fixtureInstance.thyMinDate = new Date('2021-10-11');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 openPickerByClickTrigger();
                 const selectedCell = getSelectedDayCell();
@@ -95,14 +92,17 @@ describe('ThyPickerDirective', () => {
                 fixtureInstance.thyValue = new Date();
 
                 fixtureInstance.thyDisabled = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(debugElement.query(By.css('thy-picker .thy-input-disabled'))).toBeDefined();
                 expect(debugElement.query(By.css('thy-picker thy-icon.thy-calendar-picker-clear'))).toBeNull();
 
                 fixtureInstance.thyDisabled = false;
                 tick(500);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(debugElement.query(By.css('thy-picker .thy-input-disabled'))).toBeNull();
                 expect(debugElement.query(By.css('thy-picker thy-icon.thy-calendar-picker-clear'))).toBeDefined();
@@ -113,8 +113,10 @@ describe('ThyPickerDirective', () => {
                 fixtureInstance.thyValue = new Date();
 
                 fixtureInstance.thyShowTime = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(debugElement.query(By.css('thy-picker .thy-input-disabled'))).toBeDefined();
                 expect(debugElement.query(By.css('thy-picker thy-icon.thy-calendar-picker-clear'))).toBeNull();
@@ -142,6 +144,7 @@ describe('ThyPickerDirective', () => {
                 } as any);
 
                 fixtureInstance.thyShowTime = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 openPickerByClickTrigger();
 
@@ -175,6 +178,7 @@ describe('ThyPickerDirective', () => {
                 } as any);
 
                 fixtureInstance.thyShowTime = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 openPickerByClickTrigger();
 
@@ -188,8 +192,10 @@ describe('ThyPickerDirective', () => {
 
             it('should support thyShowShortcut', fakeAsync(() => {
                 fixtureInstance.thyShowShortcut = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 dispatchClickEvent(getPickerTriggerWrapper());
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(queryFromOverlay('.thy-calendar-picker-shortcut')).toBeTruthy();
             }));
@@ -197,8 +203,10 @@ describe('ThyPickerDirective', () => {
             it('should support thyShortcutPosition', fakeAsync(() => {
                 fixtureInstance.thyShowShortcut = true;
                 fixtureInstance.thyShortcutPosition = 'bottom';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 dispatchClickEvent(getPickerTriggerWrapper());
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(queryFromOverlay('.thy-calendar-picker-shortcut-bottom')).toBeTruthy();
             }));
@@ -211,8 +219,10 @@ describe('ThyPickerDirective', () => {
                         value: new Date('2022-01-29').getTime()
                     }
                 ];
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 dispatchClickEvent(getPickerTriggerWrapper());
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
                 expect((shortcutItems[shortcutItems.length - 1] as HTMLElement).innerText).toBe('2022-01-29');
@@ -221,9 +231,11 @@ describe('ThyPickerDirective', () => {
             it('should disable shortcut item whose preset is out of thyMinDate ~ thyMaxDate', fakeAsync(() => {
                 fixtureInstance.thyShowShortcut = true;
                 fixtureInstance.thyMinDate = startOfDay(addDays(new Date(), 1));
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 dispatchClickEvent(getPickerTriggerWrapper());
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
@@ -237,12 +249,15 @@ describe('ThyPickerDirective', () => {
             it('should support thyDateChange', fakeAsync(() => {
                 fixtureInstance.thyShowShortcut = true;
                 const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 dispatchClickEvent(getPickerTriggerWrapper());
                 const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
                 dispatchMouseEvent(shortcutItems[0], 'click');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(thyDateChange).toHaveBeenCalled();
             }));
@@ -254,12 +269,15 @@ describe('ThyPickerDirective', () => {
                 const triggerPreset = Object.assign(datePresets[0], { value: dateValue, disabled: false });
                 const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
                 const now = new TinyDate(new Date());
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 dispatchClickEvent(getPickerTriggerWrapper());
                 const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
                 dispatchMouseEvent(shortcutItems[0], 'click');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(thyDateChange).toHaveBeenCalledTimes(1);
                 expect(thyDateChange).toHaveBeenCalledWith({
@@ -276,12 +294,15 @@ describe('ThyPickerDirective', () => {
                 const triggerPreset = Object.assign(datePresets[0], { value: dateValue, disabled: false });
                 const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
                 const now = new TinyDate(new Date());
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 dispatchClickEvent(getPickerTriggerWrapper());
                 const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
                 dispatchMouseEvent(shortcutItems[0], 'click');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(thyDateChange).toHaveBeenCalledTimes(1);
                 expect(thyDateChange).toHaveBeenCalledWith({
@@ -295,6 +316,7 @@ describe('ThyPickerDirective', () => {
             it('should get correct thyPlacement and offset and hasBackdrop', fakeAsync(() => {
                 const spy = getPopoverOpenSpy();
 
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 openPickerByClickTrigger();
 
@@ -311,6 +333,7 @@ describe('ThyPickerDirective', () => {
 
                 fixtureInstance.thyPlacement = 'right';
                 fixtureInstance.popoverOptions = { offset: 0, hasBackdrop: false };
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 openPickerByClickTrigger();
 
@@ -334,6 +357,7 @@ describe('ThyPickerDirective', () => {
                     outsideClosable: true,
                     originActiveClass: 'popover-origin-active'
                 };
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(spy).not.toHaveBeenCalled();
                 openPickerByClickTrigger();
@@ -361,6 +385,7 @@ describe('ThyPickerDirective', () => {
                 fixtureInstance.thyDatePickerDirective().isRange = true;
                 fixtureInstance.thyDatePickerDirective().panelMode = ['decade', 'week'];
 
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 openPickerByClickTrigger();
                 expect(fixtureInstance.thyDatePickerDirective().panelMode).toEqual(['date', 'date']);
@@ -382,14 +407,18 @@ describe('ThyPickerDirective', () => {
 
         function openPickerByClickTrigger(): void {
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }
         function dispatchClickEvent(selector: HTMLElement | HTMLInputElement): void {
             dispatchMouseEvent(selector, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }
 
@@ -442,6 +471,7 @@ describe('ThyPickerDirective', () => {
             it('should get correct default thyPlacement and offset and hasBackdrop', fakeAsync(() => {
                 const spy = getPopoverOpenSpy();
 
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 openPickerByClickTrigger();
 
@@ -493,8 +523,10 @@ describe('ThyPickerDirective', () => {
 
         function openPickerByClickTrigger(): void {
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }
     });
@@ -565,7 +597,6 @@ describe('ThyPickerDirective', () => {
             [thyShortcutPosition]="thyShortcutPosition"
             [thyShortcutPresets]="thyShortcutPresets"></thy-property-operation>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPropertyOperation, ThyDatePickerDirective, FormsModule]
 })
 class ThyTestPickerComponent {
@@ -603,7 +634,6 @@ class ThyTestPickerComponent {
             thyDatePicker
             [(ngModel)]="thyValue"></thy-property-operation>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPropertyOperation, ThyDatePickerDirective, FormsModule]
 })
 class ThyTestPickerPlacementComponent {
@@ -618,7 +648,6 @@ class ThyTestPickerPlacementComponent {
             </thy-property-operation>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPropertyOperation, ThyDatePickerDirective]
 })
 class ThyTestPickerStopPropagationComponent {
@@ -642,6 +671,7 @@ describe('should get correct default thyStopPropagation', () => {
         fixture = TestBed.createComponent(ThyTestPickerStopPropagationComponent);
         fixtureInstance = fixture.componentInstance;
         debugElement = fixture.debugElement.query(By.css('thy-property-operation'));
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -652,6 +682,7 @@ describe('should get correct default thyStopPropagation', () => {
 
     it('should propagation when thyStopPropagation is false', () => {
         fixtureInstance.thyStopPropagation = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         debugElement.nativeElement.click();
         expect(fixtureInstance.testStopPropagation).toHaveBeenCalledTimes(1);

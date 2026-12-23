@@ -1,5 +1,5 @@
 import { TestBed, ComponentFixture, tick, fakeAsync, flush } from '@angular/core/testing';
-import { Component, ViewChild, TemplateRef, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewChild, TemplateRef, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ThyPaginationModule, ThyPagination } from 'ngx-tethys/pagination';
 import { By } from '@angular/platform-browser';
 import { ENTER } from 'ngx-tethys/util';
@@ -19,7 +19,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             (thyPageIndexChange)="onPageIndexChange($event)"></thy-pagination>
         <ng-template #total let-total>共{{ total }}条</ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPaginationModule]
 })
 class PaginationBasicComponent {
@@ -57,7 +56,6 @@ class PaginationBasicComponent {
             [thyPageSizeOptions]="pageSizeOptions"
             (thyPageSizeChanged)="pageSizeChanged($event)"></thy-pagination>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPaginationModule]
 })
 class PaginationTestComponent {
@@ -91,7 +89,6 @@ describe('ThyPagination', () => {
                 [thyShowQuickJumper]="false"
                 (thyPageIndexChange)="pageIndexChange($event)"></thy-pagination>
         `,
-        changeDetection: ChangeDetectionStrategy.Eager,
         imports: [ThyPaginationModule]
     })
     class PaginationCustomPagesComponent {
@@ -119,6 +116,7 @@ describe('ThyPagination', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(PaginationTestComponent);
             componentInstance = fixture.debugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             paginationDebugElement = fixture.debugElement.query(By.directive(ThyPagination));
             paginationElement = paginationDebugElement.nativeElement;
@@ -139,6 +137,7 @@ describe('ThyPagination', () => {
         it('should pre btn disabled status', () => {
             pagination.pageIndex = 0;
             const nodes = Array.from(paginationElement.querySelectorAll('.thy-page-item')) as HTMLElement[];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(nodes[0].classList).toContain('disabled');
         });
@@ -146,12 +145,14 @@ describe('ThyPagination', () => {
         it('should next btn disabled status', () => {
             pagination.pageIndex = pagination.total / pagination.pageSize + 1;
             const nodes = Array.from(paginationElement.querySelectorAll('.thy-page-item')) as HTMLElement[];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(nodes[nodes.length - 1].classList).toContain('disabled');
         });
 
         it('should btn click three page jumper three', () => {
             pagination.pageIndex = 2;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const nodes = Array.from(paginationElement.querySelectorAll('.thy-page-item.thy-page-number')) as HTMLElement[];
             expect(nodes[1].classList).toContain('active');
@@ -159,9 +160,11 @@ describe('ThyPagination', () => {
 
         it('should pre btn click can works', () => {
             pagination.pageIndex = 2;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(componentInstance.pageIndexChange).toHaveBeenCalledTimes(0);
             (paginationElement.querySelectorAll('.thy-page-item')[1] as HTMLElement).click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(componentInstance.pageIndexChange).toHaveBeenCalledTimes(1);
             expect(pagination.pageIndex).toBe(1);
@@ -170,9 +173,11 @@ describe('ThyPagination', () => {
         it('should next btn click can works', () => {
             const list = paginationElement.querySelectorAll('.thy-page-item');
             pagination.pageIndex = 2;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(componentInstance.pageIndexChange).toHaveBeenCalledTimes(0);
             (list[list.length - 1] as HTMLElement).click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(componentInstance.pageIndexChange).toHaveBeenCalledTimes(1);
             expect(pagination.pageIndex).toBe(3);
@@ -187,6 +192,7 @@ describe('ThyPagination', () => {
 
             inputElement.value = '3';
             dispatchFakeEvent(inputElement, 'blur');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(pagination.pageIndex).toEqual(3);
             expect(inputElement.value).toEqual('');
@@ -195,13 +201,16 @@ describe('ThyPagination', () => {
         it('should unit can works', fakeAsync(() => {
             componentInstance.showSizeChanger = true;
             componentInstance.pagination.pageSize = 50;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(paginationElement.querySelectorAll('.thy-pagination-size').length).toEqual(1);
 
             (paginationElement.querySelectorAll('.form-control-custom')[0] as HTMLElement).click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const el = document.querySelector('.thy-select-dropdown-options') as HTMLElement;
             expect(el.querySelectorAll('.thy-option-item')[0]?.querySelectorAll('.text-truncate')[0]?.innerHTML).toEqual('10 条/页');
@@ -210,16 +219,20 @@ describe('ThyPagination', () => {
         it('should support set unit', fakeAsync(() => {
             componentInstance.showSizeChanger = true;
             componentInstance.pagination.pageSize = 50;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(paginationElement.querySelectorAll('.thy-pagination-size').length).toEqual(1);
 
             componentInstance.unit = '组';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             (paginationElement.querySelectorAll('.form-control-custom')[0] as HTMLElement).click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const option = document.querySelector('.thy-select-dropdown-options') as HTMLElement;
             expect(option.querySelectorAll('.thy-option-item')[0]?.querySelectorAll('.text-truncate')[0]?.innerHTML).toEqual('10 组/页');
@@ -243,6 +256,7 @@ describe('ThyPagination', () => {
 
         it('should have total when showTotal is true', () => {
             basicTestComponent.showTotal = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const paginationLeft = pageComponent.nativeElement.querySelector('div.thy-pagination-total');
             const paginationLeftContent = paginationLeft.querySelectorAll('div');
@@ -253,6 +267,7 @@ describe('ThyPagination', () => {
         it('should have hide total when showTotal is true and without total', () => {
             basicTestComponent.showTotal = true;
             basicTestComponent.pagination.total = 0;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const paginationLeft = pageComponent.nativeElement.querySelector('div.thy-pagination-total');
             const paginationLeftContent = paginationLeft.querySelectorAll('div');
@@ -265,12 +280,14 @@ describe('ThyPagination', () => {
         it('should hide total when total is change', () => {
             basicTestComponent.showTotal = true;
             basicTestComponent.pagination.total = 200;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const paginationLeft = pageComponent.nativeElement.querySelector('div.thy-pagination-total');
             const paginationLeftContent = paginationLeft.querySelectorAll('div');
             expect(paginationLeft).toBeTruthy();
             expect(paginationLeftContent.length).toBe(2);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             basicTestComponent.pagination.total = 0;
             expect(paginationLeft).toBeTruthy();
@@ -279,6 +296,7 @@ describe('ThyPagination', () => {
 
         it('should have total when showTotal is template', () => {
             basicTestComponent.showTotal = basicTestComponent.totalTemplate;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const paginationLeft = pageComponent.nativeElement.querySelector('div.thy-pagination-total');
             expect(paginationLeft).toBeTruthy();
@@ -287,6 +305,7 @@ describe('ThyPagination', () => {
         it('should pagination total and show ellipsis', () => {
             basicTestComponent.pagination.total = 1000;
             basicTestComponent.pagination.index = 6;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const list = pageComponent.nativeElement.querySelector('.thy-pagination-pages').children;
             expect((list[2].querySelector('.thy-page-link') as HTMLElement).innerText).toEqual('···');
@@ -294,10 +313,12 @@ describe('ThyPagination', () => {
             expect(list.length).toEqual(11);
 
             basicTestComponent.pagination.index = 4;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(list.length).toEqual(10);
 
             basicTestComponent.pagination.index = 3;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(list.length).toEqual(9);
         });
@@ -311,6 +332,7 @@ describe('ThyPagination', () => {
                 size: pageSize,
                 total: 100
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const paginationLeft = pageComponent.nativeElement.querySelector('div.thy-pagination-total');
             const rangeEle = paginationLeft.querySelector('.number');
@@ -319,6 +341,7 @@ describe('ThyPagination', () => {
             expect(testValue).toEqual(expectValue);
 
             basicTestComponent.pagination.index = 3;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             testValue = (rangeEle as HTMLElement).innerText.trim();
             expectValue = `${(basicTestComponent.pagination.index - 1) * pageSize + 1}-${basicTestComponent.pagination.index * pageSize}`;
@@ -332,6 +355,7 @@ describe('ThyPagination', () => {
                 total: 50
             };
             basicTestComponent.pagination = pagination;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const list = pageComponent.nativeElement.querySelector('.thy-pagination-pages').children;
             const pageLength = pagination.total / pagination.size;
@@ -347,6 +371,7 @@ describe('ThyPagination', () => {
                 size: pageSize,
                 total: 15
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(pageComponent.componentInstance.computedRange()).toEqual({
                 from: 1,
@@ -363,12 +388,14 @@ describe('ThyPagination', () => {
                 size: pageSize,
                 total: 15
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(pageComponent.componentInstance.computedRange()).toEqual({
                 from: 1,
                 to: 15
             });
             basicTestComponent.pagination.total = 30;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(pageComponent.componentInstance.computedRange()).toEqual({
                 from: 1,
@@ -385,6 +412,7 @@ describe('ThyPagination', () => {
                 size: pageSize,
                 total: 30
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(pageComponent.componentInstance.currentPageIndex()).toEqual(2);
             expect(pageComponent.componentInstance.computedRange()).toEqual({
@@ -392,6 +420,7 @@ describe('ThyPagination', () => {
                 to: 30
             });
             basicTestComponent.pagination.total = 19;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(pageComponent.componentInstance.currentPageIndex()).toEqual(1);
             expect(pageComponent.componentInstance.computedRange()).toEqual({
@@ -402,17 +431,20 @@ describe('ThyPagination', () => {
 
         it('should active thy-page-item when thyPageIndex set right', () => {
             basicTestComponent.pagination.index = 2;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const paginationContent = pageComponent.nativeElement.querySelector('div.thy-pagination-content');
             let pageIndexEle = paginationContent.querySelector('.thy-page-item.active .thy-page-link');
             expect((pageIndexEle as HTMLElement).innerHTML).toEqual('2');
 
             basicTestComponent.pagination.index = 3;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             pageIndexEle = paginationContent.querySelector('.thy-page-item.active .thy-page-link');
             expect((pageIndexEle as HTMLElement).innerHTML).toEqual('3');
 
             basicTestComponent.pagination.index = 4;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             pageIndexEle = paginationContent.querySelector('.thy-page-item.active .thy-page-link');
             expect((pageIndexEle as HTMLElement).innerHTML).toEqual('4');
@@ -426,6 +458,7 @@ describe('ThyPagination', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(PaginationCustomPagesComponent);
             componentInstance = fixture.debugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -436,6 +469,7 @@ describe('ThyPagination', () => {
             });
             // update custom pages
             componentInstance.pages = [9, 10, 11, 12, 13];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             elements = fixture.debugElement.queryAll(By.css('.thy-page-number'));
             componentInstance.pages.forEach((page, index) => {
@@ -462,22 +496,27 @@ describe('ThyPagination', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(PaginationTestComponent);
             componentInstance = fixture.debugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             paginationElement = fixture.debugElement.query(By.directive(ThyPagination)).nativeElement;
         });
 
         it('should showSizeChanger can works', fakeAsync(() => {
             componentInstance.showSizeChanger = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(paginationElement.querySelectorAll('.thy-pagination-size').length).toEqual(0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             componentInstance.showSizeChanger = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(paginationElement.querySelectorAll('.thy-pagination-size').length).toEqual(1);
         }));
 
         it('should page size changed can works', fakeAsync(() => {
             componentInstance.showSizeChanger = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const pageSizeChangedSpy = spyOn(componentInstance, 'pageSizeChanged');
@@ -490,6 +529,7 @@ describe('ThyPagination', () => {
             expect(paginationComponent).toBeTruthy();
 
             paginationComponent.onPageSizeChange(50);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
 
@@ -500,6 +540,7 @@ describe('ThyPagination', () => {
         it('should set size when thySize changed', fakeAsync(() => {
             componentInstance.showSizeChanger = true;
             componentInstance.size = 'sm';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(paginationElement.querySelector('.form-control').classList).toContain('form-control-sm');
         }));
@@ -507,6 +548,7 @@ describe('ThyPagination', () => {
         it('should pageSizeChanged can works', fakeAsync(() => {
             componentInstance.showSizeChanger = true;
             componentInstance.size = 'sm';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const pageSizeChangedSpy = spyOn(componentInstance, 'pageSizeChanged');
@@ -514,15 +556,19 @@ describe('ThyPagination', () => {
 
             (paginationElement.querySelectorAll('.form-control-custom')[0] as HTMLElement).click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const el = document.querySelector('.thy-select-dropdown-options') as HTMLElement;
             (el.querySelectorAll('.thy-option-item')[3] as HTMLElement).click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(pageSizeChangedSpy).toHaveBeenCalledTimes(1);
             expect(pageSizeChangedSpy).toHaveBeenCalledWith(componentInstance.pageSizeOptions[3]);

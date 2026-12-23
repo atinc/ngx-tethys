@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed, ComponentFixture } from '@angular/core/testing';
 import { ThyBreadcrumbItem, ThyBreadcrumb } from 'ngx-tethys/breadcrumb';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ThyIcon } from 'ngx-tethys/icon';
 import { provideHttpClient, withXhr } from '@angular/common/http';
@@ -21,7 +21,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             </thy-breadcrumb-item>
         </thy-breadcrumb>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyBreadcrumb, ThyBreadcrumbItem, ThyIcon]
 })
 class ThyDemoBreadcrumbBasicComponent {
@@ -77,6 +76,7 @@ describe('ThyBreadcrumb', () => {
     }
 
     it('should have correct class', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertBreadcrumbComponentAndItemsClass();
         assertBreadcrumbIconClass(`folder-fill`);
@@ -85,6 +85,7 @@ describe('ThyBreadcrumb', () => {
 
     it('should have correct class when change icon name', () => {
         basicTestComponent.thyName = `folder-open-fill`;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertBreadcrumbComponentAndItemsClass();
         assertBreadcrumbIconClass(`folder-open-fill`);
@@ -92,6 +93,7 @@ describe('ThyBreadcrumb', () => {
 
     it('should have correct class when icon with wtf', () => {
         basicTestComponent.thyName = `wtf wtf-folder1`;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertBreadcrumbComponentAndItemsClass();
         assertBreadcrumbIconClass(`wtf-folder1`);
@@ -99,6 +101,7 @@ describe('ThyBreadcrumb', () => {
 
     it('should have not icon element when icon is null', () => {
         basicTestComponent.thyName = ``;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const breadcrumbIcon = breadcrumbComponent.nativeElement.querySelector(`thy-breadcrumb-icon`);
         expect(breadcrumbIcon).toBeNull();
@@ -107,6 +110,7 @@ describe('ThyBreadcrumb', () => {
     it('should have correct class when separator is backslash or backslash or vertical-line', () => {
         ['backslash', 'backslash', 'vertical-line'].forEach(separator => {
             basicTestComponent.thySeparator = separator;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(breadcrumbComponent.nativeElement.classList.contains('thy-breadcrumb-separator')).toBe(true);
             expect(breadcrumbComponent.nativeElement.classList.contains(`thy-breadcrumb-separator-${separator}`)).toBe(true);
@@ -115,6 +119,7 @@ describe('ThyBreadcrumb', () => {
 
     it('should have correct class when separator is null', () => {
         basicTestComponent.thySeparator = ``;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertBreadcrumbComponentAndItemsClass();
     });

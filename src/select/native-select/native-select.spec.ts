@@ -1,5 +1,5 @@
 import { ThyNativeSelect, ThySelectModule } from 'ngx-tethys/select';
-import { Component, DebugElement, Sanitizer, SecurityContext, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, Sanitizer, SecurityContext, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -22,7 +22,6 @@ import { ThyFormControlAppearance } from 'ngx-tethys/core';
             <option value="option2">选项2</option>
         </thy-native-select>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelectModule, FormsModule]
 })
 class BasicNativeSelectComponent {
@@ -92,11 +91,13 @@ describe(`select`, () => {
             expect(selectElementChildren[0].attributes[0].nodeType).toEqual(2);
             expect(selectElementChildren[1].nodeName).toEqual('THY-ICON');
             expect(selectElementChildren[1].nodeType).toEqual(1);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(selectElementChildren[1].classList.value.includes('thy-icon-angle-down')).toBe(true);
         }));
 
         it('should use outline appearance by default', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const select = selectElementChildren[0] as HTMLElement;
             expect(select.classList.contains('form-control-subtle')).toBe(false);
@@ -105,6 +106,7 @@ describe(`select`, () => {
 
         it('should add form-control-subtle when thyAppearance is subtle', () => {
             testComponent.appearance = 'subtle';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const select = selectElementChildren[0] as HTMLElement;
             expect(select.classList.contains('form-control-subtle')).toBe(true);
@@ -113,6 +115,7 @@ describe(`select`, () => {
 
         it('should add form-control-ghost when thyAppearance is ghost', () => {
             testComponent.appearance = 'ghost';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const select = selectElementChildren[0] as HTMLElement;
             expect(select.classList.contains('form-control-ghost')).toBe(true);
@@ -122,12 +125,14 @@ describe(`select`, () => {
         it('should has correct size', () => {
             const sizes = ['xs', 'sm', 'md', 'lg'];
             testComponent.size = 'md';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             sizes.forEach(size => {
                 expect(selectElementChildren[0].classList.value.includes(`form-control-${size}`)).toBe(size === 'md');
             });
             sizes.forEach(size => {
                 testComponent.size = size;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(selectElementChildren[0].classList.value.includes(`form-control-${size}`)).toBe(true);
             });
@@ -135,9 +140,11 @@ describe(`select`, () => {
 
         it('thyAllowClear', () => {
             testComponent.allowClear = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(selectElementChildren[0].classList.value.includes('thy-select-selection-allow-clear')).toBe(true);
             testComponent.allowClear = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(selectElementChildren[0].classList.value.includes('thy-select-selection-allow-clear')).toBe(false);
         });
@@ -145,8 +152,10 @@ describe(`select`, () => {
         it('should exist remove btn when allowClear is true and value is not null', fakeAsync(() => {
             fixture.componentInstance.allowClear = true;
             fixture.componentInstance.value = '有值了';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const removeBtn = debugComponent.nativeElement.querySelector('.thy-select-remove');
@@ -166,22 +175,27 @@ describe(`select`, () => {
             const spy = spyOn(fixture.componentInstance, 'change');
             fixture.componentInstance.allowClear = true;
             fixture.componentInstance.value = '有值了';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugComponent.componentInstance.innerValue()).toBe('有值了');
             const removeBtn = debugComponent.nativeElement.querySelector('.thy-select-remove');
             expect(removeBtn).toBeTruthy();
 
             removeBtn.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugComponent.componentInstance.innerValue()).toBe('');
             expect(spy).toHaveBeenCalled();
         }));
 
         it('should work when disabled is changed', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const selectNativeElement = fixture.debugElement.query(By.css('select')).nativeElement;
             const component = debugComponent.componentInstance;
@@ -191,18 +205,21 @@ describe(`select`, () => {
             expect(selectNativeElement.disabled).toBe(false);
             selectNativeElement.value = 'option1';
             dispatchFakeEvent(selectNativeElement, 'change');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             expect(testComponent.value).toBe('option1');
             expect(changeSpy).toHaveBeenCalled();
 
             component.setDisabledState(true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             expect(selectNativeElement.disabled).toBe(true);
             changeSpy.calls.reset();
             const previousValue = testComponent.value;
             selectNativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             expect(testComponent.value).toBe(previousValue);
@@ -210,33 +227,39 @@ describe(`select`, () => {
         }));
 
         it('should call blur methods when blur', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const touchSpy = spyOn<any>(fixture.componentInstance.selectComponent(), 'onTouchedFn');
             const blurSpy = spyOn<any>(fixture.componentInstance.selectComponent(), 'onBlur').and.callThrough();
             const trigger = fixture.debugElement.query(By.css('select')).nativeElement;
             dispatchFakeEvent(trigger, 'blur');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(touchSpy).toHaveBeenCalled();
             expect(blurSpy).toHaveBeenCalled();
         }));
 
         it('should call blur and not call onTouchFn when blur', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const blurSpy = spyOn<any>(fixture.componentInstance.selectComponent(), 'onTouchedFn');
             const trigger = fixture.debugElement.query(By.css('select')).nativeElement;
             fixture.componentInstance.selectComponent().onBlur({ relatedTarget: trigger } as FocusEvent);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(blurSpy).not.toHaveBeenCalled();
         }));
 
         it('should call onFocus methods when focus', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const focusSpy = spyOn<any>(fixture.componentInstance.selectComponent(), 'onFocus').and.callThrough();
 
             dispatchFakeEvent(selectElement, 'focus');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(focusSpy).toHaveBeenCalled();

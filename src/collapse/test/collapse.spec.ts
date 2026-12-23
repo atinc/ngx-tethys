@@ -2,7 +2,7 @@ import { ThyCollapse, ThyCollapseItem, ThyCollapseModule, ThyCollapseAppearance,
 import { ThyIcon, ThyIconModule } from 'ngx-tethys/icon';
 import { dispatchFakeEvent, injectDefaultSvgIconSet } from 'ngx-tethys/testing';
 
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
@@ -16,7 +16,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             <thy-collapse-panel thyTitle="这是一个头部标题3">内容区域3</thy-collapse-panel>
         </thy-collapse>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyCollapseModule, ThyIconModule]
 })
 export class TestCollapseBasicComponent {
@@ -53,7 +52,6 @@ export class TestCollapseBasicComponent {
             <thy-icon class="extra-template" thyName="settings" (click)="$event.stopPropagation()"></thy-icon>
         </ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyCollapseModule, ThyIconModule]
 })
 export class TestCollapsePanelBasicComponent {
@@ -89,6 +87,7 @@ describe('collapse', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(TestCollapseBasicComponent);
             component = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             debugElement = fixture.debugElement.query(By.directive(ThyCollapse));
             icon = fixture.debugElement.query(By.directive(ThyIcon));
@@ -104,38 +103,45 @@ describe('collapse', () => {
             const activeClass = debugElement.queryAll(By.css('.thy-collapse-item-active'));
             expect(activeClass.length).toBe(0);
             dispatchFakeEvent(panelHeaders[0].nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const activeClass1 = debugElement.queryAll(By.css('.thy-collapse-item-active'));
             expect(activeClass1.length).toBe(1);
 
             dispatchFakeEvent(panelHeaders[1].nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const activeClass2 = debugElement.queryAll(By.css('.thy-collapse-item-active'));
             expect(activeClass2.length).toBe(2);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertRenderIconRotate(icon);
         });
 
         it('should collapse only expand one panel when thyAccordion is true', () => {
             component.accordion = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const panelHeaders = debugElement.queryAll(By.css('.thy-collapse-header'));
             const activeClass = debugElement.queryAll(By.css('.thy-collapse-item-active'));
             expect(activeClass.length).toBe(0);
             dispatchFakeEvent(panelHeaders[0].nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const activeClass1 = debugElement.queryAll(By.css('.thy-collapse-item-active'));
             expect(activeClass1.length).toBe(1);
 
             dispatchFakeEvent(panelHeaders[1].nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const activeClass2 = debugElement.queryAll(By.css('.thy-collapse-item-active'));
             expect(activeClass2.length).toBe(1);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -146,9 +152,11 @@ describe('collapse', () => {
         });
 
         it('should collapse have thy-collapse-bordered class when appearance is bordered', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             component.appearance = 'bordered';
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const borderedClass = fixture.debugElement.query(By.css('.thy-collapse-bordered'));
@@ -157,9 +165,11 @@ describe('collapse', () => {
         });
 
         it('should collapse have thy-collapse-bordered class when deprecated thyTheme is bordered', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             component.theme = 'bordered';
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const borderedClass = fixture.debugElement.query(By.css('.thy-collapse-bordered'));
@@ -174,8 +184,10 @@ describe('collapse', () => {
         });
 
         it('should collapse have position class correct', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             component.position = 'right';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const positionLeft = fixture.debugElement.query(By.css('.thy-collapse-icon-position-left'));
@@ -191,8 +203,10 @@ describe('collapse', () => {
         });
 
         it('should collapse have thy-collapse-ghost class when appearance is ghost', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             component.appearance = 'ghost';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const positionLeft = fixture.debugElement.query(By.css('.thy-collapse-ghost'));
@@ -201,8 +215,10 @@ describe('collapse', () => {
         });
 
         it('should collapse have thy-collapse-ghost class when deprecated thyTheme is ghost', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             component.theme = 'ghost';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const positionLeft = fixture.debugElement.query(By.css('.thy-collapse-ghost'));
@@ -213,6 +229,7 @@ describe('collapse', () => {
         it('should prefer thyAppearance over deprecated thyTheme', () => {
             component.appearance = 'ghost';
             component.theme = 'bordered';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(debugElement.nativeElement.classList).toContain('thy-collapse-ghost');
@@ -237,6 +254,7 @@ describe('collapse-panel', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(TestCollapsePanelBasicComponent);
             component = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             icon = fixture.debugElement.query(By.directive(ThyIcon));
         });
@@ -256,6 +274,7 @@ describe('collapse-panel', () => {
 
         it('should have thy-collapse-item-disabled when thyDisabled is true', () => {
             component.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const collapseDisabled = fixture.debugElement.query(By.css('.thy-collapse-item-disabled'));
@@ -263,12 +282,14 @@ describe('collapse-panel', () => {
 
             //点击禁用 不包含 thy-collapse-item-active
             dispatchFakeEvent(collapseDisabled.children[0].nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(collapseDisabled.nativeElement.classList).not.toContain('thy-collapse-item-active');
 
             //点击非禁用 包含 thy-collapse-item-active
             const collapsePanels = fixture.debugElement.queryAll(By.css('.thy-collapse-item'));
             dispatchFakeEvent(collapsePanels[5].children[0].nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(collapsePanels[5].nativeElement.classList).toContain('thy-collapse-item-active');
 
@@ -276,6 +297,7 @@ describe('collapse-panel', () => {
         });
 
         it('should have thy-collapse-no-arrow with arrowIcon null', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const withoutArrowIcon = fixture.debugElement.query(By.css('#without-arrow-icon'));
             expect(withoutArrowIcon).toBeTruthy();
@@ -283,6 +305,7 @@ describe('collapse-panel', () => {
         });
 
         it('should set correct icon when set arrowIcon as boolean', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const withoutArrowIcon = fixture.debugElement.query(By.css('#without-arrow-icon'));
             const collapseItem = withoutArrowIcon.componentInstance as ThyCollapseItem;
@@ -294,21 +317,25 @@ describe('collapse-panel', () => {
         });
 
         it('should have thy-collapse-item-active when thyActive is true or click header', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const collapsePanels = fixture.debugElement.queryAll(By.css('.thy-collapse-item'));
             expect(collapsePanels[0].nativeElement.classList).not.toContain('thy-collapse-item-active');
 
             component.active = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(collapsePanels[0].nativeElement.classList).toContain('thy-collapse-item-active');
 
             dispatchFakeEvent(collapsePanels[0].children[0].nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(collapsePanels[0].nativeElement.classList).not.toContain('thy-collapse-item-active');
 
             dispatchFakeEvent(collapsePanels[0].children[0].nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(collapsePanels[0].nativeElement.classList).toContain('thy-collapse-item-active');
 
@@ -316,17 +343,20 @@ describe('collapse-panel', () => {
         });
 
         it('should have correct title', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const collapsePanels = fixture.debugElement.queryAll(By.css('.thy-collapse-item'));
             expect(collapsePanels[0].children[0].nativeElement.innerText).toBe('默认标题');
 
             component.title = '默认标题1';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(collapsePanels[0].children[0].nativeElement.innerText).toBe('默认标题1');
         });
 
         it('should have correct headerTemplate when thyHeaderTemplate is not undefined', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const headerTemplate = fixture.debugElement.query(By.css('.header-template'));
             expect(headerTemplate).toBeTruthy();
@@ -334,6 +364,7 @@ describe('collapse-panel', () => {
         });
 
         it('should have correct icon template when thyExpandedIcon is template', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const iconTemplate = fixture.debugElement.query(By.css('.template-icon'));
             expect(iconTemplate.parent.nativeElement.innerText).toBe('这是一个头部标题0');
@@ -341,6 +372,7 @@ describe('collapse-panel', () => {
         });
 
         it('should have correct extra template when thyExtraTemplate is not undefined', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const extraTemplate = fixture.debugElement.query(By.css('.extra-template'));
             expect(extraTemplate.parent.parent.nativeElement.innerText).toBe('这是一个头部标题4');

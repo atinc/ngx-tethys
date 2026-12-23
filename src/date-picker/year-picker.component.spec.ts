@@ -1,7 +1,7 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { registerLocaleData } from '@angular/common';
 import zh from '@angular/common/locales/zh';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, inject, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -44,16 +44,21 @@ describe('ThyYearPickerComponent', () => {
 
     describe('general api testing', () => {
         it('should open by click and close by click at outside', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerContainer()).not.toBeNull();
 
             dispatchMouseEvent(queryFromOverlay('.cdk-overlay-backdrop'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerContainer()).toBeNull();
         }));
@@ -63,17 +68,20 @@ describe('ThyYearPickerComponent', () => {
             const date = new Date();
             fixtureInstance.thyValue = date;
             fixtureInstance.thyAllowClear = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.query(clearBtnSelector)).toBeFalsy();
 
             fixtureInstance.thyAllowClear = true;
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.thyValue).toBe(date);
             expect(debugElement.query(clearBtnSelector)).toBeDefined();
 
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
             debugElement.query(clearBtnSelector).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.thyValue).toBeNull();
             expect(thyOnChange).toHaveBeenCalledWith(null);
@@ -86,29 +94,38 @@ describe('ThyYearPickerComponent', () => {
             fixtureInstance.thyValue = new Date();
 
             fixtureInstance.thyDisabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.query(By.css('thy-picker .thy-input-disabled'))).toBeDefined();
 
             fixtureInstance.thyDisabled = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.query(By.css('.thy-picker .thy-input-disabled'))).toBeNull();
         }));
 
         it('should support thyDisabledDate', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyValue = new Date('2006-2-11');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyDisabledDate = (date: Date) => {
                 return date > new Date('2009-2-1');
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             // 2009 年内存在可选日期（2009-02-01 及之前），因此 2009 可选，2010 不可选
             const allDisabledCells = queryFromOverlay('.thy-calendar-year-panel-cell-disabled');
@@ -123,12 +140,15 @@ describe('ThyYearPickerComponent', () => {
             fixtureInstance.thyDisabledDate = (date: Date) => {
                 return date > new Date('2009-2-1');
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
             openPickerByClickTrigger();
             dispatchMouseEvent(getYearCell(2009), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnChange).toHaveBeenCalled();
             // 期望收敛到 2009-02-01（默认时区 Asia/Shanghai），使用显式偏移断言避免受运行环境时区影响
@@ -140,23 +160,29 @@ describe('ThyYearPickerComponent', () => {
 
         it('should support thyPlaceholder', () => {
             const featureKey = (fixtureInstance.thyPlaceholder = 'TEST_PLACEHOLDER');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerTrigger().getAttribute('placeholder')).toBe(featureKey);
         });
 
         it('should support modelValueChange', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyValue = new Date('2018-11-1');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
 
             const cell = getFirstYearCell(); // Use the first cell 2009
             const cellText = cell.textContent;
             dispatchMouseEvent(cell, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnChange).toHaveBeenCalled();
             const result = thyOnChange.calls.allArgs()[0][0];
@@ -165,15 +191,20 @@ describe('ThyYearPickerComponent', () => {
 
         it('should support thyDateChange', fakeAsync(() => {
             const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const year = queryFromOverlay(`tbody.thy-calendar-year-panel-tbody td.thy-calendar-year-panel-cell`);
             dispatchMouseEvent(year, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyDateChange).toHaveBeenCalled();
         }));
@@ -182,35 +213,46 @@ describe('ThyYearPickerComponent', () => {
     describe('panel switch and move forward/afterward', () => {
         it('should support decade panel changes', fakeAsync(() => {
             fixtureInstance.thyValue = new Date('2018-1-1');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             // Click year select to show year panel
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-decade')).toBeDefined();
             expect(queryFromOverlay('.thy-calendar-decade-btn').textContent).toContain('2000');
             expect(queryFromOverlay('.thy-calendar-decade-btn').textContent).toContain('2099');
             // Goto previous year
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-prev-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-decade-btn').textContent).toContain('1900');
             expect(queryFromOverlay('.thy-calendar-decade-btn').textContent).toContain('1999');
             // Goto next year * 2
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-next-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-next-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-decade-btn').textContent).toContain('2100');
             expect(queryFromOverlay('.thy-calendar-decade-btn').textContent).toContain('2199');
@@ -218,15 +260,20 @@ describe('ThyYearPickerComponent', () => {
 
         it('should stop propagation when decade cell click', fakeAsync(() => {
             fixtureInstance.thyValue = new Date('2018-1-1');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-decade-panel-selected-cell').textContent).toContain('2010-2019');
 
@@ -234,8 +281,10 @@ describe('ThyYearPickerComponent', () => {
             const event = createFakeEvent('click');
             spyOn(event, 'stopPropagation').and.callThrough();
             queryFromOverlay('.thy-calendar-decade-panel-decade').dispatchEvent(event);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(event.stopPropagation).not.toHaveBeenCalled();
         }));
@@ -262,8 +311,10 @@ describe('ThyYearPickerComponent', () => {
 
     function openPickerByClickTrigger(): void {
         dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     }
 
@@ -289,7 +340,6 @@ describe('ThyYearPickerComponent', () => {
             [thyPlaceholder]="thyPlaceholder">
         </thy-year-picker>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDatePickerModule, FormsModule]
 })
 class TestYearPickerComponent {

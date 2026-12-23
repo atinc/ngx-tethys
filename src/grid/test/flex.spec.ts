@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import {
     ThyGridModule,
@@ -31,7 +31,6 @@ import { By } from '@angular/platform-browser';
             <thy-flex-item thyGrow="1" id="flex-component-item-1"><div class="blue">Item 1</div></thy-flex-item>
         </thy-flex>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyGridModule]
 })
 class FlexTestComponent implements OnInit {
@@ -62,6 +61,7 @@ describe('flex', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(FlexTestComponent);
         component = fixture.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -144,6 +144,7 @@ describe('flex', () => {
         component.gap = 10;
         component.wrap = 'wrap';
         component.justifyContent = 'flex-end';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertFlexElement(flexElement, { direction: 'column', alignItems: 'end', gap: 10, justifyContent: 'end', wrap: 'wrap' });
     });
@@ -156,6 +157,7 @@ describe('flex', () => {
         ['start', 'end'].forEach(align => {
             component.alignItems = align as ThyFlexAlignItems;
             component.justifyContent = align as ThyFlexJustifyContent;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertFlexElement(flexElement, {
                 direction: 'row',
@@ -165,6 +167,7 @@ describe('flex', () => {
 
             component.alignItems = `flex-${align}` as ThyFlexAlignItems;
             component.justifyContent = `flex-${align}` as ThyFlexJustifyContent;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertFlexElement(flexElement, {
                 direction: 'row',
@@ -178,10 +181,12 @@ describe('flex', () => {
         const flexItem1Element = getBasicFlexItemElement();
 
         component.itemFlex = '1 0 auto';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(flexItem1Element.style.flex).toEqual('1 0 auto');
 
         component.itemFlex = 'fill';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(flexItem1Element.style.flex).toEqual('');
         expect(flexItem1Element.classList.contains('flex-fill')).toBeTruthy();
@@ -191,6 +196,7 @@ describe('flex', () => {
         component.itemGrow = 1;
         component.itemShrink = 1;
         component.itemBasis = 'initial';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const flexItem1Element = getBasicFlexItemElement();
         expect(flexItem1Element.style.flexBasis).toEqual('initial');

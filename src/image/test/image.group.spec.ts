@@ -1,5 +1,5 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ThyDialogModule } from 'ngx-tethys/dialog';
 import { ThyImageModule } from 'ngx-tethys/image';
@@ -15,7 +15,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             }
         </thy-image-group>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyImageModule, ThyDialogModule]
 })
 class ImageGroupTestComponent {
@@ -52,6 +51,7 @@ describe('image-group', () => {
         fixture = TestBed.createComponent(ImageGroupTestComponent);
         basicTestComponent = fixture.debugElement.componentInstance;
         debugElement = fixture.debugElement;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -65,6 +65,7 @@ describe('image-group', () => {
     });
 
     it('should create img group ', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(debugElement.nativeElement).toBeTruthy();
         const imageGroupElement = (debugElement.nativeElement as HTMLElement).querySelector('thy-image-group');
@@ -73,10 +74,12 @@ describe('image-group', () => {
     });
 
     xit('should open the preview of the clicked image', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const imageGroupElement = (debugElement.nativeElement as HTMLElement).querySelector('thy-image-group');
         const images = imageGroupElement.querySelectorAll('img');
         images[1].click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(overlayContainerElement).toBeTruthy();
         expect(overlayContainerElement.querySelector('.thy-image-preview-wrap') as HTMLElement).toBeTruthy();

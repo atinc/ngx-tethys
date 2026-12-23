@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyVote, ThyVoteAppearance, ThyVoteColor, ThyVoteShape, ThyVoteType } from 'ngx-tethys/vote';
@@ -24,6 +24,7 @@ describe('ThyVote', () => {
     });
 
     it('should have correct class', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(voteComponent.nativeElement.classList.contains('thy-vote')).toBe(true);
         expect(voteComponent.nativeElement.classList.contains('thy-vote-primary')).toBe(true);
@@ -35,12 +36,14 @@ describe('ThyVote', () => {
 
     it('should have thy-vote-success when thyVote is success', () => {
         basicTestComponent.thyVote = 'success';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(voteComponent.nativeElement.classList.contains('thy-vote-success')).toBe(true);
     });
 
     it('should have thy-vote-success when thyColor is success', () => {
         basicTestComponent.thyColor = 'success';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(voteComponent.nativeElement.classList.contains('thy-vote-success')).toBe(true);
     });
@@ -48,12 +51,14 @@ describe('ThyVote', () => {
     it('should have thy-vote-success-subtle when thyAppearance is subtle', () => {
         basicTestComponent.thyColor = 'success';
         basicTestComponent.thyAppearance = 'subtle';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(voteComponent.nativeElement.classList.contains('thy-vote-success-subtle')).toBe(true);
     });
 
     it('should still work with deprecated thyVote success-weak', () => {
         basicTestComponent.thyVote = 'success-weak';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(voteComponent.nativeElement.classList.contains('thy-vote-success-subtle')).toBe(true);
     });
@@ -61,6 +66,7 @@ describe('ThyVote', () => {
     it('should prefer thyVote over thyColor', () => {
         basicTestComponent.thyVote = 'success';
         basicTestComponent.thyColor = 'primary';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(voteComponent.nativeElement.classList.contains('thy-vote-success')).toBe(true);
         expect(voteComponent.nativeElement.classList.contains('thy-vote-primary')).toBe(false);
@@ -68,6 +74,7 @@ describe('ThyVote', () => {
 
     it('should still work with deprecated thyHasVoted and thyVoteCount', () => {
         const deprecatedFixture = TestBed.createComponent(ThyDemoVoteDeprecatedComponent);
+        deprecatedFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         deprecatedFixture.detectChanges();
         const deprecatedVote = deprecatedFixture.debugElement.query(By.directive(ThyVote));
         expect(deprecatedVote.nativeElement.classList.contains('has-voted')).toBe(true);
@@ -76,6 +83,7 @@ describe('ThyVote', () => {
 
     it('should have thy-vote-vertical and hy-vote-vertical-size-sm when thyLayout is vertical', () => {
         basicTestComponent.layout = `vertical`;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(voteComponent.nativeElement.classList.contains('thy-vote')).toBe(true);
         expect(voteComponent.nativeElement.classList.contains('thy-vote-vertical')).toBe(true);
@@ -86,6 +94,7 @@ describe('ThyVote', () => {
     it('should have thy-vote-vertical and thy-vote-vertical-size-sm when thySize is md', () => {
         basicTestComponent.layout = `vertical`;
         basicTestComponent.size = `sm`;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(voteComponent.nativeElement.classList.contains('thy-vote')).toBe(true);
         expect(voteComponent.nativeElement.classList.contains('thy-vote-vertical')).toBe(true);
@@ -94,10 +103,12 @@ describe('ThyVote', () => {
     });
 
     it('should have thy-vote-disabled when thyDisabled is true', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(voteComponent.nativeElement.classList.contains('thy-vote-disabled')).toBe(false);
 
         basicTestComponent.isDisabled = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(voteComponent.nativeElement.classList.contains('thy-vote-disabled')).toBe(true);
     });
@@ -105,6 +116,7 @@ describe('ThyVote', () => {
     it('should have thy-vote-round when thyShape is ellipse', () => {
         basicTestComponent.isRound = false;
         basicTestComponent.shape = 'ellipse';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(voteComponent.nativeElement.classList.contains('thy-vote-round')).toBe(true);
     });
@@ -112,6 +124,7 @@ describe('ThyVote', () => {
     it('should not have thy-vote-round when thyShape is rectangle', () => {
         basicTestComponent.isRound = true;
         basicTestComponent.shape = 'rectangle';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(voteComponent.nativeElement.classList.contains('thy-vote-round')).toBe(false);
     });
@@ -119,6 +132,7 @@ describe('ThyVote', () => {
     it('should prefer thyShape over deprecated thyRound', () => {
         basicTestComponent.isRound = true;
         basicTestComponent.shape = 'rectangle';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(voteComponent.nativeElement.classList.contains('thy-vote-round')).toBe(false);
     });
@@ -139,7 +153,6 @@ describe('ThyVote', () => {
             [thyShape]="shape"
             [thyDisabled]="isDisabled"></div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyVote]
 })
 class ThyDemoVoteBasicComponent {
@@ -158,7 +171,6 @@ class ThyDemoVoteBasicComponent {
 @Component({
     selector: 'thy-demo-vote-deprecated',
     template: ` <div thyVote [thyVoteCount]="vote_count" [thyHasVoted]="hasVoted"></div> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyVote]
 })
 class ThyDemoVoteDeprecatedComponent {

@@ -1,5 +1,5 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
@@ -48,7 +48,6 @@ const defaultColumns = [
         [thyHeadless]="headless"
         [thyMinWidth]="minWidth">
     </thy-table-skeleton>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTableModule]
 })
 class TestTableSkeletonBasicComponent {
@@ -91,6 +90,7 @@ describe('thy-table-skeleton', () => {
         tableElement = tableDebugElement.nativeElement;
         testComponent = fixture.debugElement.componentInstance;
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -104,11 +104,13 @@ describe('thy-table-skeleton', () => {
     it('should support thyAppearance', () => {
         testComponent.theme = undefined as unknown as ThyTableTheme;
         testComponent.appearance = 'bordered';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableSkeletonInstance.thyAppearance).toBe('bordered');
         expect(tableElement.classList).toContain('table-bordered');
 
         testComponent.appearance = 'boxed';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableSkeletonInstance.thyAppearance).toBe('boxed');
         expect(tableElement.classList).toContain('table-boxed');
@@ -117,11 +119,13 @@ describe('thy-table-skeleton', () => {
     it('should support deprecated thyTheme', () => {
         testComponent.appearance = undefined as unknown as ThyTableAppearance;
         testComponent.theme = 'bordered';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableSkeletonInstance.thyTheme).toBe('bordered');
         expect(tableElement.classList).toContain('table-bordered');
 
         testComponent.theme = 'boxed';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableSkeletonInstance.thyTheme).toBe('boxed');
         expect(tableElement.classList).toContain('table-boxed');
@@ -130,6 +134,7 @@ describe('thy-table-skeleton', () => {
     it('should support thySize', () => {
         (['xs', 'sm', 'md', 'lg', 'xlg', 'default'] as ThyTableSize[]).forEach((size: ThyTableSize) => {
             testComponent.size = size;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(tableSkeletonInstance.thySize).toBe(size);
             expect(tableElement.classList).toContain(`table-${size}`);
@@ -142,6 +147,7 @@ describe('thy-table-skeleton', () => {
 
     it('should support thyRowCount', () => {
         testComponent.rowCount = 3;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const trLen = tableElement.querySelectorAll('tbody tr').length;
@@ -157,6 +163,7 @@ describe('thy-table-skeleton', () => {
             { width: '17%', type: ThyTableColumnSkeletonType.member }
         ];
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableSkeletonInstance.columns).toEqual(testComponent.columns);
     });
@@ -167,8 +174,10 @@ describe('thy-table-skeleton', () => {
         expect(theadElement).toBeTruthy();
 
         testComponent.headless = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableSkeletonInstance.thyHeadless).toBe(true);
         const theadElement2 = fixture.debugElement.query(By.css('thead'));
@@ -180,6 +189,7 @@ describe('thy-table-skeleton', () => {
         expect(tableElement.style.minWidth).toBeFalsy();
 
         testComponent.minWidth = 700;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableSkeletonInstance.thyMinWidth).toBe('700px');
     });

@@ -2,7 +2,7 @@ import { dispatchFakeEvent, dispatchMouseEvent } from 'ngx-tethys/testing';
 import { SafeAny } from 'ngx-tethys/types';
 import { Overlay, OverlayOutsideClickDispatcher } from '@angular/cdk/overlay';
 import { DomPortal } from '@angular/cdk/portal';
-import { Component, ElementRef, inject, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, inject, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -43,7 +43,6 @@ import { ThyOption } from 'ngx-tethys/shared';
             </thy-property-item>
         </thy-properties>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyProperties, ThyPropertyItem, ThySelect, FormsModule, ThyOption]
 })
 class ThyPropertiesTestBasicComponent {
@@ -91,7 +90,6 @@ class ThyPropertiesTestBasicComponent {
             >
         </thy-properties>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyProperties, ThyPropertyItem]
 })
 class ThyPropertiesTestColumnComponent {
@@ -114,7 +112,6 @@ class ThyPropertiesTestColumnComponent {
             </thy-property-item>
         </thy-properties>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyProperties, ThyPropertyItem]
 })
 class ThyPropertiesTestOperationComponent {
@@ -138,6 +135,7 @@ describe(`thy-properties`, () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyPropertiesTestBasicComponent);
             basicComponent = fixture.debugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -160,15 +158,18 @@ describe(`thy-properties`, () => {
             const propertiesElement = fixture.debugElement.query(By.css('.thy-properties'));
             expect(propertiesElement.nativeElement.classList).toContain('thy-properties-horizontal');
             basicComponent.layout = 'vertical';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(propertiesElement.nativeElement.classList).toContain('thy-properties-vertical');
         });
 
         it('should displayed input when age item clicked', () => {
             basicComponent.editTrigger = 'click';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const ageEditorElement = fixture.debugElement.query(By.css('.age-input')).parent;
             dispatchMouseEvent(ageEditorElement.nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(ageEditorElement.nativeElement.closest('.thy-property-item-content').classList).toContain(
                 'thy-property-item-content-editing'
@@ -177,11 +178,14 @@ describe(`thy-properties`, () => {
 
         it('should emit editingChange when age editing change', fakeAsync(() => {
             basicComponent.editTrigger = 'click';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const ageEditorElement = fixture.debugElement.query(By.css('.age-input')).parent;
             dispatchMouseEvent(ageEditorElement.nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(50);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(basicComponent.editingChangeSpy).toHaveBeenCalledTimes(1);
             expect(basicComponent.editingChangeSpy).toHaveBeenCalledWith(true);
@@ -193,6 +197,7 @@ describe(`thy-properties`, () => {
 
         it('should add hover trigger class when thyEditTrigger is hover', () => {
             basicComponent.editTrigger = 'hover';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const element = fixture.debugElement.query(By.css('.thy-properties'));
             expect(element.nativeElement.classList).toContain('thy-property-edit-trigger-hover');
@@ -201,49 +206,60 @@ describe(`thy-properties`, () => {
         it('should set editing success', () => {
             const ageEditorElement = fixture.debugElement.query(By.css('.age-input')).parent;
             basicComponent.agePropertyItemComponent().setEditing(true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(ageEditorElement.nativeElement.parentNode.classList).toContain('thy-property-item-content-editing');
             basicComponent.agePropertyItemComponent().setEditing(false);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(ageEditorElement.nativeElement.parentNode.classList).not.toContain('thy-property-item-content-editing');
         });
 
         it('should not subscribe multiple times when the value of thyEditable is changed to true', fakeAsync(() => {
             basicComponent.editable = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const itemContentElement = basicComponent.agePropertyItemComponent().itemContent().nativeElement;
             const setEditingSpy = spyOn(basicComponent.agePropertyItemComponent(), 'setEditing');
             itemContentElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(50);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(setEditingSpy).toHaveBeenCalledTimes(1);
         }));
 
         it('should destroy the subscription of click event when the value of thyEditable is changed from true to false', fakeAsync(() => {
             basicComponent.editable = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(!!(basicComponent.agePropertyItemComponent() as SafeAny).clickEventSubscription).toBeTruthy();
 
             const itemContentElement = basicComponent.agePropertyItemComponent().itemContent().nativeElement;
             itemContentElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const unsubscribeSpy = spyOn((basicComponent.agePropertyItemComponent() as SafeAny).clickEventSubscription, 'unsubscribe');
             basicComponent.editable = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(60);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(unsubscribeSpy).toHaveBeenCalled();
         }));
 
         it('should dynamic rendering property item', () => {
             basicComponent.showAddress = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             let items = fixture.debugElement.queryAll(By.css('.thy-property-item'));
             expect(items.length).toEqual(4);
             basicComponent.showAddress = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             items = fixture.debugElement.queryAll(By.css('.thy-property-item'));
             expect(items.length).toEqual(3);
@@ -254,9 +270,11 @@ describe(`thy-properties`, () => {
             basicComponent.sexPropertyItemComponent().itemContent().nativeElement.click();
             const overlayRef = basicComponent.overlay.create();
             overlayRef.attach(new DomPortal(basicComponent.elementRef.nativeElement));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(basicComponent.sexPropertyItemComponent().editing()).toBeTruthy();
             tick(50);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             overlayRef.detach();
             tick(50);
@@ -265,11 +283,14 @@ describe(`thy-properties`, () => {
 
         it('should edit canceled when editor outside clicked', fakeAsync(() => {
             basicComponent.agePropertyItemComponent().itemContent().nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(basicComponent.agePropertyItemComponent().editing()).toBeTruthy();
             tick(50);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(fixture.debugElement.query(By.css('.thy-property-item-label')).nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(basicComponent.agePropertyItemComponent().editing()).toBeFalsy();
         }));
@@ -290,6 +311,7 @@ describe(`thy-properties`, () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyPropertiesTestColumnComponent);
             testColumnComponent = fixture.debugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -297,16 +319,19 @@ describe(`thy-properties`, () => {
             const propertiesElement = fixture.debugElement.query(By.css('.thy-properties'));
             expect(propertiesElement.styles.gridTemplateColumns).toEqual('repeat(3, 1fr)');
             testColumnComponent.column = 4;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(propertiesElement.styles.gridTemplateColumns).toEqual('repeat(4, 1fr)');
         });
 
         it('should set item span is work', () => {
             testColumnComponent.addressItemSpan = 2;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const propertiesElement = fixture.debugElement.query(By.css('.address-item'));
             expect(propertiesElement.styles.gridColumn).toContain('span 2');
             testColumnComponent.addressItemSpan = 3;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(propertiesElement.styles.gridColumn).toContain('span 3');
         });
@@ -327,6 +352,7 @@ describe(`thy-properties`, () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyPropertiesTestOperationComponent);
             testComponent = fixture.debugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -344,6 +370,7 @@ describe(`thy-properties`, () => {
 
         it('should create operation with vertical layout', () => {
             testComponent.layout = 'vertical';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const propertyItemDebugElement = fixture.debugElement.query(By.css('thy-property-item'));
             expect(propertyItemDebugElement).toBeTruthy();
@@ -364,15 +391,18 @@ describe(`thy-properties`, () => {
         });
 
         it('should set operation trigger hover', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const propertyItemDebugElement = fixture.debugElement.query(By.css('thy-property-item'));
             const propertyItemElement = propertyItemDebugElement.nativeElement as HTMLElement;
             expect(propertyItemElement).toBeTruthy();
             expect(propertyItemElement.classList.contains('thy-property-item-operational-hover')).toBeFalsy();
             testComponent.operationTrigger = 'hover';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(propertyItemElement.classList.contains('thy-property-item-operational-hover')).toBeTruthy();
             testComponent.operationTrigger = 'always';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(propertyItemElement.classList.contains('thy-property-item-operational-hover')).toBeFalsy();
         });

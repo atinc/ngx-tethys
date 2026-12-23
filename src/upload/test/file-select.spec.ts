@@ -1,6 +1,6 @@
 import { createFakeEvent } from 'ngx-tethys/testing';
 import { Observable } from 'rxjs';
-import { ApplicationRef, Component, DebugElement, NgModule, ChangeDetectionStrategy } from '@angular/core';
+import { ApplicationRef, Component, DebugElement, NgModule, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyFileSelect, ThyUploadModule, ThyUploadResponse } from 'ngx-tethys/upload';
@@ -19,7 +19,6 @@ import { createFile } from './utils';
             (thyOnFileSelect)="selectFiles($event)">
         </thy-file-select>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFileSelect]
 })
 class FileSelectBasicComponent {
@@ -60,6 +59,7 @@ describe('ThyFileSelect', () => {
         fileSelectComponent = fileSelectDebugElement.componentInstance;
         fileSelectDebugElement.componentInstance;
         inputElement = fileSelectDebugElement.nativeElement.querySelector('input');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const file = createFile();
@@ -95,6 +95,7 @@ describe('ThyFileSelect', () => {
         expect(selectFilesSpy).not.toHaveBeenCalled();
 
         testComponent.multiple = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(inputElement.getAttribute('multiple')).toEqual('');
 
@@ -112,6 +113,7 @@ describe('ThyFileSelect', () => {
 
     it('should set accept type success', () => {
         testComponent.acceptType = '.doc';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(inputElement.getAttribute('accept')).toEqual(
             'application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -123,6 +125,7 @@ describe('ThyFileSelect', () => {
         expect(selectFilesSpy).not.toHaveBeenCalled();
 
         testComponent.sizeThreshold = 0.001;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const fileChangeEvent = new Event('change');
@@ -136,6 +139,7 @@ describe('ThyFileSelect', () => {
     it('should accept folder', () => {
         expect(inputElement.getAttribute('webkitdirectory')).toEqual(null);
         testComponent.acceptFolder = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(inputElement.getAttribute('webkitdirectory')).toEqual('');
     });
@@ -153,7 +157,6 @@ describe('ThyFileSelect', () => {
 @Component({
     selector: 'thy-file-select-static-input',
     template: ` <thy-file-select thyMultiple="true" thyAcceptFolder="false" (thyOnFileSelect)="selectFiles($event)"> </thy-file-select> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFileSelect]
 })
 class FileSelectStaticInputComponent {
@@ -178,6 +181,7 @@ describe('ThyFileSelectStaticInput', () => {
         testComponent = fixture.debugElement.componentInstance;
         fileSelectDebugElement = fixture.debugElement.query(By.directive(ThyFileSelect));
         inputElement = fileSelectDebugElement.nativeElement.querySelector('input');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const file = createFile();

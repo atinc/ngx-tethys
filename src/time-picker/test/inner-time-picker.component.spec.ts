@@ -2,7 +2,7 @@ import { addHours, format } from 'date-fns';
 import { dispatchFakeEvent, dispatchMouseEvent } from 'ngx-tethys/testing';
 import { registerLocaleData } from '@angular/common';
 import zh from '@angular/common/locales/zh';
-import { Component, DebugElement, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -34,37 +34,45 @@ describe('ThyInnerTimePickerComponent', () => {
 
     describe('general properties testing', () => {
         it('should show basic time picker component', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const container = getPickerContainer();
             expect(container).not.toBeNull();
         }));
 
         it('should show right time when value is string or Date or null', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const hoursContainer = getHoursContainer();
             const minutesContainer = getMinutesContainer();
             expect(hoursContainer.value).toBeFalsy();
             expect(minutesContainer.value).toBeFalsy();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const dateStr = '2013-11-05 11:05';
             fixtureInstance.startDate = dateStr;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const hoursContainerOne = getHoursContainer();
             const minutesContainerOne = getMinutesContainer();
             expect(hoursContainerOne.value).toEqual(dateStr.slice(11, 13));
             expect(minutesContainerOne.value).toEqual(dateStr.slice(-2));
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const date = new Date();
             fixtureInstance.startDate = date;
             const hoursFormat = fixtureInstance.showMeridian ? 'hh:mm' : 'HH:mm';
             const hours = format(date, hoursFormat).slice(0, 2);
             const minutes = format(date, hoursFormat).slice(-2);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const hoursContainerTwo = getHoursContainer();
             const minutesContainerTwo = getMinutesContainer();
@@ -73,10 +81,13 @@ describe('ThyInnerTimePickerComponent', () => {
         }));
 
         it('should has readonly attr when [readonlyInput] is true', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.readonly = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const hoursContainer = getHoursContainer();
             const minutesContainer = getMinutesContainer();
@@ -85,10 +96,13 @@ describe('ThyInnerTimePickerComponent', () => {
         }));
 
         it('should has disabled class and input disabled state when disabled is true', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const hoursContainer = getHoursContainer();
             const minutesContainer = getMinutesContainer();
@@ -101,75 +115,96 @@ describe('ThyInnerTimePickerComponent', () => {
         }));
 
         it('should show/hidden spinner arrows when toggle showSpinners', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const upArrowsTr: HTMLElement = debugElement.query(By.css(`.${CONTAINER_CLASS} tr:first-child`)).nativeElement;
             const downArrowsTr: HTMLElement = debugElement.query(By.css(`.${CONTAINER_CLASS} tr:nth-child(3)`)).nativeElement;
             expect(upArrowsTr.hidden).toEqual(false);
             expect(downArrowsTr.hidden).toEqual(false);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.showSpinners = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(upArrowsTr.hidden).toEqual(true);
             expect(downArrowsTr.hidden).toEqual(true);
         }));
 
         it('should show/hidden meridian element when toggle showMeridian', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const noMeridianBtn = getMeridianBtn();
             expect(noMeridianBtn).not.toBeNull();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.showMeridian = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const meridianBtn = getMeridianBtn();
             expect(meridianBtn).toBeNull();
         }));
 
         it('should show/hidden minutes input when toggle showMinutes', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.showMinutes = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const showContainer = getMinutesContainer();
             expect(showContainer).toBeNull();
         }));
 
         it('should show/hidden seconds input when toggle showSeconds', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const container = getSecondsContainer();
             expect(container).toBeNull();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.showSeconds = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const showContainer = getSecondsContainer();
             expect(showContainer).not.toBeNull();
         }));
 
         it('should show custom meridian when set meridians', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const dateStr = '2013-11-05 11:05';
             fixtureInstance.startDate = dateStr;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const container = getMeridianBtn();
             const originMeridian = fixtureInstance.timePicker().meridians();
             expect(container.innerText).toEqual(originMeridian[0]);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const customMeridians = ['上午', '下午'];
             fixtureInstance.meridians = customMeridians;
             fixtureInstance.startDate = '2013-11-05 11:06';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const customMeridiansContainer = getMeridianBtn();
             expect(customMeridiansContainer.innerText).toEqual(customMeridians[0]);
@@ -180,21 +215,27 @@ describe('ThyInnerTimePickerComponent', () => {
             fixtureInstance.showSeconds = true;
             fixtureInstance.optionalSeconds = true;
             fixtureInstance.startDate = new Date('2013-11-05 12:00:30');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getSecondsContainer().value).toBe('');
 
             const secondsContainer = getSecondsContainer();
             secondsContainer.value = '30';
             dispatchFakeEvent(secondsContainer, 'change');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixtureInstance.startDate = new Date('2013-11-06 12:00:30');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getSecondsContainer().value).toBe('30');
             expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(true);
@@ -205,16 +246,20 @@ describe('ThyInnerTimePickerComponent', () => {
             fixtureInstance.showSeconds = true;
             fixtureInstance.optionalSeconds = true;
             fixtureInstance.startDate = new Date('2013-11-05 12:22:00');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
 
             const secondsContainer = getSecondsContainer();
             secondsContainer.value = '99';
             dispatchFakeEvent(secondsContainer, 'change');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getSecondsContainer().value).toBe('');
             expect(getSecondsContainer().classList.contains('is-invalid')).toBe(true);
@@ -224,8 +269,10 @@ describe('ThyInnerTimePickerComponent', () => {
 
             secondsContainer.value = '30';
             dispatchFakeEvent(secondsContainer, 'change');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getSecondsContainer().value).toBe('30');
             expect(getSecondsContainer().classList.contains('is-invalid')).toBe(false);
@@ -234,8 +281,10 @@ describe('ThyInnerTimePickerComponent', () => {
 
             secondsContainer.value = '99';
             dispatchFakeEvent(secondsContainer, 'change');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getSecondsContainer().value).toBe('30');
             expect(getSecondsContainer().classList.contains('is-invalid')).toBe(true);
@@ -254,23 +303,29 @@ describe('ThyInnerTimePickerComponent', () => {
             fixtureInstance.optionalSeconds = true;
             fixtureInstance.prefillSeconds = true;
             fixtureInstance.startDate = new Date('2013-11-05 12:00:30');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getSecondsContainer().value).toBe('30');
 
             const secondsContainer = getSecondsContainer();
             secondsContainer.value = '';
             dispatchFakeEvent(secondsContainer, 'change');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getSecondsContainer().value).toBe('');
             expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(false);
 
             fixtureInstance.startDate = new Date('2013-11-06 12:00:30');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getSecondsContainer().value).toBe('');
             expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(false);
@@ -281,23 +336,30 @@ describe('ThyInnerTimePickerComponent', () => {
             fixtureInstance.showSeconds = true;
             fixtureInstance.optionalSeconds = true;
             fixtureInstance.startDate = new Date('2013-11-05 12:00:30');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixtureInstance.startDate = new Date('2013-11-06 12:00:47');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getSecondsContainer().value).toBe('');
             expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(false);
         }));
 
         it('should show custom placeholder when set placeholder', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.showSeconds = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const hoursContainer = getHoursContainer();
             const minutesContainer = getMinutesContainer();
@@ -309,8 +371,10 @@ describe('ThyInnerTimePickerComponent', () => {
             fixtureInstance.hoursPlaceholder = placeholder.slice(0, 2);
             fixtureInstance.minutesPlaceholder = placeholder.slice(3, 5);
             fixtureInstance.secondsPlaceholder = placeholder.slice(-1);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const customPlaceholder = `${hoursContainer.placeholder}:${minutesContainer.placeholder}:${secondsContainer.placeholder}`;
             expect(customPlaceholder).toEqual(placeholder);
@@ -322,12 +386,15 @@ describe('ThyInnerTimePickerComponent', () => {
             const hour = 11;
             const minute = 5;
             const second = 2;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const dateStr = `2013-11-05 ${hour}:0${minute}:0${second}`;
             fixtureInstance.startDate = dateStr;
             fixtureInstance.showSeconds = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const hoursArrowContainer = getHoursSpinnerArrows();
             const minutesArrowContainer = getMinutesSpinnerArrows();
@@ -335,8 +402,10 @@ describe('ThyInnerTimePickerComponent', () => {
             dispatchMouseEvent(hoursArrowContainer[0], 'click');
             dispatchMouseEvent(minutesArrowContainer[0], 'click');
             dispatchMouseEvent(secondsArrowContainer[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const { hourStep, minuteStep, secondsStep } = fixtureInstance;
             expect(getHoursContainer().value).toEqual((hour + hourStep).toString());
@@ -346,8 +415,10 @@ describe('ThyInnerTimePickerComponent', () => {
             dispatchMouseEvent(hoursArrowContainer[1], 'click');
             dispatchMouseEvent(minutesArrowContainer[1], 'click');
             dispatchMouseEvent(secondsArrowContainer[1], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getHoursContainer().value).toEqual(hour.toString());
             expect(getMinutesContainer().value).toEqual(formatTimeForLess10(minute));
@@ -359,6 +430,7 @@ describe('ThyInnerTimePickerComponent', () => {
             const minute = 5;
             const second = 2;
             const step = 2;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const dateStr = `2013-11-05 ${hour}:0${minute}:0${second}`;
             const date = new Date(dateStr);
@@ -368,8 +440,10 @@ describe('ThyInnerTimePickerComponent', () => {
             fixtureInstance.hourStep = step;
             fixtureInstance.minuteStep = step;
             fixtureInstance.secondsStep = step;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const hoursArrowContainer = getHoursSpinnerArrows();
             const minutesArrowContainer = getMinutesSpinnerArrows();
@@ -377,8 +451,10 @@ describe('ThyInnerTimePickerComponent', () => {
             dispatchMouseEvent(hoursArrowContainer[0], 'click');
             dispatchMouseEvent(minutesArrowContainer[0], 'click');
             dispatchMouseEvent(secondsArrowContainer[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const hourValue = addHours(date, step);
 
@@ -389,8 +465,10 @@ describe('ThyInnerTimePickerComponent', () => {
             dispatchMouseEvent(hoursArrowContainer[1], 'click');
             dispatchMouseEvent(minutesArrowContainer[1], 'click');
             dispatchMouseEvent(secondsArrowContainer[1], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getHoursContainer().value).toEqual(hour.toString());
             expect(getMinutesContainer().value).toEqual(formatTimeForLess10(minute));
@@ -398,12 +476,15 @@ describe('ThyInnerTimePickerComponent', () => {
         }));
 
         it('should show right time when change input value', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const dateStr = `2013-11-05 11:05:02`;
             fixtureInstance.startDate = dateStr;
             fixtureInstance.showSeconds = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const hoursContainer = getHoursContainer();
             const minutesContainer = getMinutesContainer();
@@ -415,8 +496,10 @@ describe('ThyInnerTimePickerComponent', () => {
             dispatchFakeEvent(hoursContainer, 'change');
             dispatchFakeEvent(minutesContainer, 'change');
             dispatchFakeEvent(secondsContainer, 'change');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getHoursContainer().value).toEqual(inputValue);
             expect(getMinutesContainer().value).toEqual(inputValue);
@@ -424,12 +507,15 @@ describe('ThyInnerTimePickerComponent', () => {
         }));
 
         it('should roll each illegal time field back and mark that field invalid', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const dateStr = `2013-11-05 11:05:02`;
             fixtureInstance.startDate = dateStr;
             fixtureInstance.showSeconds = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
             const hoursContainer = getHoursContainer();
@@ -437,8 +523,10 @@ describe('ThyInnerTimePickerComponent', () => {
             const secondsContainer = getSecondsContainer();
             hoursContainer.value = '25';
             dispatchFakeEvent(hoursContainer, 'change');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(dateChangeSpy).not.toHaveBeenCalled();
             expect(getHoursContainer().value).toBe('11');
@@ -449,8 +537,10 @@ describe('ThyInnerTimePickerComponent', () => {
 
             minutesContainer.value = '115';
             dispatchFakeEvent(minutesContainer, 'change');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(dateChangeSpy).not.toHaveBeenCalled();
             expect(getHoursContainer().value).toBe('11');
@@ -461,8 +551,10 @@ describe('ThyInnerTimePickerComponent', () => {
 
             secondsContainer.value = '115';
             dispatchFakeEvent(secondsContainer, 'change');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(dateChangeSpy).not.toHaveBeenCalled();
             expect(getHoursContainer().value).toBe('11');
@@ -474,38 +566,48 @@ describe('ThyInnerTimePickerComponent', () => {
         }));
 
         it('should change half day when click meridian btn', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const dateStr = `2013-11-05 11:05`;
             fixtureInstance.startDate = dateStr;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
             const meridianBtn = getMeridianBtn();
             dispatchMouseEvent(meridianBtn, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(dateChangeSpy).toHaveBeenCalledTimes(1);
             expect(dateChangeSpy).toHaveBeenCalledWith(addHours(new Date(dateStr), 12));
         }));
 
         it('should show invalid behavior when change time out of max or min', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const date = new Date();
             fixtureInstance.startDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 11, 5, 2);
             fixtureInstance.showSeconds = true;
             fixtureInstance.min = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 11, 4);
             fixtureInstance.max = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 11, 6);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
             const hoursContainer = getHoursContainer();
             hoursContainer.value = '10';
             dispatchFakeEvent(hoursContainer, 'change');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(dateChangeSpy).not.toHaveBeenCalled();
             expect(getHoursContainer().value).toBe('11');
@@ -515,20 +617,25 @@ describe('ThyInnerTimePickerComponent', () => {
         }));
 
         it('should roll illegal minutes back and keep a valid hour edit', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const date = new Date();
             fixtureInstance.startDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 11, 5, 2);
             fixtureInstance.showSeconds = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
             const hoursContainer = getHoursContainer();
             hoursContainer.value = '10';
             fixtureInstance.timePicker().minutes = '66';
             dispatchFakeEvent(hoursContainer, 'change');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(dateChangeSpy).toHaveBeenCalledTimes(1);
             const emitted = dateChangeSpy.calls.mostRecent().args[0] as Date;
@@ -615,7 +722,6 @@ describe('ThyInnerTimePickerComponent', () => {
             [ngModel]="startDate"
             (ngModelChange)="onDateChange($event)"></thy-inner-time-picker>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyTimePickerModule]
 })
 class ThyTestInnerTimePickerBaseComponent {

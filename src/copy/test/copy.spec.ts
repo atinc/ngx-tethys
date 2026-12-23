@@ -1,5 +1,5 @@
 import { dispatchFakeEvent } from 'ngx-tethys/testing';
-import { Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ThyNotifyModule, ThyNotifyService } from 'ngx-tethys/notify';
@@ -26,9 +26,11 @@ describe('thy-copy', () => {
     describe('copy listener', () => {
         it('thyCopy should be called', fakeAsync(() => {
             const spy = testComponent.copy;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const el = fixture.componentInstance.copyContainer.nativeElement;
             dispatchFakeEvent(el, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(4500);
             flush();
@@ -40,9 +42,11 @@ describe('thy-copy', () => {
         it('notify not show when thyShowNotify is false', fakeAsync(() => {
             const spy = testComponent.copy;
             fixture.componentInstance.showNotify = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const el = fixture.componentInstance.copyContainer.nativeElement;
             dispatchFakeEvent(el, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(4500);
             flush();
@@ -53,6 +57,7 @@ describe('thy-copy', () => {
 
     describe('copy tooltip', () => {
         it('thyCopyTips should be default', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const component = testComponent.copyDirective;
             expect(component.tooltipDirective.content() as string).toBe('点击复制');
@@ -60,6 +65,7 @@ describe('thy-copy', () => {
 
         it('thyCopyTips should be correct', fakeAsync(() => {
             testComponent.copyTooltip = '测试';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const component = testComponent.copyDirective;
             expect(component.tooltipDirective.content() as string).toBe(testComponent.copyTooltip);
@@ -67,6 +73,7 @@ describe('thy-copy', () => {
 
         it('thyCopyTipOffset should be correct', fakeAsync(() => {
             testComponent.copyTipsOffset = 10;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const component = testComponent.copyDirective;
             expect(component.tooltipDirective.tooltipOffset()).toBe(10);
@@ -85,7 +92,6 @@ describe('thy-copy', () => {
             点击
         </p>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTooltipModule, ThyNotifyModule, ThyCopyDirective]
 })
 class ThyCopyTestComponent implements OnInit {

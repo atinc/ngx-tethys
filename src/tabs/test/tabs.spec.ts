@@ -1,5 +1,5 @@
 import { ComponentType } from '@angular/cdk/portal';
-import { Component, DebugElement, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyNav } from 'ngx-tethys/nav';
@@ -25,7 +25,6 @@ import { SafeAny } from 'ngx-tethys/types';
             <thy-tab id="tab3" thyTitle="Tab3">Tab3 Content</thy-tab>
         </thy-tabs>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTabsModule]
 })
 class TestTabsBasicComponent {
@@ -41,7 +40,6 @@ class TestTabsBasicComponent {
             <thy-tab thyTitle="Tab3">Tab3 Content</thy-tab>
         </thy-tabs>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTabsModule]
 })
 class TestTabsVariantComponent {
@@ -57,7 +55,6 @@ class TestTabsVariantComponent {
             <thy-tab thyTitle="Tab3">Tab3 Content</thy-tab>
         </thy-tabs>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTabsModule]
 })
 class TestTabsTypeComponent {
@@ -73,7 +70,6 @@ class TestTabsTypeComponent {
             <thy-tab thyTitle="Tab3">Tab3 Content</thy-tab>
         </thy-tabs>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTabsModule]
 })
 class TestTabsSizeComponent {
@@ -90,7 +86,6 @@ class TestTabsSizeComponent {
             <thy-tab> <ng-template #title>烤乳猪🐷</ng-template>Tab4 Content</thy-tab>
         </thy-tabs>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTabsModule]
 })
 class TestTabsCustomTitleComponent {}
@@ -108,7 +103,6 @@ class TestTabsCustomTitleComponent {}
             <button thyButton="default" thyAppearance="outline" thySize="md">Extra Action</button>
         </ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTabsModule]
 })
 class TestTabsExtraComponent {}
@@ -122,7 +116,6 @@ class TestTabsExtraComponent {}
             <thy-tab thyTitle="Tab3">Tab3 Content</thy-tab>
         </thy-tabs>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTabsModule]
 })
 class TestTabsPositionComponent {
@@ -138,7 +131,6 @@ class TestTabsPositionComponent {
             <thy-tab id="tab3" thyTitle="Tab3">Tab3 Content</thy-tab>
         </thy-tabs>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTabsModule]
 })
 class TestTabsActiveComponent {
@@ -157,7 +149,6 @@ class TestTabsActiveComponent {
             }
         </thy-tabs>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTabsModule]
 })
 class TestTabsDynamicAddComponent {
@@ -191,7 +182,6 @@ class TestTabsDynamicAddComponent {
             <thy-tab thyTitle="Tab3">Tab3 Content</thy-tab>
         </thy-tabs>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTabsModule]
 })
 class TestTabsDisabledComponent {
@@ -207,7 +197,6 @@ class TestTabsDisabledComponent {
             <thy-tab thyTitle="Tab3">Tab3 Content</thy-tab>
         </thy-tabs>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTabsModule]
 })
 class TestTabsAnimatedComponent {
@@ -229,6 +218,7 @@ describe('tabs', () => {
             tabsDebugElement = getDebugElement(fixture, ThyTabs);
             tabsElement = tabsDebugElement.nativeElement;
             tabsInstance = tabsDebugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -259,6 +249,7 @@ describe('tabs', () => {
             const activeTabChangeSpy = spyOn(fixture.debugElement.componentInstance, 'activeTabChange');
             const tabElement = document.querySelectorAll('.thy-nav-item')[1];
             dispatchFakeEvent(tabElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(activeTabChangeSpy).toHaveBeenCalledWith('tab2');
         });
@@ -279,8 +270,10 @@ describe('tabs', () => {
         it('should set thyVariant successfully', fakeAsync(() => {
             (['pulled', 'tabs', 'pills', 'lite', 'card'] as ThyTabsVariant[]).forEach(variant => {
                 fixture.componentInstance.variant = variant;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(navElement.classList.contains(`thy-nav-${variant}`)).toBeTruthy();
             });
@@ -302,8 +295,10 @@ describe('tabs', () => {
         it('should still work with thyType', fakeAsync(() => {
             (['pulled', 'tabs', 'pills', 'lite', 'card'] as ThyTabsType[]).forEach(type => {
                 fixture.componentInstance.type = type;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(navElement.classList.contains(`thy-nav-${type}`)).toBeTruthy();
             });
@@ -318,14 +313,17 @@ describe('tabs', () => {
             TestBed.compileComponents();
 
             fixture = TestBed.createComponent(TestTabsSizeComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should set thySize successfully', fakeAsync(() => {
             ['lg', 'md', 'sm'].forEach(size => {
                 fixture.debugElement.componentInstance.size = size;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const tabsElement = getDebugElement(fixture, ThyNav).nativeElement;
                 expect(tabsElement.classList.contains(`thy-nav-${size}`)).toBeTruthy();
@@ -341,6 +339,7 @@ describe('tabs', () => {
             TestBed.compileComponents();
 
             fixture = TestBed.createComponent(TestTabsCustomTitleComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -358,6 +357,7 @@ describe('tabs', () => {
             TestBed.compileComponents();
 
             fixture = TestBed.createComponent(TestTabsExtraComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -377,19 +377,24 @@ describe('tabs', () => {
             TestBed.compileComponents();
 
             fixture = TestBed.createComponent(TestTabsPositionComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should set thyPosition successfully', fakeAsync(() => {
             fixture.debugElement.componentInstance.position = 'top';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTabsClassList().contains(`thy-tabs-top`)).toBeTruthy();
 
             fixture.debugElement.componentInstance.position = 'left';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTabsClassList().contains(`thy-tabs-left`)).toBeTruthy();
         }));
@@ -407,6 +412,7 @@ describe('tabs', () => {
             TestBed.compileComponents();
 
             fixture = TestBed.createComponent(TestTabsActiveComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -430,6 +436,7 @@ describe('tabs', () => {
 
         it('should set thyActiveTab successfully when thyActiveTab type is number', () => {
             fixture.debugElement.componentInstance.activeTab = 1;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const tabsInstance = getDebugElement(fixture, ThyTabs).componentInstance;
             expect(tabsInstance.activeTabIndex()).toEqual(1);
@@ -437,6 +444,7 @@ describe('tabs', () => {
 
         it('should set thyActiveTab successfully when thyAnimated', () => {
             fixture.debugElement.componentInstance.thyAnimated = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const tabContent = fixture.debugElement.nativeNode.querySelector('.thy-tabs-content');
             const tabElement = tabContent.querySelectorAll('.thy-tab-content')[1];
@@ -452,6 +460,7 @@ describe('tabs', () => {
             TestBed.compileComponents();
 
             fixture = TestBed.createComponent(TestTabsDynamicAddComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -460,8 +469,10 @@ describe('tabs', () => {
             expect(tabsInstance.tabs().length).toBe(3);
 
             fixture.debugElement.componentInstance.addTab();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(tabsInstance.tabs().length).toBe(4);
         }));
@@ -472,6 +483,7 @@ describe('tabs', () => {
             expect(tabsInstance.activeTabIndex()).toBe(0);
 
             fixture.debugElement.componentInstance.addTab();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             expect(tabsInstance.tabs().length).toBe(4);
@@ -489,6 +501,7 @@ describe('tabs', () => {
             expect(tabsInstance.tabs().length).toBe(3);
 
             fixture.debugElement.componentInstance.addTab(true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             expect(tabsInstance.tabs().length).toBe(4);
@@ -506,6 +519,7 @@ describe('tabs', () => {
 
             fixture.debugElement.componentInstance.addTab(true);
             fixture.debugElement.componentInstance.thyAnimated = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             expect(tabsInstance.tabs().length).toBe(4);
@@ -526,6 +540,7 @@ describe('tabs', () => {
             TestBed.compileComponents();
 
             fixture = TestBed.createComponent(TestTabsDisabledComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -537,6 +552,7 @@ describe('tabs', () => {
             });
             const tabElement = fixture.debugElement.queryAll(By.css('.thy-nav-item'))[1].nativeElement;
             dispatchFakeEvent(tabElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spy).not.toHaveBeenCalled();
         }));
@@ -549,6 +565,7 @@ describe('tabs', () => {
             TestBed.configureTestingModule({});
             TestBed.compileComponents();
             fixture = TestBed.createComponent(TestTabsAnimatedComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -558,6 +575,7 @@ describe('tabs', () => {
             expect(tabContent.style.marginLeft === '0%').toBeTruthy();
             const tabElement = document.querySelectorAll('.thy-nav-item')[1];
             dispatchFakeEvent(tabElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(tabContent.style.marginLeft === '-100%').toBeTruthy();
         }));
@@ -568,6 +586,7 @@ describe('tabs', () => {
             tabsInstance.thyActiveTab.subscribe(spy);
             const tabElement = fixture.debugElement.queryAll(By.css('.thy-nav-item'))[1].nativeElement;
             dispatchFakeEvent(tabElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spy).toHaveBeenCalledWith(1);
         });
@@ -577,10 +596,12 @@ describe('tabs', () => {
             const content = header.querySelector('.thy-tabs-content');
             const tabElement = document.querySelectorAll('.thy-nav-item')[1];
             dispatchFakeEvent(tabElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(header.style.overflow === 'hidden').toBeTruthy();
 
             content.dispatchEvent(createFakeEvent('transitionend'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(header.style.overflow === '').toBeTruthy();
         }));

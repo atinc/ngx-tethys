@@ -1,4 +1,4 @@
-import { Component, DebugElement, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyAvatarList, ThyAvatarListMode, ThyAvatar, ThyAvatarModule } from 'ngx-tethys/avatar';
@@ -23,7 +23,6 @@ const userNameList = [{ name: 'Abigail' }, { name: 'Belle' }, { name: 'Camilla' 
         </div>
     `,
     styleUrls: ['../styles/avatar.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyAvatarModule, NgStyle]
 })
 export class AvatarListBasicTestComponent implements OnInit {
@@ -41,7 +40,6 @@ export class AvatarListBasicTestComponent implements OnInit {
         </div>
     `,
     styleUrls: ['../styles/avatar.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyAvatarModule, NgStyle]
 })
 export class AvatarListTestComponent implements OnInit {
@@ -61,7 +59,6 @@ export class AvatarListTestComponent implements OnInit {
 @Component({
     template: ` <thy-avatar-list> </thy-avatar-list> `,
     styleUrls: ['../styles/avatar.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyAvatarModule]
 })
 export class AvatarListEmptyTestComponent implements OnInit {
@@ -87,6 +84,7 @@ describe('thy-avatar-list', () => {
             avatarListDebugElement = fixture.debugElement.query(By.directive(ThyAvatarList));
             componentInstance = fixture.componentInstance;
             avatarListElement = avatarListDebugElement.nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -120,11 +118,13 @@ describe('thy-avatar-list', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(AvatarListTestComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should be 16 size when input number 0', fakeAsync(() => {
             fixture.componentInstance.size = 0;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const avatarContainer = fixture.debugElement.query(By.css('.thy-avatar-16'));
             expect(avatarContainer).not.toBeNull();
@@ -132,6 +132,7 @@ describe('thy-avatar-list', () => {
 
         it('should be 24px size when input xs string', fakeAsync(() => {
             fixture.componentInstance.size = 'xs';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const avatarContainer = fixture.debugElement.query(By.css('.thy-avatar-24'));
             expect(avatarContainer).not.toBeNull();
@@ -139,6 +140,7 @@ describe('thy-avatar-list', () => {
 
         it('should be 68px size when input number 80', fakeAsync(() => {
             fixture.componentInstance.size = '80';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const avatarComponent = fixture.debugElement.queryAll(By.directive(ThyAvatar));
             const avatarElement = avatarComponent[0].nativeElement;
@@ -153,6 +155,7 @@ describe('thy-avatar-list', () => {
             fixture = TestBed.createComponent(AvatarListTestComponent);
             avatarListDebugElement = fixture.debugElement.query(By.directive(ThyAvatarList));
             avatarListElement = avatarListDebugElement.nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -164,6 +167,7 @@ describe('thy-avatar-list', () => {
         it('should show current overlap space when thyMode is overlap', fakeAsync(() => {
             fixture.componentInstance.mode = ThyAvatarListMode.overlap;
             fixture.componentInstance.size = 60;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const element = fixture.debugElement.queryAll(By.css('.thy-avatar-68'));
             expect(element).not.toBeNull();
@@ -174,6 +178,7 @@ describe('thy-avatar-list', () => {
 
         it('should overlap type is thyMode is overlap', fakeAsync(() => {
             fixture.componentInstance.mode = ThyAvatarListMode.overlap;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.debugElement.query(By.css('.thy-avatar-list-overlap'))).not.toBeNull();
         }));
@@ -181,12 +186,14 @@ describe('thy-avatar-list', () => {
         it('should toggle thy-avatar-list-overlap class when toggle thyMode', fakeAsync(() => {
             fixture.componentInstance.mode = ThyAvatarListMode.default;
             fixture.componentInstance.size = '36';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const avatarList = fixture.debugElement.query(By.css('.thy-avatar-list'));
             expect(avatarList.classes['thy-avatar-list-overlap']).toBeFalsy();
 
             fixture.componentInstance.mode = ThyAvatarListMode.overlap;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const updatedAvatarList = fixture.debugElement.query(By.css('.thy-avatar-list'));
             expect(updatedAvatarList.classes['thy-avatar-list-overlap']).toBeTruthy();
@@ -194,15 +201,18 @@ describe('thy-avatar-list', () => {
 
         it('should set the z-index of avatar items in reverse order', () => {
             fixture.componentInstance.mode = ThyAvatarListMode.overlap;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const avatarComponent = fixture.debugElement.queryAll(By.directive(ThyAvatar));
             expect(avatarComponent[0].styles.zIndex).toBe('5');
             expect(avatarComponent[1].styles.zIndex).toBe('4');
             expect(avatarComponent[2].styles.zIndex).toBe('3');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixture.componentInstance.data = [fixture.componentInstance.data[0], fixture.componentInstance.data[1]];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const avatarChangeComponent = fixture.debugElement.queryAll(By.directive(ThyAvatar));
@@ -217,6 +227,7 @@ describe('thy-avatar-list', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(AvatarListEmptyTestComponent);
             avatarListDebugElement = fixture.debugElement.query(By.directive(ThyAvatarList));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 

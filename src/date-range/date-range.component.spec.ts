@@ -2,7 +2,7 @@ import { OverlayContainer } from '@angular/cdk/overlay';
 import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import zh from '@angular/common/locales/zh';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, inject, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -61,10 +61,12 @@ describe('ThyTestDateRangeComponent', () => {
     describe('general api testing', () => {
         beforeEach(() => (fixtureInstance.useSuite = 1));
         it('should open by click and close by click at outside', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerElement());
             expect(getPickerContainer()).not.toBeNull();
             dispatchClickEvent(queryFromOverlay('.cdk-overlay-backdrop'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(getPickerContainer()).toBeNull();
@@ -72,12 +74,14 @@ describe('ThyTestDateRangeComponent', () => {
 
         it('should not open by click when thyHiddenMenu is true', fakeAsync(() => {
             fixtureInstance.hiddenMenu = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerElement());
             expect(overlayContainerElement.childElementCount).toEqual(0);
         }));
 
         it('should have thy-date-range-text-active class in .thy-date-range-text element when click this element', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerElement());
             expect(debugElement.query(By.css('.thy-date-range-container .thy-date-range-text-active'))).not.toBeNull();
@@ -85,6 +89,7 @@ describe('ThyTestDateRangeComponent', () => {
 
         it('hidden left and right arrow when thyHiddenSwitchRangeIcon is true', fakeAsync(() => {
             fixtureInstance.hiddenSwitchRangeIcon = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.queryAll(By.css('.thy-date-range-container .btn-icon')).length).toEqual(0);
         }));
@@ -92,9 +97,11 @@ describe('ThyTestDateRangeComponent', () => {
         it('should show customValue property value when customValue is not empty string', fakeAsync(() => {
             const text = '自定义日期选择入口';
             fixtureInstance.customValue = text;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerElement());
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const lastActionMenuItem = getPickerContainer().querySelector('.thy-dropdown-menu')?.lastElementChild;
             expect((lastActionMenuItem as HTMLElement).innerText).toEqual(text);
@@ -114,6 +121,7 @@ describe('ThyTestDateRangeComponent', () => {
             } as DateRangeItemInfo;
             fixtureInstance.selectedDate = currentSelectedDate;
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.whenStable().then(() => {
                 const node = debugElement.query(By.css('.thy-date-range-text')).nativeNode;
@@ -122,6 +130,7 @@ describe('ThyTestDateRangeComponent', () => {
         }));
 
         it('should be custom date when select custom date from date popover', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerElement());
             const actionMenuContainers = getPickerContainer().querySelector('.thy-date-range-dropdown-menu-container');
@@ -151,14 +160,17 @@ describe('ThyTestDateRangeComponent', () => {
         }));
 
         it('should support thyDisabledDate', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyDisabledDate = (date: Date) => {
                 const tooLate = differenceInDays(date, CURRENT_DATE) > 7;
                 const tooEarly = differenceInDays(CURRENT_DATE, date) > 7;
                 return tooEarly || tooLate;
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerElement());
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const actionMenuContainers = getPickerContainer().querySelector('.thy-date-range-dropdown-menu-container');
             dispatchClickEvent(actionMenuContainers?.lastElementChild as HTMLElement);
@@ -174,6 +186,7 @@ describe('ThyTestDateRangeComponent', () => {
 
         it('should show customDateRanges second text when choose second option', fakeAsync(() => {
             const value = fixtureInstance.customDateRanges[1].text;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerElement());
             const secondOptional = getPickerContainer()
@@ -186,17 +199,21 @@ describe('ThyTestDateRangeComponent', () => {
 
         it('should support thyOnCalendarChange', fakeAsync(() => {
             const thyOnCalendarChange = spyOn(debugElement.componentInstance, 'calendarChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerElement());
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const actionMenuContainers = getPickerContainer().querySelector('.thy-date-range-dropdown-menu-container');
             dispatchClickEvent(actionMenuContainers?.lastElementChild as HTMLElement);
             const left = getFirstCell('left');
             const leftText = left.textContent.trim();
             dispatchMouseEvent(left, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnCalendarChange).toHaveBeenCalled();
             let result = (thyOnCalendarChange.calls.allArgs()[0] as Date[][])[0];
@@ -204,8 +221,10 @@ describe('ThyTestDateRangeComponent', () => {
             const right = getFirstCell('right');
             const rightText = right.textContent.trim();
             dispatchMouseEvent(right, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnCalendarChange).toHaveBeenCalled();
             result = (thyOnCalendarChange.calls.allArgs()[1] as Date[][])[0];
@@ -314,6 +333,7 @@ describe('ThyTestDateRangeComponent', () => {
             fixtureInstance.customDateRanges = fixtureInstance.customDayDateRanges;
 
             const originDate = fixtureInstance.customDateRanges[0];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const modelChangedSpy = spyOn(debugElement.componentInstance, 'dateChanged');
 
@@ -343,6 +363,7 @@ describe('ThyTestDateRangeComponent', () => {
             fixtureInstance.customDateRanges = fixtureInstance.customYearDateRanges;
 
             const originDate = fixtureInstance.customDateRanges[0];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const modelChangedSpy = spyOn(debugElement.componentInstance, 'dateChanged');
 
@@ -372,6 +393,7 @@ describe('ThyTestDateRangeComponent', () => {
             fixtureInstance.customDateRanges = fixtureInstance.customWithoutTimestampDateRanges;
 
             const originDate = fixtureInstance.customDateRanges[0];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const modelChangedSpy = spyOn(debugElement.componentInstance, 'dateChanged');
 
@@ -410,18 +432,21 @@ describe('ThyTestDateRangeComponent', () => {
                     }
                 }
             ];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }
 
         function clickPrevious() {
             const previousButton = debugElement.queryAll(By.css('.thy-action'))[0].nativeElement;
             dispatchFakeEvent(previousButton, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }
 
         function clickNext() {
             const nextButton = debugElement.queryAll(By.css('.thy-action'))[1].nativeElement;
             dispatchFakeEvent(nextButton, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }
     });
@@ -447,8 +472,10 @@ describe('ThyTestDateRangeComponent', () => {
 
     function dispatchClickEvent(selector: HTMLElement | HTMLInputElement): void {
         dispatchMouseEvent(selector, 'click');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     }
 
@@ -491,7 +518,6 @@ describe('ThyTestDateRangeComponent', () => {
             }
         }
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyDateRangeModule]
 })
 class ThyTestDateRangeComponent {

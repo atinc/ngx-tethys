@@ -1,4 +1,4 @@
-import { Component, DebugElement, viewChild, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, viewChild, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { ThySelectionListChange } from './selection.interface';
 import { waitForAsync, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { ThyListModule, ThySelectionList } from 'ngx-tethys/list';
@@ -31,12 +31,14 @@ describe('ThySelectionList without forms', () => {
 
         beforeEach(waitForAsync(() => {
             fixture = TestBed.createComponent(SelectionListWithListOptionsComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             listOptions = fixture.debugElement.queryAll(By.directive(ThyListOption));
             selectionList = fixture.debugElement.query(By.directive(ThySelectionList));
         }));
 
         it('should be able to set a value on a list option', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const optionValues = ['inbox', 'starred', 'sent-mail', 'drafts'];
 
@@ -46,18 +48,21 @@ describe('ThySelectionList without forms', () => {
         });
 
         it('should emit a selectionChange event if an option got clicked', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             spyOn(fixture.componentInstance, 'onValueChange');
 
             expect(fixture.componentInstance.onValueChange).toHaveBeenCalledTimes(0);
 
             listOptions[2].nativeElement.dispatchEvent(createFakeEvent('click'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.onValueChange).toHaveBeenCalledTimes(1);
         });
 
         it('should not has class "thy-grid-list" when thyLayout is list', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(selectionList.nativeElement.classList).not.toContain('thy-grid-list');
             expect(listOptions[0].nativeElement.classList).toContain('thy-list-option');
@@ -66,6 +71,7 @@ describe('ThySelectionList without forms', () => {
 
         it('should not has class "thy-grid-list" when thyLayout is null', () => {
             const defaultFixture = TestBed.createComponent(SelectionListWithListOptionsDefaultComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const defaultListOptions = fixture.debugElement.queryAll(By.directive(ThyListOption));
 
@@ -77,6 +83,7 @@ describe('ThySelectionList without forms', () => {
         it('should has class "thy-grid-list" when thyLayout is grid', () => {
             const component = fixture.debugElement.componentInstance;
             component.layout = 'grid';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(selectionList.nativeElement.classList).toContain('thy-grid-list');
             expect(listOptions[0].nativeElement.classList).toContain('thy-grid-option');
@@ -85,6 +92,7 @@ describe('ThySelectionList without forms', () => {
         it(`should hover first when thyAutoActiveFirstItem is true`, () => {
             const selectionFixture = TestBed.createComponent(SelectionListWithListOptionsComponent);
             selectionFixture.debugElement.componentInstance.autoActiveFirstItem = true;
+            selectionFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             selectionFixture.detectChanges();
             const selectionListOptions = selectionFixture.debugElement.queryAll(By.directive(ThyListOption));
             expect(selectionListOptions[0].nativeElement.classList).toContain('hover');
@@ -93,6 +101,7 @@ describe('ThySelectionList without forms', () => {
         it(`should not hover first when thyAutoActiveFirstItem is false`, () => {
             const component = fixture.debugElement.componentInstance;
             component.autoActiveFirstItem = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(listOptions[0].nativeElement.classList).not.toContain('hover');
         });
@@ -100,6 +109,7 @@ describe('ThySelectionList without forms', () => {
         it(`should hover first when thyAutoActiveFirstItem is true`, () => {
             const defaultFixture = TestBed.createComponent(SelectionListWithListOptionsDefaultComponent);
             defaultFixture.componentInstance.autoActiveFirstItem = true;
+            defaultFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             defaultFixture.detectChanges();
             const defaultListOptions = defaultFixture.debugElement.queryAll(By.directive(ThyListOption));
             expect(defaultListOptions[0].nativeElement.classList).toContain('hover');
@@ -108,12 +118,14 @@ describe('ThySelectionList without forms', () => {
         it(`should not hover first when thyAutoActiveFirstItem is false`, () => {
             const defaultFixture = TestBed.createComponent(SelectionListWithListOptionsDefaultComponent);
             defaultFixture.componentInstance.autoActiveFirstItem = false;
+            defaultFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             defaultFixture.detectChanges();
             const defaultListOptions = defaultFixture.debugElement.queryAll(By.directive(ThyListOption));
             expect(defaultListOptions[0].nativeElement.classList).not.toContain('hover');
         });
 
         it('should select / clear all option when invoke selectAll / deselectAll function', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const totalOptionsCount = fixture.debugElement.queryAll(By.css(`thy-list-option`)).length;
@@ -126,10 +138,12 @@ describe('ThySelectionList without forms', () => {
         }));
 
         it('should add thy-list-sm class when thySize is sm', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const selectionList = getSelectionList();
             expect(selectionList.nativeElement.classList.contains('thy-list-sm')).toBeFalsy();
             fixture.componentInstance.size = 'sm';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const selectionListSM = fixture.debugElement.query(By.css('.thy-list-sm'));
@@ -137,21 +151,27 @@ describe('ThySelectionList without forms', () => {
         }));
 
         it('should toggle active class when thySpaceKeyEnabled is true and press space', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const options = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('thy-list-option'));
             expect(options[0].classList.contains('active')).toBeFalsy();
             dispatchMouseEvent(options[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(options[0].classList.contains('active')).toBeTruthy();
             dispatchKeyboardEvent(options[0], 'keydown', SPACE);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(options[0].classList.contains('active')).toBeTruthy();
             fixture.componentInstance.spaceKeyEnabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(options[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(options[0].classList.contains('active')).toBeFalsy();
             dispatchKeyboardEvent(options[0], 'keydown', SPACE);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(options[0].classList.contains('active')).toBeTruthy();
@@ -160,18 +180,22 @@ describe('ThySelectionList without forms', () => {
         it('should invoke toggleOption when press keyboard', fakeAsync(async () => {
             fixture.componentInstance.spaceKeyEnabled = true;
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const toggleOption = spyOn(fixture.componentInstance.thySelectionListComponent(), 'toggleOption');
             expect(toggleOption).toHaveBeenCalledTimes(0);
             const options = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('thy-list-option'));
 
             dispatchMouseEvent(options[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             dispatchKeyboardEvent(options[0], 'keydown', SPACE);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(toggleOption).toHaveBeenCalledTimes(2);
             fixture.componentInstance.stopKeyBoardEvent = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchKeyboardEvent(options[0], 'keydown', SPACE);
             expect(toggleOption).toHaveBeenCalledTimes(2);
@@ -179,9 +203,11 @@ describe('ThySelectionList without forms', () => {
 
         it('should show basic type value when option value is object and uniqueKey is exist', () => {
             const objectFixture = TestBed.createComponent(SelectionListWithListOptionsByObjectTypeValueComponent);
+            objectFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             objectFixture.detectChanges();
             const options = Array.from((objectFixture.debugElement.nativeElement as HTMLElement).querySelectorAll('thy-list-option'));
             dispatchMouseEvent(options[0], 'click');
+            objectFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             objectFixture.detectChanges();
             const selectedValue = objectFixture.componentInstance.selectedValue;
             expect(selectedValue).toEqual(objectFixture.componentInstance.options[0]);
@@ -189,18 +215,22 @@ describe('ThySelectionList without forms', () => {
 
         it('should update selectionModel', async () => {
             const selectedValue = ['inbox', 'starred'];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.componentInstance.selectedValues = selectedValue;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const selectionModel = fixture.componentInstance.thySelectionListComponent().selectionModel;
 
             expect(selectionModel.selected).toEqual(selectedValue);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.componentInstance.uniqueKey = 'noneExistKey';
             fixture.componentInstance.selectedValues = ['starred'];
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             expect(selectionModel.selected[0]).toBeUndefined();
@@ -209,21 +239,25 @@ describe('ThySelectionList without forms', () => {
         it(`should remove hover state when invoke clearActiveItem method`, () => {
             const selectionFixture = TestBed.createComponent(SelectionListWithListOptionsComponent);
             selectionFixture.debugElement.componentInstance.autoActiveFirstItem = true;
+            selectionFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             selectionFixture.detectChanges();
             const selectionListOptions = selectionFixture.debugElement.queryAll(By.directive(ThyListOption));
             expect(selectionListOptions[0].nativeElement.classList).toContain('hover');
             selectionFixture.componentInstance.thySelectionListComponent().clearActiveItem();
+            selectionFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             selectionFixture.detectChanges();
             expect(selectionListOptions[0].nativeElement.classList).not.toContain('hover');
         });
 
         it('should remove keyManager.activeItem when it is not in options', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const options = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('thy-list-option'));
             dispatchMouseEvent(options[0], 'click');
             dispatchKeyboardEvent(options[0], 'keydown', DOWN_ARROW);
             dispatchKeyboardEvent(options[0], 'keydown', UP_ARROW);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const selectionListIns = fixture.componentInstance.thySelectionListComponent();
             spyOn(selectionListIns, 'clearActiveItem');
@@ -231,8 +265,10 @@ describe('ThySelectionList without forms', () => {
             const buttons = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('button'));
 
             dispatchMouseEvent(buttons[2], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(selectionListIns.clearActiveItem).toHaveBeenCalledTimes(1);
@@ -267,7 +303,6 @@ describe('ThySelectionList without forms', () => {
         <button (click)="deselectAll()">清除全部</button>
         <button (click)="determineClearActiveItem()">确认清除</button>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyListModule]
 })
 class SelectionListWithListOptionsComponent {
@@ -348,7 +383,6 @@ class SelectionListWithListOptionsComponent {
             <thy-list-option thyValue="drafts"> Drafts </thy-list-option>
         </thy-selection-list>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyListModule]
 })
 class SelectionListWithListOptionsDefaultComponent {
@@ -372,7 +406,6 @@ class SelectionListWithListOptionsDefaultComponent {
             }
         </thy-selection-list>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyListModule]
 })
 class SelectionListWithListOptionsByObjectTypeValueComponent {

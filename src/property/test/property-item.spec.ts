@@ -1,5 +1,5 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, ElementRef, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, inject, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ThyPropertyModule } from '../module';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -24,7 +24,6 @@ import { dispatchMouseEvent } from '../../testing';
                 <input class="age-input" />
             </ng-template>
         </thy-property-item>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPropertyItem, ThySelect, FormsModule]
 })
 class ThyPropertyTestBasicComponent {
@@ -65,6 +64,7 @@ describe(`thy-property-item`, () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyPropertyTestBasicComponent);
             basicComponent = fixture.debugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -85,6 +85,7 @@ describe(`thy-property-item`, () => {
 
         it('should displayed input when age item clicked', () => {
             basicComponent.editTrigger = 'click';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const ageEditorElement = fixture.debugElement.query(By.css('.age-input')).parent;
             const items = fixture.debugElement.queryAll(By.css('.thy-property-item'));
@@ -93,6 +94,7 @@ describe(`thy-property-item`, () => {
             expect(items[1].nativeElement.classList.contains('thy-property-edit-trigger-hover')).toBe(false);
             expect(items[1].nativeElement.classList.contains('thy-property-edit-trigger-click')).toBe(true);
             dispatchMouseEvent(ageEditorElement.nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(ageEditorElement.nativeElement.closest('.thy-property-item-content').classList).toContain(
                 'thy-property-item-content-editing'
@@ -101,10 +103,12 @@ describe(`thy-property-item`, () => {
 
         it('should autofocus input when age item clicked', () => {
             basicComponent.editTrigger = 'click';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const ageEditorElement = fixture.debugElement.query(By.css('.age-input'));
             expect(document.activeElement).not.toBe(ageEditorElement.nativeElement);
             dispatchMouseEvent(ageEditorElement.parent.nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(document.activeElement).toBe(ageEditorElement.nativeElement);
         });

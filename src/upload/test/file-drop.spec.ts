@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { createDragEvent } from 'ngx-tethys/testing';
@@ -19,7 +19,6 @@ import { MIME_Map } from '../constant';
             (thyOnDrop)="selectFiles($event)"
             (thyFilesReject)="filesReject($event)"></div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFileDropDirective]
 })
 class FileDropBasicComponent {
@@ -58,6 +57,7 @@ describe('thyFileDrop', () => {
         fixture = TestBed.createComponent(FileDropBasicComponent);
         testComponent = fixture.debugElement.componentInstance;
         fileDropDebugElement = fixture.debugElement.query(By.directive(ThyFileDropDirective));
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const file = createFile();
@@ -76,25 +76,30 @@ describe('thyFileDrop', () => {
 
         const dragenterEvent = createDragEvent('dragenter', dataTransfer, true, true);
         fileDropElement.dispatchEvent(dragenterEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fileDropElement.classList.contains('thy-drop-over')).toBeTruthy();
 
         const dragoverEvent = createDragEvent('dragover', dataTransfer, true, true);
         fileDropElement.dispatchEvent(dragoverEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fileDropElement.classList.contains('thy-drop-over')).toBeTruthy();
 
         const dragleaveEvent = createDragEvent('dragleave', dataTransfer, true, true);
         fileDropElement.dispatchEvent(dragleaveEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fileDropElement.classList.contains('thy-drop-over')).toBeFalsy();
 
         fileDropElement.dispatchEvent(dragenterEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fileDropElement.classList.contains('thy-drop-over')).toBeTruthy();
 
         const dropEvent = createDragEvent('drop', undefined, true, true);
         fileDropElement.dispatchEvent(dropEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fileDropElement.classList.contains('thy-drop-over')).toBeFalsy();
     });
@@ -102,17 +107,20 @@ describe('thyFileDrop', () => {
     it('should set custom drag over class success', () => {
         const customDragOverClass = 'my-custom-drag-over-class';
         testComponent.customDragOverClass = customDragOverClass;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const fileDropElement: HTMLElement = fileDropDebugElement.nativeElement;
         expect(fileDropElement.classList.contains(customDragOverClass)).toBeFalsy();
 
         const dragenterEvent = createDragEvent('dragenter', dataTransfer, true, true);
         fileDropElement.dispatchEvent(dragenterEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fileDropElement.classList.contains(customDragOverClass)).toBeTruthy();
 
         const dragleaveEvent = createDragEvent('dragleave', dataTransfer, true, true);
         fileDropElement.dispatchEvent(dragleaveEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fileDropElement.classList.contains(customDragOverClass)).toBeFalsy();
     });
@@ -124,12 +132,14 @@ describe('thyFileDrop', () => {
         const fileDropElement: HTMLElement = fileDropDebugElement.nativeElement;
         const dragenterEvent = createDragEvent('dragenter', dataTransfer, true, true);
         fileDropElement.dispatchEvent(dragenterEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(selectFilesSpy).not.toHaveBeenCalled();
         expect(filesRejectSpy).not.toHaveBeenCalled();
         const dropEvent = createDragEvent('drop', dataTransfer, true, true);
         fileDropElement.dispatchEvent(dropEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(selectFilesSpy).toHaveBeenCalled();
         expect(filesRejectSpy).not.toHaveBeenCalled();
@@ -139,16 +149,19 @@ describe('thyFileDrop', () => {
     it('should filter accept type files', () => {
         const selectFilesSpy = spyOn(testComponent, 'selectFiles');
         testComponent.acceptType = '.doc';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const fileDropElement: HTMLElement = fileDropDebugElement.nativeElement;
         const dragenterEvent = createDragEvent('dragenter', dataTransfer, true, true);
         fileDropElement.dispatchEvent(dragenterEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(selectFilesSpy).not.toHaveBeenCalled();
         const dropEvent = createDragEvent('drop', dataTransfer, true, true);
         fileDropElement.dispatchEvent(dropEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(selectFilesSpy).not.toHaveBeenCalled();
     });
@@ -156,16 +169,19 @@ describe('thyFileDrop', () => {
     it('should support md type files', () => {
         const selectFilesSpy = spyOn(testComponent, 'selectFiles');
         testComponent.acceptType = '.md';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const fileDropElement: HTMLElement = fileDropDebugElement.nativeElement;
         const dragenterEvent = createDragEvent('dragenter', dataTransfer, true, true);
         fileDropElement.dispatchEvent(dragenterEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(selectFilesSpy).not.toHaveBeenCalled();
         const dropEvent = createDragEvent('drop', dataTransfer, true, true);
         fileDropElement.dispatchEvent(dropEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(selectFilesSpy).not.toHaveBeenCalled();
 
@@ -175,11 +191,13 @@ describe('thyFileDrop', () => {
 
         const mdDragenterEvent = createDragEvent('dragenter', mdDataTransfer, true, true);
         fileDropElement.dispatchEvent(mdDragenterEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(selectFilesSpy).not.toHaveBeenCalled();
         const mdDropEvent = createDragEvent('drop', mdDataTransfer, true, true);
         fileDropElement.dispatchEvent(mdDropEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(selectFilesSpy).toHaveBeenCalled();
@@ -189,12 +207,14 @@ describe('thyFileDrop', () => {
     it('should invoke thyFilesReject when drops files rejected', () => {
         const filesRejectSpy = spyOn(testComponent, 'filesReject');
         testComponent.acceptType = '.png';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const fileDropElement: HTMLElement = fileDropDebugElement.nativeElement;
 
         const dropEvent = createDragEvent('drop', dataTransfer, true, true);
         fileDropElement.dispatchEvent(dropEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(filesRejectSpy).toHaveBeenCalled();
         expect(filesRejectSpy).toHaveBeenCalledWith([dataTransfer.files[0]]);
@@ -203,6 +223,7 @@ describe('thyFileDrop', () => {
     it('should invoke thyFilesReject when file type is unknown("")', () => {
         const filesRejectSpy = spyOn(testComponent, 'filesReject');
         testComponent.acceptType = '.png';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const fileDropElement: HTMLElement = fileDropDebugElement.nativeElement;
@@ -213,6 +234,7 @@ describe('thyFileDrop', () => {
 
         const dropEvent = createDragEvent('drop', mdDataTransfer, true, true);
         fileDropElement.dispatchEvent(dropEvent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(filesRejectSpy).toHaveBeenCalled();
         expect(filesRejectSpy).toHaveBeenCalledWith([dataTransfer.files[0]]);

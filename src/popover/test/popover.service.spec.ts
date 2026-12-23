@@ -11,8 +11,7 @@ import {
     TemplateRef,
     ViewChild,
     ViewContainerRef,
-    inject as coreInject,
-    ChangeDetectionStrategy
+    inject as coreInject
 } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, inject, TestBed, tick } from '@angular/core/testing';
 import { Subject } from 'rxjs';
@@ -31,7 +30,6 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 @Component({
     selector: 'thy-popover-basic',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <button #trigger>Open</button>
         <ng-template #customTemplate></ng-template>
@@ -58,7 +56,6 @@ class WithViewContainerTestDirective {
             <div>template</div>
         </ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [WithViewContainerTestDirective]
 })
 class WithChildViewContainerTestComponent {
@@ -81,7 +78,6 @@ class WithChildViewContainerTestComponent {
 
 @Component({
     selector: 'thy-popover-simple-content-component',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <div class="simple-content-test">
             Hello Popover <button>Close</button>
@@ -112,7 +108,6 @@ export class PopoverSimpleContentComponent {
 
 @Component({
     selector: 'thy-popover-manual-closure-content-component',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <a class="btn" #btn1>Open1</a>
         <ng-template #template1><div class="template1">template1</div></ng-template>
@@ -139,7 +134,6 @@ export class PopoverManualClosureContentComponent {
 
 @Component({
     selector: 'thy-popover-outside-closable',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <button #outsideBtn>outside btn</button>
         <a class="btn" #openBtn>Open</a>
@@ -159,7 +153,6 @@ export class PopoverOutsideClosableComponent {
 
 @Component({
     selector: 'thy-popover-inside-closable',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <a class="btn" #openBtn>Open</a>
         <ng-template #template><div #innerContent>template</div></ng-template>
@@ -175,7 +168,6 @@ export class PopoverInsideClosableComponent {
 
 @Component({
     selector: 'thy-popover-config',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <a class="btn" #openBtn>Open</a>
         <ng-template #template><div class="template">template</div></ng-template>
@@ -223,6 +215,7 @@ describe(`thyPopover`, () => {
         expect(popoverRef.componentInstance instanceof PopoverSimpleContentComponent).toBe(true);
         expect(popoverRef.componentInstance.popoverRef).toBe(popoverRef);
 
+        viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         viewContainerFixture.detectChanges();
         assertPopoverContainer();
     }
@@ -253,6 +246,7 @@ describe(`thyPopover`, () => {
 
         beforeEach(() => {
             viewContainerFixture = TestBed.createComponent(WithChildViewContainerTestComponent);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
         });
 
@@ -276,6 +270,7 @@ describe(`thyPopover`, () => {
             const overlayRef = popover.open(viewContainerFixture.componentInstance.template, {
                 origin: viewContainerFixture.componentInstance.openTemplate
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(overlayContainerElement.textContent).toContain('template');
             assertPopoverContainer();
@@ -289,12 +284,14 @@ describe(`thyPopover`, () => {
                 origin: viewContainerFixture.componentInstance.openTemplate
             });
             tick(1000);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             tick(1000);
             let containers = overlayContainerElement.querySelectorAll(`thy-popover-container`);
             expect(containers.length).toBe(1);
             popover.closeAll();
             tick(1000);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             containers = overlayContainerElement.querySelectorAll(`thy-popover-container`);
             expect(containers.length).toBe(0);
@@ -310,6 +307,7 @@ describe(`thyPopover`, () => {
             });
 
             popover.close();
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             flush();
 
@@ -365,6 +363,7 @@ describe(`thyPopover`, () => {
             expect(overlayContainerElement.querySelectorAll('thy-popover-container').length).toBe(1);
 
             popover.ngOnDestroy();
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             flush();
 
@@ -395,6 +394,7 @@ describe(`thyPopover`, () => {
             });
 
             tick(1000);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(openedPopover.length).toEqual(1);
             expect(openedPopover[0]).toEqual(popoverRef1);
@@ -405,9 +405,11 @@ describe(`thyPopover`, () => {
             const popoverRef = popover.open(PopoverSimpleContentComponent, {
                 origin: viewContainerFixture.componentInstance.openPopoverOrigin
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             const element = getPopoverContainerElement() as HTMLElement;
             tick(1000);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(popover.getClosestPopover(element.querySelector('thy-popover-simple-content-component')!)).toBeTruthy();
         }));
@@ -416,9 +418,11 @@ describe(`thyPopover`, () => {
             const popoverRef = popover.open(PopoverSimpleContentComponent, {
                 origin: viewContainerFixture.componentInstance.openPopoverOrigin
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             const element = getPopoverContainerElement() as HTMLElement;
             tick(1000);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             element?.querySelector('thy-popover-simple-content-component')?.closest('.thy-popover-container')?.removeAttribute('id');
             // @ts-ignore
@@ -440,6 +444,7 @@ describe(`thyPopover`, () => {
                 autoAdaptive: true,
                 placement: 'top'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(containerElementRef).toBeTruthy();
             expect(containerElementRef!.nativeElement.classList.contains('thy-popover-container')).toBeTruthy();
@@ -466,6 +471,7 @@ describe(`thyPopover`, () => {
 
         beforeEach(() => {
             viewContainerFixture = TestBed.createComponent(WithChildViewContainerTestComponent);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
         });
 
@@ -483,6 +489,7 @@ describe(`thyPopover`, () => {
             template1 = instance.template1;
             template2 = instance.template2;
 
+            viewContainerFixtureManualClosure.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixtureManualClosure.detectChanges();
         });
 
@@ -496,6 +503,7 @@ describe(`thyPopover`, () => {
                 manualClosure: true
             });
 
+            viewContainerFixtureManualClosure.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixtureManualClosure.detectChanges();
             expect(overlayContainerElement.textContent).toContain('template1');
             expect(overlayContainerElement.textContent).toContain('template2');
@@ -509,6 +517,7 @@ describe(`thyPopover`, () => {
                 origin: btn2
             });
 
+            viewContainerFixtureManualClosure.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixtureManualClosure.detectChanges();
             tick(1000);
             expect(overlayContainerElement.textContent).not.toContain('template1');
@@ -519,6 +528,7 @@ describe(`thyPopover`, () => {
             popover.open(template1, {
                 origin: btn1
             });
+            viewContainerFixtureManualClosure.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixtureManualClosure.detectChanges();
             expect(overlayContainerElement.textContent).toContain('template1');
 
@@ -526,6 +536,7 @@ describe(`thyPopover`, () => {
                 origin: btn2,
                 manualClosure: true
             });
+            viewContainerFixtureManualClosure.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixtureManualClosure.detectChanges();
             tick(1000);
             expect(overlayContainerElement.textContent).not.toContain('template1');
@@ -534,6 +545,7 @@ describe(`thyPopover`, () => {
             popover.open(template1, {
                 origin: btn1
             });
+            viewContainerFixtureManualClosure.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixtureManualClosure.detectChanges();
             expect(overlayContainerElement.textContent).toContain('template1');
         }));
@@ -543,6 +555,7 @@ describe(`thyPopover`, () => {
                 origin: btn1,
                 manualClosure: true
             });
+            viewContainerFixtureManualClosure.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixtureManualClosure.detectChanges();
             expect(overlayContainerElement.textContent).toContain('template1');
 
@@ -551,6 +564,7 @@ describe(`thyPopover`, () => {
                 manualClosure: true
             });
             tick(1000);
+            viewContainerFixtureManualClosure.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixtureManualClosure.detectChanges();
             expect(overlayContainerElement.textContent).not.toContain('template1');
         }));
@@ -560,6 +574,7 @@ describe(`thyPopover`, () => {
                 origin: btn1,
                 hasBackdrop: false
             });
+            viewContainerFixtureManualClosure.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixtureManualClosure.detectChanges();
             expect(overlayContainerElement.textContent).toContain('template1');
 
@@ -568,6 +583,7 @@ describe(`thyPopover`, () => {
                 hasBackdrop: false
             });
             tick(1000);
+            viewContainerFixtureManualClosure.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixtureManualClosure.detectChanges();
             expect(overlayContainerElement.textContent).not.toContain('template1');
         }));
@@ -590,6 +606,7 @@ describe(`thyPopover`, () => {
 
         beforeEach(() => {
             outsideClosableFixture = TestBed.createComponent(PopoverOutsideClosableComponent);
+            outsideClosableFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             outsideClosableFixture.detectChanges();
             outsideClosableComponent = outsideClosableFixture.componentInstance;
         });
@@ -601,11 +618,13 @@ describe(`thyPopover`, () => {
                 outsideClosable: true
             });
 
+            outsideClosableFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             outsideClosableFixture.detectChanges();
             tick(1000);
             expect(overlayContainerElement.textContent).toContain('template');
 
             outsideClosableComponent.outsideBtn.nativeElement.click();
+            outsideClosableFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             outsideClosableFixture.detectChanges();
             tick(1000);
             expect(overlayContainerElement.textContent).not.toContain('template');
@@ -617,12 +636,14 @@ describe(`thyPopover`, () => {
                 hasBackdrop: false,
                 outsideClosable: true
             });
+            outsideClosableFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             outsideClosableFixture.detectChanges();
 
             const innerContent = document.querySelector('.thy-popover-container') as HTMLElement;
             innerContent.click();
 
             tick(1000);
+            outsideClosableFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             outsideClosableFixture.detectChanges();
             expect(overlayContainerElement.textContent).toContain('template');
         }));
@@ -645,6 +666,7 @@ describe(`thyPopover`, () => {
 
         beforeEach(() => {
             insideClosableFixture = TestBed.createComponent(PopoverInsideClosableComponent);
+            insideClosableFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             insideClosableFixture.detectChanges();
             insideClosableComponent = insideClosableFixture.componentInstance;
         });
@@ -708,6 +730,7 @@ describe(`thyPopover`, () => {
 
             beforeEach(() => {
                 popoverConfigFixture = TestBed.createComponent(PopoverConfigComponent);
+                popoverConfigFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 popoverConfigFixture.detectChanges();
                 popoverConfigComponent = popoverConfigFixture.componentInstance;
             });
@@ -786,6 +809,7 @@ describe(`thyPopover`, () => {
 
             beforeEach(() => {
                 popoverConfigFixture = TestBed.createComponent(PopoverConfigComponent);
+                popoverConfigFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 popoverConfigFixture.detectChanges();
                 popoverConfigComponent = popoverConfigFixture.componentInstance;
             });
@@ -882,6 +906,7 @@ describe(`thyPopover`, () => {
 
             beforeEach(() => {
                 popoverConfigFixture = TestBed.createComponent(PopoverConfigComponent);
+                popoverConfigFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 popoverConfigFixture.detectChanges();
                 popoverConfigComponent = popoverConfigFixture.componentInstance;
             });
@@ -927,6 +952,7 @@ describe(`thyPopover`, () => {
 
             beforeEach(() => {
                 popoverConfigFixture = TestBed.createComponent(PopoverConfigComponent);
+                popoverConfigFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 popoverConfigFixture.detectChanges();
                 popoverConfigComponent = popoverConfigFixture.componentInstance;
             });
@@ -988,6 +1014,7 @@ describe(`thyPopover`, () => {
 
             beforeEach(() => {
                 popoverConfigFixture = TestBed.createComponent(PopoverConfigComponent);
+                popoverConfigFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 popoverConfigFixture.detectChanges();
                 popoverConfigComponent = popoverConfigFixture.componentInstance;
             });

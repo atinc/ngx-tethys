@@ -1,6 +1,6 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { XhrFactory } from '@angular/common';
-import { Component, DebugElement, OnInit, ɵglobal, inject as coreInject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, OnInit, ɵglobal, inject as coreInject, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, inject, tick, waitForAsync } from '@angular/core/testing';
 import { DomSanitizer } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -17,7 +17,6 @@ let imageOnload: () => void;
 @Component({
     selector: 'thy-image-preview-test',
     template: ` <button thyButton="primary" (click)="onClick()">Preview</button> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyImageModule, ThyDialogModule]
 })
 class ImagePreviewTestComponent implements OnInit {
@@ -86,6 +85,7 @@ describe('image-preview', () => {
         debugElement = fixture.debugElement;
         formElement = debugElement.nativeElement;
         document.documentElement.requestFullscreen = jasmine.createSpy('requestFullscreen');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -114,6 +114,7 @@ describe('image-preview', () => {
     it('should create image preview when click button', () => {
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(overlayContainerElement).toBeTruthy();
         expect(overlayContainerElement.querySelector('.thy-image-preview-wrap')).toBeTruthy();
@@ -140,9 +141,11 @@ describe('image-preview', () => {
                 }
             ]
         };
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(overlayContainerElement).toBeTruthy();
         expect(overlayContainerElement.querySelector('.thy-image-preview-wrap')).toBeTruthy();
@@ -152,6 +155,7 @@ describe('image-preview', () => {
         const preview = operations[4] as HTMLElement;
 
         dispatchMouseEvent(preview, 'mouseenter');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(overlayContainerElement.textContent).toContain('查看原图');
         preview.click();
@@ -163,6 +167,7 @@ describe('image-preview', () => {
         basicTestComponent.previewConfig.zoom = 0.2;
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const previousZoom = basicTestComponent.imageRef.previewInstance.zoom;
@@ -170,6 +175,7 @@ describe('image-preview', () => {
         const operations = overlayContainerElement.querySelectorAll('.thy-actions .thy-action');
         const zoomOut = operations[0] as HTMLElement;
         dispatchMouseEvent(zoomOut, 'mouseenter');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(overlayContainerElement.textContent).toContain('缩小');
         zoomOut.click();
@@ -188,6 +194,7 @@ describe('image-preview', () => {
 
     it('should zoom in image when click zoom-in icon', () => {
         basicTestComponent.previewConfig.zoom = 2.9;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
@@ -197,6 +204,7 @@ describe('image-preview', () => {
         const operations = overlayContainerElement.querySelectorAll('.thy-actions .thy-action');
         const zoomIn = operations[1] as HTMLElement;
         dispatchMouseEvent(zoomIn, 'mouseenter');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(overlayContainerElement.textContent).toContain('放大');
         zoomIn.click();
@@ -215,6 +223,7 @@ describe('image-preview', () => {
 
     it('should set correctly zoom when click change view icon', fakeAsync(() => {
         basicTestComponent.previewConfig.zoom = 2;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
@@ -222,24 +231,29 @@ describe('image-preview', () => {
         let operations = overlayContainerElement.querySelectorAll('.thy-actions .thy-action');
         let originalSize = operations[2] as HTMLElement;
         dispatchMouseEvent(originalSize, 'mouseenter');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(200);
         expect(overlayContainerElement.textContent).toContain('原始比例');
 
         dispatchMouseEvent(originalSize, 'mouseleave');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(200);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const spy = spyOn(basicTestComponent.imageRef.previewInstance, 'calculateInsideScreen').and.callThrough();
         originalSize.click();
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         let currentZoom = basicTestComponent.imageRef.previewInstance.zoom;
         let currentImageTransform = basicTestComponent.imageRef.previewInstance.previewImageTransform;
         const fitScreen = overlayContainerElement.querySelectorAll('.thy-actions .thy-action')[2] as HTMLElement;
         expect(spy).toHaveBeenCalled();
         dispatchMouseEvent(fitScreen, 'mouseenter');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(200);
         expect(overlayContainerElement.textContent).toContain('适应屏幕');
@@ -248,8 +262,10 @@ describe('image-preview', () => {
         expect(currentImageTransform).toContain(`scale3d(1, 1, 1)`);
 
         dispatchMouseEvent(originalSize, 'mouseleave');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(200);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         fitScreen.click();
@@ -258,6 +274,7 @@ describe('image-preview', () => {
         operations = overlayContainerElement.querySelectorAll('.thy-actions .thy-action');
         originalSize = operations[2] as HTMLElement;
         dispatchMouseEvent(originalSize, 'mouseenter');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(200);
         expect(overlayContainerElement.textContent).toContain('原始比例');
@@ -267,6 +284,7 @@ describe('image-preview', () => {
     }));
 
     it('should fullscreen when click full-screen icon', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
@@ -275,6 +293,7 @@ describe('image-preview', () => {
         const operations = overlayContainerElement.querySelectorAll('.thy-actions .thy-action');
         const fullScreen = operations[3] as HTMLElement;
         dispatchMouseEvent(fullScreen, 'mouseenter');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(overlayContainerElement.textContent).toContain('全屏显示');
         fullScreen.click();
@@ -284,15 +303,18 @@ describe('image-preview', () => {
 
     it('should rotate image when click rotate icon', () => {
         basicTestComponent.previewConfig.rotate = 90;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const previousRotate = basicTestComponent.imageRef.previewInstance['rotate'];
         const operations = overlayContainerElement.querySelectorAll('.thy-actions .thy-action');
         const rotate = operations[4] as HTMLElement;
         dispatchMouseEvent(rotate, 'mouseenter');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(overlayContainerElement.textContent).toContain('旋转');
         expect(previousRotate).toBe(basicTestComponent.previewConfig.rotate);
@@ -305,9 +327,11 @@ describe('image-preview', () => {
     });
 
     it('should download image when click download icon', done => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const anchorElement = document.createElement('a');
@@ -334,9 +358,11 @@ describe('image-preview', () => {
     });
 
     it('should downloadClicked() was subscribed when click download icon', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const downloadSpy = jasmine.createSpy('download clicked');
@@ -345,6 +371,7 @@ describe('image-preview', () => {
         const operations = overlayContainerElement.querySelectorAll('.thy-actions .thy-action');
         const download = operations[5] as HTMLElement;
         dispatchMouseEvent(download, 'mouseenter');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(overlayContainerElement.textContent).toContain('下载');
         download.click();
@@ -353,10 +380,12 @@ describe('image-preview', () => {
     });
 
     it('should open new tab with origin src when click origin icon', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const operations = overlayContainerElement.querySelectorAll('.thy-actions .thy-action');
         const download = operations[6] as HTMLElement;
@@ -364,6 +393,7 @@ describe('image-preview', () => {
             return true;
         });
         dispatchMouseEvent(download, 'mouseenter');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(overlayContainerElement.textContent).toContain('查看原图');
         download.click();
@@ -373,23 +403,28 @@ describe('image-preview', () => {
     });
 
     it('should copy image link when click copy icon', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const operations = overlayContainerElement.querySelectorAll('.thy-actions .thy-action');
         const copy = operations[7] as HTMLElement;
         dispatchMouseEvent(copy, 'mouseenter');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(overlayContainerElement.textContent).toContain('复制链接');
     });
 
     it('should preview image can be switched correctly', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(overlayContainerElement).toBeTruthy();
         expect(overlayContainerElement.querySelector('.thy-image-preview-wrap') as HTMLElement).toBeTruthy();
@@ -401,23 +436,28 @@ describe('image-preview', () => {
         expect(rightSwitch).toBeTruthy();
 
         rightSwitch.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         validImageSrc(overlayContainerElement, basicTestComponent.images[1]);
 
         dispatchKeyboardEvent(formElement, 'keydown', keycodes.RIGHT_ARROW);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         validImageSrc(overlayContainerElement, basicTestComponent.images[1]);
 
         leftSwitch.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         validImageSrc(overlayContainerElement, basicTestComponent.images[0]);
 
         dispatchKeyboardEvent(formElement, 'keydown', keycodes.LEFT_ARROW);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         validImageSrc(overlayContainerElement, basicTestComponent.images[0]);
     });
 
     it('should close the preview when click backdrop', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
@@ -426,6 +466,7 @@ describe('image-preview', () => {
         const wrapper = overlayContainerElement.querySelector('.thy-image-preview-wrap')!;
         dispatchMouseEvent(wrapper, 'click', 100, 100);
         timer(300);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         flush();
         expect(overlayContainerElement.querySelector('.thy-image-preview-wrap') as HTMLElement).toBeFalsy();
@@ -444,10 +485,12 @@ describe('image-preview', () => {
             }
         ];
         basicTestComponent.previewConfig.resolveSize = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         mockXhrFactory.build();
         mockXhrFactory.mock.open('GET', basicTestComponent.images[0].src);
@@ -480,6 +523,7 @@ describe('image-preview', () => {
         basicTestComponent.previewConfig.resolveSize = true;
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         basicTestComponent.imageRef.previewInstance.resolvePreviewImage().subscribe(() => {
@@ -495,9 +539,11 @@ describe('image-preview', () => {
                 src: 'blob:http://at.pingcode.local:15000/51e61005-175f-46de-a79e-9cdc79f57801'
             }
         ];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
         button.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(basicTestComponent.images[0].objectURL).toBeTruthy();

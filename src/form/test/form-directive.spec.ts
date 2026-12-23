@@ -5,7 +5,7 @@ import { ThySelectModule } from 'ngx-tethys/select';
 import { dispatchFakeEvent, dispatchKeyboardEvent } from 'ngx-tethys/testing';
 import { keycodes } from 'ngx-tethys/util';
 
-import { Component, DebugElement, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, inject, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder, FormGroup, FormsModule, NgForm, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -22,7 +22,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 @Component({
     selector: 'app-test-basic-form',
     template: ` <form thyForm [thyLayout]="thyLayout"></form> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFormDirective, ThyLayoutModule, FormsModule]
 })
 export class TestFormBasicDirectiveComponent {
@@ -68,7 +67,6 @@ export class TestFormBasicDirectiveComponent {
             </form>
         }
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyFormModule, ThyLayoutModule, ThyButtonModule, ThyInputModule]
 })
 export class TestFormFullComponent {
@@ -142,7 +140,6 @@ export class TestFormFullComponent {
             </form>
         }
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ReactiveFormsModule, ThyFormModule, ThyLayoutModule, ThyButtonModule, ThyInputModule, ThySelectModule]
 })
 export class TestFormReactiveComponent {
@@ -196,6 +193,7 @@ describe('form basic directive', () => {
     });
 
     it('should get correct class', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formElement.classList.contains('thy-form')).toBe(true);
         expect(formElement.classList.contains('thy-form-horizontal')).toBe(true);
@@ -204,6 +202,7 @@ describe('form basic directive', () => {
     it('should get correct class when layout is horizontal, vertical or inline', () => {
         ['horizontal', 'vertical', 'inline'].forEach(layout => {
             basicTestComponent.thyLayout = layout;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(formElement.classList.contains('thy-form')).toBe(true);
             expect(formElement.classList.contains(`thy-form-${layout}`)).toBe(
@@ -245,6 +244,7 @@ describe('form directive global config', () => {
     });
 
     it('should get correct class for global layout is vertical', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formElement.classList.contains('thy-form')).toBe(true);
         expect(formElement.classList.contains('thy-form-vertical')).toBe(true);
@@ -253,6 +253,7 @@ describe('form directive global config', () => {
     it('should get correct class when layout is horizontal, vertical or inline', () => {
         ['horizontal', 'vertical', 'inline'].forEach(layout => {
             basicTestComponent.thyLayout = layout;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(formElement.classList.contains('thy-form')).toBe(true);
             expect(formElement.classList.contains(`thy-form-${layout}`)).toBe(true);
@@ -313,6 +314,7 @@ describe('form validate', () => {
     beforeEach(fakeAsync(() => {
         fixture = TestBed.createComponent(TestFormFullComponent);
         testComponent = fixture.debugElement.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         formDebugElement = fixture.debugElement.query(By.directive(ThyFormDirective));
@@ -332,12 +334,15 @@ describe('form validate', () => {
     it('should create validations success when validateOn was blur', fakeAsync(async () => {
         testComponent.loadingDone = false;
         testComponent.validateConfig.validateOn = 'blur';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent.loadingDone = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         let input;
 
         testComponent.model.age = -1;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         formElement = fixture.debugElement.query(By.directive(ThyFormDirective)).nativeElement;
@@ -346,6 +351,7 @@ describe('form validate', () => {
         assertElementInvalidError('age', `该选项输入值不能小于0`);
 
         testComponent.model.age = 1;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         formElement = fixture.debugElement.query(By.directive(ThyFormDirective)).nativeElement;
@@ -354,6 +360,7 @@ describe('form validate', () => {
         assertFormValid();
 
         testComponent.model.age = 11;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         formElement = fixture.debugElement.query(By.directive(ThyFormDirective)).nativeElement;
@@ -368,41 +375,53 @@ describe('form validate', () => {
             ...testComponent.validateConfig,
             validateOn: 'change'
         };
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent.loadingDone = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         let input;
 
         testComponent.model.age = -1;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         formElement = fixture.debugElement.query(By.directive(ThyFormDirective)).nativeElement;
         input = formElement.querySelector('[name=age]');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertElementInvalidError('age', `该选项输入值不能小于0`);
 
         testComponent.model.age = 11;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         formElement = fixture.debugElement.query(By.directive(ThyFormDirective)).nativeElement;
         input = formElement.querySelector('[name=age]');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertElementInvalidError('age', `该选项输入值不能大于10`);
 
         testComponent.model.age = 1;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         formElement = fixture.debugElement.query(By.directive(ThyFormDirective)).nativeElement;
         input = formElement.querySelector('[name=age]');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertFormValid();
     }));
 
     it('should submit success when click submit button', fakeAsync(() => {
         testComponent.model.name = 'content';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         const formSubmitSpy = spyOn(testComponent, 'submit');
@@ -414,6 +433,7 @@ describe('form validate', () => {
 
     it('should focus error element when click submit button', fakeAsync(() => {
         testComponent.model.name = '';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         dispatchFakeEvent(formSubmitDebugElement.nativeElement, 'click');
@@ -429,6 +449,7 @@ describe('form validate', () => {
 
     it('should get correct invalid message for min=0 when age=-1', fakeAsync(() => {
         testComponent.model.age = -1;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         dispatchFakeEvent(formSubmitDebugElement.nativeElement, 'click');
@@ -437,6 +458,7 @@ describe('form validate', () => {
 
     it('should get correct invalid message for max=10 when age=-1', fakeAsync(() => {
         testComponent.model.age = 11;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         dispatchFakeEvent(formSubmitDebugElement.nativeElement, 'click');
@@ -447,6 +469,7 @@ describe('form validate', () => {
         dispatchFakeEvent(formSubmitDebugElement.nativeElement, 'click');
         assertElementInvalidError('username', `user name is required`);
         testComponent.model.name = 'content';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         assertFormValid();
@@ -465,8 +488,10 @@ describe('form validate', () => {
             ...testComponent.validateConfig,
             validateOn: 'change'
         };
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent.loadingDone = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
 
@@ -488,8 +513,10 @@ describe('form validate', () => {
         assertElementInvalidError('username', `user name is required`);
 
         testComponent.model.name = 'content';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(input.parentElement!.querySelector('.invalid-feedback')).toBeFalsy();
         expect(input.classList.contains('is-invalid')).toBe(false);
@@ -498,6 +525,7 @@ describe('form validate', () => {
     it('should manual set element error message success', fakeAsync(() => {
         assertFormDefaultState();
         testComponent.model.name = 'content';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         assertFormValid();
@@ -516,6 +544,7 @@ describe('form validate', () => {
 
         it('should use global default error message', fakeAsync(() => {
             testComponent.model.description = '';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             // @ts-ignore
@@ -527,6 +556,7 @@ describe('form validate', () => {
     describe('enter keydown', () => {
         beforeEach(fakeAsync(() => {
             testComponent.model.name = 'content';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
         }));
@@ -555,6 +585,7 @@ describe('form validate', () => {
 
         it('should submit fail when keydown is enter and mode is forbidSubmit', fakeAsync(() => {
             testComponent.enterKeyMode = ThyEnterKeyMode.forbidSubmit;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const formSubmitSpy = spyOn(testComponent, 'submit');
             expect(formSubmitSpy).not.toHaveBeenCalled();
@@ -572,6 +603,7 @@ describe('form validate', () => {
 
         it('should submit success for mode is alwaysSubmit when keydown is enter and current input is TEXTAREA', fakeAsync(() => {
             testComponent.enterKeyMode = ThyEnterKeyMode.alwaysSubmit;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const formSubmitSpy = spyOn(testComponent, 'submit');
             focusTextarea();
@@ -642,6 +674,7 @@ describe('reactive form validate', () => {
     beforeEach(fakeAsync(() => {
         fixture = TestBed.createComponent(TestFormReactiveComponent);
         testComponent = fixture.debugElement.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
         formDebugElement = fixture.debugElement.query(By.directive(ThyFormDirective));
@@ -663,12 +696,15 @@ describe('reactive form validate', () => {
     it('should create validations success when validateOn was blur', fakeAsync(async () => {
         testComponent.loadingDone = false;
         testComponent.validateConfig.validateOn = 'blur';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent.loadingDone = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         let input;
 
         testComponent.formGroup.patchValue({ age: -1, username: '1' });
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         formElement = fixture.debugElement.query(By.directive(ThyFormDirective)).nativeElement;
@@ -677,6 +713,7 @@ describe('reactive form validate', () => {
         assertElementInvalidError('age', `该选项输入值不能小于0`);
 
         testComponent.formGroup.patchValue({ age: 1 });
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         formElement = fixture.debugElement.query(By.directive(ThyFormDirective)).nativeElement;
@@ -685,6 +722,7 @@ describe('reactive form validate', () => {
         assertFormValid();
 
         testComponent.formGroup.patchValue({ age: 11 });
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         formElement = fixture.debugElement.query(By.directive(ThyFormDirective)).nativeElement;
@@ -697,40 +735,51 @@ describe('reactive form validate', () => {
         testComponent.loadingDone = false;
         testComponent.validateConfig.validateOn = 'change';
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent.loadingDone = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         let input;
 
         testComponent.formGroup.patchValue({ age: -1, username: '1' });
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         formElement = fixture.debugElement.query(By.directive(ThyFormDirective)).nativeElement;
         input = formElement.querySelector('[name=age]');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertElementInvalidError('age', `该选项输入值不能小于0`);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         testComponent.formGroup.patchValue({ age: 11 });
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         formElement = fixture.debugElement.query(By.directive(ThyFormDirective)).nativeElement;
         input = formElement.querySelector('[name=age]');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertElementInvalidError('age', `该选项输入值不能大于10`);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         testComponent.formGroup.patchValue({ age: 1 });
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         formElement = fixture.debugElement.query(By.directive(ThyFormDirective)).nativeElement;
         input = formElement.querySelector('[name=age]');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertFormValid();
     }));
 
     it('should submit success when click submit button', fakeAsync(() => {
         testComponent.formGroup.patchValue({ username: '111' });
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         const formSubmitSpy = spyOn(testComponent, 'submit');
@@ -749,10 +798,13 @@ describe('reactive form validate', () => {
         dispatchFakeEvent(formSubmitDebugElement.nativeElement, 'click');
         assertElementInvalidError('username', `user name is required`);
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent.formGroup.patchValue({ username: 'test' });
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         assertFormValid();
@@ -768,6 +820,7 @@ describe('reactive form validate', () => {
     it('should manual set element error message success', fakeAsync(() => {
         assertFormDefaultState();
         testComponent.formGroup.patchValue({ username: '1' });
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         assertFormValid();
@@ -790,7 +843,6 @@ describe('reactive form validate', () => {
             </thy-form-group-footer>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyFormModule, ThyLayoutModule, ThyButtonModule, ThyInputModule]
 })
 export class TestNoFormSubmitComponent {}
@@ -811,6 +863,7 @@ describe(`enter keydown`, () => {
         TestBed.compileComponents();
         fixture = TestBed.createComponent(TestNoFormSubmitComponent);
         testComponent = fixture.debugElement.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         formDebugElement = fixture.debugElement.query(By.directive(ThyFormDirective));
@@ -824,6 +877,7 @@ describe(`enter keydown`, () => {
         usernameElement.focus();
         const directiveSubmitSpy = spyOn(formDirective, 'submit');
         dispatchKeyboardEvent(formElement, 'keydown', keycodes.ENTER);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formDirective.onSubmitSuccess).toBeUndefined();
         expect(directiveSubmitSpy).toHaveBeenCalled();

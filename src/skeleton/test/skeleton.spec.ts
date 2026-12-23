@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThySkeletonCircle, ThySkeletonRectangle, ThySkeletonModule } from 'ngx-tethys/skeleton';
@@ -13,7 +13,6 @@ import { ThySkeletonCircle, ThySkeletonRectangle, ThySkeletonModule } from 'ngx-
             </div>
         </thy-skeleton>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySkeletonModule]
 })
 class thySkeletonTestComponent {
@@ -48,6 +47,7 @@ describe('skeleton ', () => {
     });
 
     it('should set children style by parent parameter when child parameter is null', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(
@@ -76,8 +76,10 @@ describe('skeleton ', () => {
     });
 
     it('should set children style by it"s own parameter', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         skeletonComponent.circleSize = '30px';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(getComputedStyle(circleElement).getPropertyValue('width') === '30px').toBeTruthy();
     });

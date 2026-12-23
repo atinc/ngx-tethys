@@ -3,7 +3,7 @@ import { dispatchMouseEvent } from 'ngx-tethys/testing';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { registerLocaleData } from '@angular/common';
 import zh from '@angular/common/locales/zh';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, inject, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -47,6 +47,7 @@ describe('ThyRangePickerDirective', () => {
     describe('thyRangePickerDirective testing', () => {
         it('should support thyOpenChange', fakeAsync(() => {
             const thyOpenChange = spyOn(fixtureInstance, 'thyOpenChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerWrapper());
 
@@ -60,6 +61,7 @@ describe('ThyRangePickerDirective', () => {
 
         it('should support calendarChange', fakeAsync(() => {
             const thyOnCalendarChange = spyOn(fixtureInstance, 'thyOnCalendarChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerWrapper());
 
@@ -83,6 +85,7 @@ describe('ThyRangePickerDirective', () => {
 
         it('should first date is startOfDay,last date is endOfDay', fakeAsync(() => {
             const thyOnCalendarChange = spyOn(fixtureInstance, 'thyOnCalendarChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerWrapper());
 
@@ -103,8 +106,10 @@ describe('ThyRangePickerDirective', () => {
 
         it('should support thyShowShortcut', fakeAsync(() => {
             fixtureInstance.thyShowShortcut = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerWrapper());
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-picker-shortcut')).toBeTruthy();
         }));
@@ -112,8 +117,10 @@ describe('ThyRangePickerDirective', () => {
         it('should support thyShortcutPosition', fakeAsync(() => {
             fixtureInstance.thyShowShortcut = true;
             fixtureInstance.thyShortcutPosition = 'bottom';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerWrapper());
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-picker-shortcut-bottom')).toBeTruthy();
         }));
@@ -126,8 +133,10 @@ describe('ThyRangePickerDirective', () => {
                     value: [new Date('2022-01-29').getTime(), new Date('2022-02-8').getTime()]
                 }
             ];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerWrapper());
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
             expect((shortcutItems[shortcutItems.length - 1] as HTMLElement).innerText).toBe('回家那几天');
@@ -135,28 +144,36 @@ describe('ThyRangePickerDirective', () => {
 
         it('should support week mode', fakeAsync(() => {
             fixtureInstance.mode = 'week';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerWrapper());
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-week-number')).toBeTruthy();
         }));
 
         it('should support thyOnChange', fakeAsync(() => {
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerWrapper());
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const left = getFirstCell('left');
             const leftText = left.textContent.trim();
             dispatchMouseEvent(left, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const right = getFirstCell('right');
             const rightText = right.textContent.trim();
             dispatchMouseEvent(right, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnChange).toHaveBeenCalled();
             const result = (thyOnChange.calls.allArgs()[0] as ThyDateRangeEntry[])[0];
@@ -167,12 +184,15 @@ describe('ThyRangePickerDirective', () => {
         it('should support thyDateChange', fakeAsync(() => {
             fixtureInstance.thyShowShortcut = true;
             const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerWrapper());
             const shortcutItems = overlayContainerElement.querySelectorAll('.thy-calendar-picker-shortcut-item');
             dispatchMouseEvent(shortcutItems[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyDateChange).toHaveBeenCalled();
         }));
@@ -191,8 +211,10 @@ describe('ThyRangePickerDirective', () => {
 
         function dispatchClickEvent(selector: HTMLElement | HTMLInputElement): void {
             dispatchMouseEvent(selector, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }
     });
@@ -213,7 +235,6 @@ describe('ThyRangePickerDirective', () => {
             (ngModelChange)="modelValueChange($event)"
             (thyOpenChange)="thyOpenChange($event)"></thy-property-operation>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPropertyOperationModule, ThyDatePickerModule, FormsModule]
 })
 class ThyTestRangePickerComponent {

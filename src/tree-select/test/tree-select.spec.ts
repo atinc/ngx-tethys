@@ -2,16 +2,7 @@ import { dispatchFakeEvent, dispatchMouseEvent } from 'ngx-tethys/testing';
 import { of } from 'rxjs';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { Platform } from '@angular/cdk/platform';
-import {
-    ApplicationRef,
-    Component,
-    DebugElement,
-    OnInit,
-    Sanitizer,
-    SecurityContext,
-    viewChild,
-    ChangeDetectionStrategy
-} from '@angular/core';
+import { ApplicationRef, Component, DebugElement, OnInit, Sanitizer, SecurityContext, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, inject, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By, DomSanitizer } from '@angular/platform-browser';
@@ -58,7 +49,6 @@ function treeNodesExpands(nodes: ThyTreeSelectNode[]) {
                 (thyExpandStatusChange)="expandChange($event)"></thy-tree-select>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTreeSelect]
 })
 class BasicTreeSelectComponent {
@@ -199,7 +189,6 @@ class BasicTreeSelectComponent {
                 thyShowKey="title"></thy-tree-select>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTreeSelect]
 })
 class PlaceHolderTreeSelectComponent {
@@ -297,7 +286,6 @@ class PlaceHolderTreeSelectComponent {
                 [thyMultiple]="multiple"></thy-tree-select>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTreeSelect, FormsModule]
 })
 class NgModelTreeSelectComponent {
@@ -396,7 +384,6 @@ class NgModelTreeSelectComponent {
                 [thyShowSearch]="treeShowSearch"></thy-tree-select>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTreeSelect, FormsModule]
 })
 class SearchTreeSelectComponent {
@@ -463,7 +450,6 @@ class LoadStateTreeSelectComponent {
     template: `
         <thy-tree-select #treeSelect [thyTreeNodes]="mockData" [(ngModel)]="selectedValue" [thyVirtualScroll]="true"> </thy-tree-select>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTreeSelect, FormsModule]
 })
 export class VirtualScrollingTreeSelectComponent implements OnInit {
@@ -522,6 +508,7 @@ describe('ThyTreeSelect', () => {
             beforeEach(waitForAsync(() => {
                 configureThyCustomSelectTestingModule([BasicTreeSelectComponent]);
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 treeSelectDebugElement = fixture.debugElement.query(By.directive(ThyTreeSelect));
                 treeSelectElement = treeSelectDebugElement.nativeElement;
@@ -551,6 +538,7 @@ describe('ThyTreeSelect', () => {
             it('should add form-control-subtle when thyAppearance is subtle', () => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
                 fixture.componentInstance.appearance = 'subtle';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const treeSelect = fixture.debugElement.query(By.directive(ThyTreeSelect)).nativeElement as HTMLElement;
                 const formControl = treeSelect.querySelector('.form-control')!;
@@ -561,6 +549,7 @@ describe('ThyTreeSelect', () => {
             it('should add form-control-fill when thyAppearance is fill', () => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
                 fixture.componentInstance.appearance = 'fill';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const treeSelect = fixture.debugElement.query(By.directive(ThyTreeSelect)).nativeElement as HTMLElement;
                 const formControl = treeSelect.querySelector('.form-control')!;
@@ -572,6 +561,7 @@ describe('ThyTreeSelect', () => {
             it('should add form-control-ghost when thyAppearance is ghost', () => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
                 fixture.componentInstance.appearance = 'ghost';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const treeSelect = fixture.debugElement.query(By.directive(ThyTreeSelect)).nativeElement as HTMLElement;
                 const formControl = treeSelect.querySelector('.form-control')!;
@@ -581,9 +571,11 @@ describe('ThyTreeSelect', () => {
 
             it('should disabled worked', fakeAsync(() => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 const disabledNode = overlayContainerElement.querySelector('.thy-option-item');
@@ -591,6 +583,7 @@ describe('ThyTreeSelect', () => {
                 expect(disabledNode.classList.contains(`disabled`)).toBeTruthy();
                 expect(extendBtn.classList.contains('thy-icon-angle-right')).toBeTruthy();
                 extendBtn.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 expect(extendBtn.classList.contains('thy-icon-angle-down')).toBeTruthy();
@@ -600,6 +593,7 @@ describe('ThyTreeSelect', () => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
                 const event = new Event('resize');
                 window.dispatchEvent(event);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
                 const initDomWidth = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.getBoundingClientRect().width;
@@ -609,20 +603,24 @@ describe('ThyTreeSelect', () => {
 
             it('should allowClear worked in multiple', fakeAsync(() => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const touchSpy = spyOn<any>(fixture.componentInstance.treeSelect(), 'onTouchedFn');
 
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const optionNodes: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('a');
                 optionNodes[1].click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const clearElement = fixture.debugElement.nativeElement.querySelector('.select-control-clear');
                 clearElement.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(fixture.debugElement.nativeElement.querySelectorAll('.select-control-search').length).toEqual(1);
                 expect(touchSpy).not.toHaveBeenCalled();
@@ -630,46 +628,56 @@ describe('ThyTreeSelect', () => {
 
             it('should allowClear worked in single', fakeAsync(() => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 fixture.componentInstance.multiple = false;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const touchSpy = spyOn<any>(fixture.componentInstance.treeSelect(), 'onTouchedFn');
 
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const optionNodes: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('a');
                 optionNodes[1].click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const clearElement = fixture.debugElement.nativeElement.querySelector('.select-control-clear');
                 clearElement.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(touchSpy).toHaveBeenCalled();
             }));
 
             it('should close popup when click document', fakeAsync(() => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
                 const optionNodes: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('a');
                 optionNodes[1].click();
                 document.body.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(fixture.componentInstance.treeSelect().expandTreeSelectOptions()).toBeFalsy();
             }));
 
             it('should change expandStatus when thyExpandStatusChange is dispatched', fakeAsync(() => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
@@ -678,19 +686,23 @@ describe('ThyTreeSelect', () => {
                 const optionNodes: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('a');
                 optionNodes[1].click();
                 document.body.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(fixture.componentInstance.expandStatus).toBeFalsy();
             }));
 
             it('should do not open popup when disable', () => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 fixture.componentInstance.disable = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(overlayContainerElement.querySelectorAll('a').length).toEqual(0);
@@ -699,10 +711,12 @@ describe('ThyTreeSelect', () => {
             it('should call onFocus methods when focus', fakeAsync(() => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
                 const treeSelectDebugElement = fixture.debugElement.query(By.directive(ThyTreeSelect));
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const focusSpy = spyOn(fixture.componentInstance.treeComponent(), 'onFocus').and.callThrough();
 
                 dispatchFakeEvent(treeSelectDebugElement.nativeElement, 'focus');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(focusSpy).toHaveBeenCalled();
@@ -710,12 +724,14 @@ describe('ThyTreeSelect', () => {
 
             it('should call blur and not call onTouchFn when blur', fakeAsync(() => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const blurSpy = spyOn<any>(fixture.componentInstance.treeComponent(), 'onTouchedFn');
                 const trigger = fixture.debugElement.query(By.css('.select-control-search input')).nativeElement;
                 fixture.componentInstance.treeComponent().onBlur({ relatedTarget: trigger } as FocusEvent);
 
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(blurSpy).not.toHaveBeenCalled();
@@ -723,32 +739,40 @@ describe('ThyTreeSelect', () => {
 
             it('should call onTouchFn when value change in single mode', fakeAsync(() => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 fixture.componentInstance.multiple = false;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const blurSpy = spyOn<any>(fixture.componentInstance.treeComponent(), 'onTouchedFn');
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 const optionNodes: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('.thy-option-item');
                 optionNodes[3].click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(blurSpy).toHaveBeenCalled();
             }));
 
             it('should not call onTouchFn when value change in multiple mode', fakeAsync(() => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 fixture.componentInstance.multiple = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const blurSpy = spyOn<any>(fixture.componentInstance.treeComponent(), 'onTouchedFn');
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 const optionNodes: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('.thy-option-item');
                 dispatchFakeEvent(optionNodes[3], 'click');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(blurSpy).not.toHaveBeenCalled();
             }));
@@ -761,6 +785,7 @@ describe('ThyTreeSelect', () => {
 
             it('should show default placeholder', fakeAsync(() => {
                 const fixture = TestBed.createComponent(PlaceHolderTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const treeSelectShowNode = fixture.debugElement.query(By.css('.text-placeholder')).nativeElement;
@@ -771,6 +796,7 @@ describe('ThyTreeSelect', () => {
                 const fixture = TestBed.createComponent(PlaceHolderTreeSelectComponent);
                 fixture.componentInstance.multiple = true;
                 fixture.componentInstance.thyPlaceholder = 'this is a multiple placeholder';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const placeholderWrapper = fixture.debugElement.query(By.css('.text-placeholder')).nativeElement;
@@ -785,16 +811,20 @@ describe('ThyTreeSelect', () => {
 
             it('should select item with single when item is clicked', fakeAsync(() => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 fixture.componentInstance.multiple = false;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
                 const optionNodes: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('a');
                 optionNodes[1].click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const multipleWrapper = fixture.debugElement.query(By.css('.select-control-rendered')).nativeElement;
                 expect(multipleWrapper.textContent).toContain('root2');
@@ -802,15 +832,18 @@ describe('ThyTreeSelect', () => {
 
             it('should select item with multiple when item is clicked', fakeAsync(() => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
                 const optionNodes: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('a');
 
                 optionNodes[1].click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 expect(
@@ -819,11 +852,13 @@ describe('ThyTreeSelect', () => {
                 ).toEqual(2);
 
                 optionNodes[1].click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 expect(fixture.debugElement.nativeElement.querySelectorAll('.select-control-search').length).toEqual(1);
 
                 optionNodes[1].click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 expect(
@@ -836,24 +871,29 @@ describe('ThyTreeSelect', () => {
 
                 const multipleItem = fixture.debugElement.nativeElement.querySelector('.thy-flex-item thy-icon');
                 multipleItem.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(fixture.debugElement.nativeElement.querySelectorAll('.select-control-search').length).toEqual(1);
             }));
 
             it('should hiddenKey and disableKey worked', fakeAsync(() => {
                 const fixture = TestBed.createComponent(BasicTreeSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
                 fixture.componentInstance.hiddenKey = '';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const optionNodes: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('a');
                 expect(optionNodes.length).toBe(5);
 
                 fixture.componentInstance.disableKey = '';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(optionNodes[0].classList.contains('disabled')).toBeTruthy();
             }));
@@ -865,14 +905,17 @@ describe('ThyTreeSelect', () => {
 
         it('show selected text when set ngModel ', fakeAsync(() => {
             const fixture = TestBed.createComponent(NgModelTreeSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.treeSelect().selectedNode()).toBe(null);
             const treeSelectShowNode = fixture.debugElement.query(By.css('.select-control-rendered')).nativeElement;
 
             fixture.componentInstance.objSelectedValue = fixture.componentInstance.nodes[fixture.componentInstance.nodes.length - 1];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.treeSelect().selectedNode()).toBe(
@@ -881,8 +924,10 @@ describe('ThyTreeSelect', () => {
             expect(treeSelectShowNode.textContent).toContain('root6');
 
             fixture.componentInstance.objSelectedValue = '04';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeSelectShowNode.textContent).toContain('root4');
         }));
@@ -890,6 +935,7 @@ describe('ThyTreeSelect', () => {
         it('show selected text with multiple when set ngModel ', fakeAsync(() => {
             const fixture = TestBed.createComponent(NgModelTreeSelectComponent);
             fixture.componentInstance.multiple = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.treeSelect().selectedNodes().length).toBe(0);
@@ -898,8 +944,10 @@ describe('ThyTreeSelect', () => {
                 fixture.componentInstance.nodes.length - 2,
                 fixture.componentInstance.nodes.length
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.treeSelect().selectedNodes().length).toBe(2);
@@ -908,8 +956,10 @@ describe('ThyTreeSelect', () => {
             expect(multipleWrapper.textContent).toContain('root6');
 
             fixture.componentInstance.objSelectedValue = ['04', '03'];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(multipleWrapper.textContent).toContain('root4');
             expect(multipleWrapper.textContent).toContain('root3');
@@ -918,15 +968,18 @@ describe('ThyTreeSelect', () => {
         it('should dispatch model change once when remove selected node at multiple', fakeAsync(() => {
             const fixture = TestBed.createComponent(NgModelTreeSelectComponent);
             fixture.componentInstance.multiple = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
             const optionNodes: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('.thy-option-item');
             optionNodes[0].click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.treeSelectChange).toHaveBeenCalledTimes(1);
@@ -936,6 +989,7 @@ describe('ThyTreeSelect', () => {
             fixture.componentInstance.treeSelectChange = changeSpy;
 
             optionNodes[0].click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(changeSpy).toHaveBeenCalledTimes(1);
             expect(fixture.componentInstance.treeSelect().selectedNodes().length).toBe(0);
@@ -946,6 +1000,7 @@ describe('ThyTreeSelect', () => {
         beforeEach(waitForAsync(() => configureThyCustomSelectTestingModule([SearchTreeSelectComponent])));
         it('show search input when set thyShowSearch is true', fakeAsync(() => {
             const fixture = TestBed.createComponent(SearchTreeSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.debugElement.nativeElement.querySelector('input')).toBeTruthy();
 
@@ -953,6 +1008,7 @@ describe('ThyTreeSelect', () => {
             const trigger = fixture.debugElement.query(By.css('.select-control-search input')).nativeElement;
             dispatchFakeEvent(trigger, 'blur');
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(touchSpy).toHaveBeenCalled();
@@ -961,11 +1017,14 @@ describe('ThyTreeSelect', () => {
         it('should show filter trees when has search text', fakeAsync(() => {
             const fixture = TestBed.createComponent(SearchTreeSelectComponent);
             const componentInstance: SearchTreeSelectComponent = fixture.debugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const filterNodes = filterTreeData(componentInstance.treeSelect().thyTreeNodes(), '2-1', 'name');
             componentInstance.treeSelect().searchValue('2-1 ');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(200);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeNodesExpands(componentInstance.treeSelect().treeNodes()).length).toEqual(treeNodesExpands(filterNodes).length);
         }));
@@ -976,9 +1035,11 @@ describe('ThyTreeSelect', () => {
 
         it('should exec thyOnSearch when thyServerSearch is true', fakeAsync(() => {
             const fixture = TestBed.createComponent(ServerSearchTreeSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const spy = fixture.componentInstance.thyOnSearch;
             fixture.componentInstance.treeSelect().searchValue('2-1');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spy).toHaveBeenCalledWith('2-1');
         }));
@@ -986,8 +1047,10 @@ describe('ThyTreeSelect', () => {
         it('should not filter trees locally when thyServerSearch is true', fakeAsync(() => {
             const fixture = TestBed.createComponent(ServerSearchTreeSelectComponent);
             const componentInstance = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             componentInstance.treeSelect().searchValue('2-1');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(componentInstance.treeSelect().treeNodes().length).toEqual(componentInstance.treeSelect().thyTreeNodes().length);
         }));
@@ -998,10 +1061,13 @@ describe('ThyTreeSelect', () => {
 
         it('should show loading when thyLoadState is false and tree nodes is empty', fakeAsync(() => {
             const fixture = TestBed.createComponent(LoadStateTreeSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.componentInstance.treeSelect().openSelectPop();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.querySelector('thy-loading')).toBeTruthy();
             expect(overlayContainerElement.querySelector('thy-empty')).toBeFalsy();
@@ -1010,10 +1076,13 @@ describe('ThyTreeSelect', () => {
         it('should show empty when thyLoadState is true and tree nodes is empty', fakeAsync(() => {
             const fixture = TestBed.createComponent(LoadStateTreeSelectComponent);
             fixture.componentInstance.loadState = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.componentInstance.treeSelect().openSelectPop();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.querySelector('thy-empty')).toBeTruthy();
         }));
@@ -1028,8 +1097,10 @@ describe('ThyTreeSelect', () => {
             configureThyCustomSelectTestingModule([VirtualScrollingTreeSelectComponent]);
             fixture = TestBed.createComponent(VirtualScrollingTreeSelectComponent);
             component = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             treeSelectElement = fixture.debugElement.query(By.directive(ThyTreeSelect)).nativeElement;
@@ -1042,8 +1113,10 @@ describe('ThyTreeSelect', () => {
         it('should call buildFlattenTreeNodes when thyTreeNodes changed', fakeAsync(() => {
             const buildVirtualTreeNodesSpy = spyOn<any>(fixture.componentInstance.treeSelect(), 'buildFlattenTreeNodes');
             fixture.componentInstance.mockData = moreOptionTreeSelectData;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(buildVirtualTreeNodesSpy).toHaveBeenCalled();
         }));
@@ -1051,26 +1124,32 @@ describe('ThyTreeSelect', () => {
         it('should load part of tree nodes', fakeAsync(() => {
             const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const optionNodes: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('a');
             expect(optionNodes.length).toBe(12);
         }));
 
         it('should scrolling tree nodes', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const wrap = document.querySelector('.cdk-virtual-scroll-content-wrapper');
             dispatchFakeEvent(wrap, 'scroll');
 
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const optionNodes: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('a');
             expect(optionNodes.length).toBe(12);

@@ -1,6 +1,6 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, inject, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -43,13 +43,16 @@ describe('ThyQuarterPickerComponent', () => {
 
     describe('general api testing', () => {
         it('should open by click and close by at outside', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(getPickerContainer()).not.toBeNull();
 
             dispatchMouseEvent(queryFromOverlay('.cdk-overlay-backdrop'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerContainer()).toBeNull();
         }));
@@ -59,17 +62,20 @@ describe('ThyQuarterPickerComponent', () => {
             const date = new Date();
             fixtureInstance.thyValue = date;
             fixtureInstance.thyAllowClear = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.query(clearBtnSelector)).toBeFalsy();
 
             fixtureInstance.thyAllowClear = true;
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.thyValue).toBe(date);
             expect(debugElement.query(clearBtnSelector)).toBeDefined();
 
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
             debugElement.query(clearBtnSelector).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.thyValue).toBeNull();
             expect(thyOnChange).toHaveBeenCalledWith(null);
@@ -82,29 +88,38 @@ describe('ThyQuarterPickerComponent', () => {
             fixtureInstance.thyValue = new Date();
 
             fixtureInstance.thyDisabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.query(By.css('thy-picker .thy-input-disabled'))).toBeDefined();
 
             fixtureInstance.thyDisabled = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.query(By.css('.thy-picker .thy-input-disabled'))).toBeNull();
         }));
 
         it('should support thyDisabledDate', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyValue = new Date('2023-2-11'); // Q1
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyDisabledDate = (date: Date) => {
                 return date > new Date('2023-3-1');
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const allDisabledCells = queryFromOverlay('.thy-calendar-quarter-panel-cell-disabled');
             expect(allDisabledCells.textContent).toContain('Q2');
@@ -113,11 +128,13 @@ describe('ThyQuarterPickerComponent', () => {
 
         it('should make a quarter with some enabled days selectable (not fully disabled)', fakeAsync(() => {
             fixtureInstance.thyValue = new Date('2023-2-11'); // Q1
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             // 2023-03-01 之后禁用，Q1 内（如 2023-01-01）仍有可选日，因此 Q1 可选；Q2 起整季禁用
             fixtureInstance.thyDisabledDate = (date: Date) => {
                 return date > new Date('2023-3-1');
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             const q1Cell = getQuarterCell('Q1');
@@ -133,12 +150,15 @@ describe('ThyQuarterPickerComponent', () => {
             fixtureInstance.thyDisabledDate = (date: Date) => {
                 return date > new Date('2023-7-10');
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
             openPickerByClickTrigger();
             dispatchMouseEvent(getQuarterCell('Q3'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnChange).toHaveBeenCalled();
             // 期望收敛到季内首个可选日 2023-07-10
@@ -151,23 +171,29 @@ describe('ThyQuarterPickerComponent', () => {
 
         it('should support thyPlaceholder', () => {
             const featureKey = (fixtureInstance.thyPlaceholder = 'TEST_PLACEHOLDER');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerTrigger().getAttribute('placeholder')).toBe(featureKey);
         });
 
         it('should support modelValueChange', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyValue = new Date('2018-11-1');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
 
             const cell = getFirstQuarterCell(); // Use the first cell
             const cellText = 1;
             dispatchMouseEvent(cell, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnChange).toHaveBeenCalled();
             const result = (thyOnChange.calls.allArgs()[0] as Date[])[0];
@@ -176,12 +202,15 @@ describe('ThyQuarterPickerComponent', () => {
 
         it('should support thyDateChange', fakeAsync(() => {
             const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             const cell = getFirstQuarterCell();
             dispatchMouseEvent(cell, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyDateChange).toHaveBeenCalled();
         }));
@@ -190,71 +219,94 @@ describe('ThyQuarterPickerComponent', () => {
     describe('panel switch and move forward/afterward', () => {
         it('should support year panel changes', fakeAsync(() => {
             fixtureInstance.thyValue = new Date('2023-11');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             // Click year select to show year panel
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-month-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-year')).toBeDefined();
             expect(queryFromOverlay('.thy-calendar-year-btn').textContent).toContain('2020');
             expect(queryFromOverlay('.thy-calendar-year-btn').textContent).toContain('2029');
             // Goto previous year
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-prev-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-year-btn').textContent).toContain('2010');
             expect(queryFromOverlay('.thy-calendar-year-btn').textContent).toContain('2019');
             // Goto next year * 2
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-next-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-next-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-year-btn').textContent).toContain('2030');
             expect(queryFromOverlay('.thy-calendar-year-btn').textContent).toContain('2039');
         }));
 
         it('should support decade panel changes', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyValue = new Date('2023-12-11');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             // Click to show decade panel
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-month-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(queryFromOverlay('.thy-calendar-decade')).toBeDefined();
             // Goto previous decade
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-prev-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-decade-btn').textContent).toContain('1900');
             expect(queryFromOverlay('.thy-calendar-decade-btn').textContent).toContain('1999');
             // Goto next decade * 2
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-next-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-next-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(queryFromOverlay('.thy-calendar-decade-btn').textContent).toContain('2100');
             expect(queryFromOverlay('.thy-calendar-decade-btn').textContent).toContain('2199');
@@ -262,19 +314,25 @@ describe('ThyQuarterPickerComponent', () => {
 
         it('should set correct cell selected', fakeAsync(() => {
             fixtureInstance.thyValue = new Date('2023-12-12');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
             expect(getSelectedQuarterCell().textContent.trim()).toBe('Q4');
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-next-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getSelectedQuarterCell()).toBeNull();
             dispatchMouseEvent(queryFromOverlay('.thy-calendar-prev-year-btn'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getSelectedQuarterCell().textContent.trim()).toBe('Q4');
         }));
@@ -303,8 +361,10 @@ describe('ThyQuarterPickerComponent', () => {
 
     function openPickerByClickTrigger(): void {
         dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     }
 
@@ -335,7 +395,6 @@ describe('ThyQuarterPickerComponent', () => {
             [thyPlaceholder]="thyPlaceholder">
         </thy-quarter-picker>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDatePickerModule, FormsModule]
 })
 class TestQuarterPickerComponent {

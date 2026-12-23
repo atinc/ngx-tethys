@@ -1,4 +1,4 @@
-import { ApplicationRef, Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { ApplicationRef, Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { dispatchEvent, dispatchFakeEvent } from 'ngx-tethys/testing';
@@ -10,7 +10,6 @@ import { ThySharedModule } from 'ngx-tethys/shared';
             <div class="child-container" thyStopPropagation></div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveTrueViewComponent {
@@ -23,7 +22,6 @@ class ThyStopPropagationDirectiveTrueViewComponent {
             <div class="child-container" [thyStopPropagation]></div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveTrueComponent {
@@ -36,7 +34,6 @@ class ThyStopPropagationDirectiveTrueComponent {
             <div class="child-container" [thyStopPropagation]="true"></div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveBooleanTrueComponent {
@@ -49,7 +46,6 @@ class ThyStopPropagationDirectiveBooleanTrueComponent {
             <div class="child-container" [thyStopPropagation]="'true'"></div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveStringTrueComponent {
@@ -62,7 +58,6 @@ class ThyStopPropagationDirectiveStringTrueComponent {
             <div class="child-container" [thyStopPropagation]="false"></div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveFalseComponent {
@@ -75,7 +70,6 @@ class ThyStopPropagationDirectiveFalseComponent {
             <div class="child-container" thyStopPropagation="false"></div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveFalseViewComponent {
@@ -88,7 +82,6 @@ class ThyStopPropagationDirectiveFalseViewComponent {
             <div class="child-container" [thyStopPropagation]="'hover'"></div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveEventComponent {
@@ -101,7 +94,6 @@ class ThyStopPropagationDirectiveEventComponent {
             <div class="child-container" [thyStopPropagation]="'mouseover'"></div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveValueIsEventNameComponent {
@@ -115,7 +107,6 @@ class ThyStopPropagationDirectiveValueIsEventNameComponent {
             <div class="child-container" [thyStopPropagation]="isStopPropagation"></div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveValueIsUndefinedComponent {
@@ -129,7 +120,6 @@ class ThyStopPropagationDirectiveValueIsUndefinedComponent {
             <div class="child-container" [thyStopPropagation]="stopPropagation"></div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveWithDynamicBindingComponent {
@@ -153,11 +143,13 @@ describe('thy-stop-propagation', () => {
             fixture = TestBed.createComponent(ThyStopPropagationDirectiveTrueViewComponent);
             fixtureInstance = fixture.componentInstance;
             childElement = fixture.debugElement.query(By.css('.child-container'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should stop propagation when thyStopPropagation is not false', () => {
             childElement.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.parentClick).toHaveBeenCalledTimes(0);
         });
@@ -177,11 +169,13 @@ describe('thy-stop-propagation', () => {
             fixture = TestBed.createComponent(ThyStopPropagationDirectiveTrueComponent);
             fixtureInstance = fixture.componentInstance;
             childElement = fixture.debugElement.query(By.css('.child-container'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should stop propagation when thyStopPropagation is not false', () => {
             childElement.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.parentClick).toHaveBeenCalledTimes(0);
         });
@@ -201,11 +195,13 @@ describe('thy-stop-propagation', () => {
             fixture = TestBed.createComponent(ThyStopPropagationDirectiveStringTrueComponent);
             fixtureInstance = fixture.componentInstance;
             childElement = fixture.debugElement.query(By.css('.child-container'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should stop propagation when value is string true', () => {
             childElement.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.parentClick).toHaveBeenCalledTimes(0);
         });
@@ -225,11 +221,13 @@ describe('thy-stop-propagation', () => {
             fixture = TestBed.createComponent(ThyStopPropagationDirectiveBooleanTrueComponent);
             fixtureInstance = fixture.componentInstance;
             childElement = fixture.debugElement.query(By.css('.child-container'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should stop propagation when value is boolean true', () => {
             childElement.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.parentClick).toHaveBeenCalledTimes(0);
         });
@@ -249,11 +247,13 @@ describe('thy-stop-propagation', () => {
             fixture = TestBed.createComponent(ThyStopPropagationDirectiveFalseComponent);
             fixtureInstance = fixture.componentInstance;
             childElement = fixture.debugElement.query(By.css('.child-container'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should propagation when thyStopPropagation is false', () => {
             childElement.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.parentClick).toHaveBeenCalledTimes(1);
         });
@@ -273,11 +273,13 @@ describe('thy-stop-propagation', () => {
             fixture = TestBed.createComponent(ThyStopPropagationDirectiveFalseViewComponent);
             fixtureInstance = fixture.componentInstance;
             childElement = fixture.debugElement.query(By.css('.child-container'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should propagation when thyStopPropagation is false', () => {
             childElement.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.parentClick).toHaveBeenCalledTimes(1);
         });
@@ -297,11 +299,13 @@ describe('thy-stop-propagation', () => {
             fixture = TestBed.createComponent(ThyStopPropagationDirectiveEventComponent);
             fixtureInstance = fixture.componentInstance;
             childElement = fixture.debugElement.query(By.css('.child-container'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should stop propagation when hover', () => {
             childElement.nativeElement.thyTriggerAction = 'hover';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.parentClick).toHaveBeenCalledTimes(0);
         });
@@ -321,17 +325,20 @@ describe('thy-stop-propagation', () => {
             fixture = TestBed.createComponent(ThyStopPropagationDirectiveValueIsEventNameComponent);
             fixtureInstance = fixture.componentInstance;
             childElement = fixture.debugElement.query(By.css('.child-container'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should stop propagation for mouseover event when value is mouseover', () => {
             dispatchFakeEvent(childElement.nativeElement, 'mouseover', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.parentMouseOver).toHaveBeenCalledTimes(0);
         });
 
         it('should not stop propagation for click event when value is mouseover', () => {
             childElement.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.parentClick).toHaveBeenCalledTimes(1);
         });
@@ -351,11 +358,13 @@ describe('thy-stop-propagation', () => {
             fixture = TestBed.createComponent(ThyStopPropagationDirectiveValueIsUndefinedComponent);
             fixtureInstance = fixture.componentInstance;
             childElement = fixture.debugElement.query(By.css('.child-container'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should stop propagation when value is undefined', () => {
             childElement.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.parentClick).toHaveBeenCalledTimes(0);
         });
@@ -375,17 +384,20 @@ describe('thy-stop-propagation', () => {
             fixture = TestBed.createComponent(ThyStopPropagationDirectiveWithDynamicBindingComponent);
             fixtureInstance = fixture.componentInstance;
             childElement = fixture.debugElement.query(By.css('.child-container'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should respect dynamic binding', () => {
             fixtureInstance.stopPropagation = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             childElement.nativeElement.click();
             expect(fixtureInstance.parentClick).toHaveBeenCalledTimes(1);
 
             fixtureInstance.stopPropagation = 'mouseover';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const mouseoverEvent = new Event('mouseover');
@@ -396,6 +408,7 @@ describe('thy-stop-propagation', () => {
             expect(fixtureInstance.parentMouseover).not.toHaveBeenCalled();
 
             fixtureInstance.stopPropagation = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             childElement.nativeElement.click();

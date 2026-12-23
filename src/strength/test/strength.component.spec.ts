@@ -1,5 +1,5 @@
 import { ThyButtonModule } from 'ngx-tethys/button';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -8,7 +8,6 @@ import { ThyStrength, ThyStrengthModule } from 'ngx-tethys/strength';
 @Component({
     selector: 'thy-strength-basic-test',
     template: ` <thy-strength [(ngModel)]="value"></thy-strength> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyStrengthModule, FormsModule, ThyButtonModule]
 })
 class StrengthBasicTestComponent {
@@ -40,8 +39,10 @@ describe('Strength basic component', () => {
 
     it('should have correct class when ngModel value change', fakeAsync(() => {
         testStrengthBasicComponent.value = 4;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(strengthBasicElement.children[0].children[0].classList.contains('strength-text-highest')).toBe(true);
         expect(strengthBasicElement.children[1].classList.contains('strength-level-highest')).toBe(true);
@@ -59,7 +60,6 @@ describe('Strength basic component', () => {
             [averageKey]="text[currentTextType].averageKey"
             [lowKey]="text[currentTextType].lowKey"></thy-strength>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyStrengthModule, FormsModule, ThyButtonModule]
 })
 class StrengthTestComponent {
@@ -110,8 +110,10 @@ describe('Strength component', () => {
         testStrengthComponent.strength = 3;
         const changeSpy = spyOn(strengthDebugComponent.componentInstance, '_onChange');
         const touchSpy = spyOn(strengthDebugComponent.componentInstance, '_onTouched');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect((strengthElement.children[0] as HTMLElement).innerText).toBe('评分 🌟🌟🌟');
         expect(strengthElement.children[0].children[0].classList.contains('strength-text-high')).toBe(true);
@@ -122,8 +124,10 @@ describe('Strength component', () => {
 
     it('should have correct class when change type', fakeAsync(() => {
         testStrengthComponent.currentTextType = 'default';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect((strengthElement.children[0] as HTMLElement).innerText).toBe('密码强度 中');
         expect(strengthElement.children[0].children[0].classList.contains('strength-text-average')).toBe(true);

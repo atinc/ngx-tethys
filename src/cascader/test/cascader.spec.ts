@@ -3,7 +3,7 @@ import { Platform } from '@angular/cdk/platform';
 import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import zh from '@angular/common/locales/zh';
-import { ChangeDetectionStrategy, Component, DebugElement, ViewChild } from '@angular/core';
+import { Component, DebugElement, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, ComponentFixtureAutoDetect, TestBed, fakeAsync, flush, inject, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -358,7 +358,6 @@ const customLabelPropertyOptions = [
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, OverlayModule, ThyCascaderModule, ThyFlexibleTextModule, ThyIconModule]
 })
 class CascaderBasicComponent {
@@ -435,7 +434,6 @@ class CascaderBasicComponent {
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, OverlayModule, ThyCascaderModule, ThyFlexibleTextModule, ThyIconModule]
 })
 class CascaderLoadComponent {
@@ -505,7 +503,6 @@ class CascaderLoadComponent {
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, OverlayModule, ThyCascaderModule, ThyFlexibleTextModule, ThyIconModule]
 })
 class CascaderTemplateComponent {
@@ -548,7 +545,6 @@ class CascaderTemplateComponent {
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, OverlayModule, ThyCascaderModule, ThyFlexibleTextModule, ThyIconModule]
 })
 class CascaderMultipleComponent {
@@ -613,7 +609,6 @@ class CascaderMultipleComponent {
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, OverlayModule, ThyCascaderModule, ThyFlexibleTextModule, ThyIconModule]
 })
 class CascaderCustomLabelPropertyComponent {
@@ -675,6 +670,7 @@ describe('thy-cascader', () => {
 
         it('should clear', async () => {
             component.curVal = 'zhejiang';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             component.changeValue$
@@ -686,6 +682,7 @@ describe('thy-cascader', () => {
             const el = debugElement.query(By.css('.select-control-clear'));
             dispatchFakeEvent(el.nativeElement, 'click', true);
             expect(el).toBeTruthy();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -693,6 +690,7 @@ describe('thy-cascader', () => {
             component.curVal = null;
             component.placeholder = 'test-change';
             const el = debugElement.query(By.css('.text-placeholder'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(el.nativeElement.innerText).toBe(component.placeholder);
         });
@@ -702,8 +700,10 @@ describe('thy-cascader', () => {
             const el = debugElement.query(By.css(`.thy-cascader-picker-open`));
             expect(el).toBeTruthy();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const menu = debugElement.query(By.css('.thy-cascader-menu')).nativeElement;
             expect(menu.classList.contains(component.columnClassName)).toBe(true);
@@ -715,8 +715,10 @@ describe('thy-cascader', () => {
             const el = debugElement.query(By.css(`.thy-cascader-picker-open`));
             expect(el).toBeTruthy();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const loading = debugElement.query(By.css('thy-loading'));
             expect(loading.nativeElement).not.toBeNull();
@@ -727,8 +729,10 @@ describe('thy-cascader', () => {
             const el = debugElement.query(By.css(`.thy-cascader-picker-open`));
             expect(el).toBeTruthy();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const ul = debugElement.query(By.css('ul')).nativeElement;
             expect(ul.style.width).toEqual('140px');
@@ -740,8 +744,10 @@ describe('thy-cascader', () => {
             const el = debugElement.query(By.css(`.thy-cascader-picker-open`));
             expect(el).toBeTruthy();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const ul = debugElement.query(By.css('ul')).nativeElement;
             expect(ul.style.width).toEqual('150px');
@@ -749,6 +755,7 @@ describe('thy-cascader', () => {
 
         it('should not click open when thyDisabled is true', fakeAsync(() => {
             component.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const cascaderEle = debugElement.query(By.css(`.thy-cascader-picker`));
             expect(cascaderEle).toBeTruthy();
@@ -759,6 +766,7 @@ describe('thy-cascader', () => {
         }));
 
         it('should use outline appearance by default', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const formControl = debugElement.query(By.css('.form-control')).nativeElement;
             expect(formControl.classList.contains('form-control-subtle')).toBe(false);
@@ -767,6 +775,7 @@ describe('thy-cascader', () => {
 
         it('should add form-control-subtle when thyAppearance is subtle', () => {
             component.appearance = 'subtle';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const formControl = debugElement.query(By.css('.form-control')).nativeElement;
             expect(formControl.classList.contains('form-control-subtle')).toBe(true);
@@ -775,6 +784,7 @@ describe('thy-cascader', () => {
 
         it('should add form-control-fill when thyAppearance is fill', () => {
             component.appearance = 'fill';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const formControl = debugElement.query(By.css('.form-control')).nativeElement;
             expect(formControl.classList.contains('form-control-fill')).toBe(true);
@@ -784,6 +794,7 @@ describe('thy-cascader', () => {
 
         it('should add form-control-ghost when thyAppearance is ghost', () => {
             component.appearance = 'ghost';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const formControl = debugElement.query(By.css('.form-control')).nativeElement;
             expect(formControl.classList.contains('form-control-ghost')).toBe(true);
@@ -795,8 +806,10 @@ describe('thy-cascader', () => {
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
             const el = debugElement.query(By.css(`.thy-cascader-picker-open`));
             expect(el).toBeTruthy();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             component.changeValue$.pipe(take(1)).subscribe(e => {
                 expect(e).toEqual(selectedVal);
@@ -805,8 +818,10 @@ describe('thy-cascader', () => {
             selectedVal.forEach((text, index) => {
                 const currentItem = debugElement.queryAll(By.css(`ul li`)).find(item => item.nativeElement.innerText.includes(text))!;
                 dispatchFakeEvent(currentItem.nativeElement, 'click', true);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             });
         }));
@@ -814,26 +829,32 @@ describe('thy-cascader', () => {
         it('should hover item', fakeAsync(() => {
             component.curVal = null;
             component.thyExpandTriggerAction = 'hover';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             // component.curVal=['zhejiang','hangzhou'];
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
             const el = debugElement.query(By.css(`.thy-cascader-picker-open`));
             expect(el).toBeTruthy();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.queryAll(By.css(`ul li`)).length).toBe(customerOptions.length);
             const li = debugElement.query(By.css(`ul li`));
             dispatchFakeEvent(li.nativeElement, 'mouseover', true);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.queryAll(By.css(`ul li`)).length).toBe(customerOptions.length + 1);
         }));
 
         it('should hover open', () => {
             component.thyTriggerAction = 'hover';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'mouseenter', true);
             const el = debugElement.query(By.css(`.thy-cascader-picker-open`));
@@ -842,42 +863,52 @@ describe('thy-cascader', () => {
 
         it('should select one', fakeAsync(() => {
             component.thyChangeOnSelect = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
             const el = debugElement.query(By.css(`.thy-cascader-picker-open`));
             expect(el).toBeTruthy();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             component.changeValue$.pipe(take(1)).subscribe(value => {
                 expect(value.length).toBe(1);
             });
             dispatchFakeEvent(debugElement.queryAll(By.css(`ul li`))[1].nativeElement, 'mouseover', true);
             dispatchFakeEvent(debugElement.queryAll(By.css(`ul li`))[1].nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }));
 
         it('should select one when click radio and isOnlySelectLeaf is false', fakeAsync(() => {
             component.thyChangeOnSelect = true;
             component.isOnlySelectLeaf = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
             const el = debugElement.query(By.css(`.thy-cascader-picker-open`));
             expect(el).toBeTruthy();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             component.changeValue$.pipe(take(1)).subscribe(value => {
                 expect(value.length).toBe(1);
             });
             debugElement.query(By.css('label')).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }));
 
         it('should support thyHasBackdrop to be true', fakeAsync(() => {
             component.hasBackdrop = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchFakeEvent(debugElement.query(By.css('.form-control')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.querySelector('.cdk-overlay-backdrop')).toBeTruthy();
             const cascaderMenusElement = debugElement.query(By.css(`.thy-cascader-menus`));
@@ -886,10 +917,13 @@ describe('thy-cascader', () => {
 
         it('should close menu when click document and thyHasBackdrop is false', fakeAsync(() => {
             component.hasBackdrop = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchFakeEvent(debugElement.query(By.css('.form-control')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             document.body.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const cascaderMenusElement = debugElement.query(By.css(`.thy-cascader-menus`));
             expect(cascaderMenusElement).toBeFalsy();
@@ -898,14 +932,17 @@ describe('thy-cascader', () => {
         it('should menu mouse leave(hover)', () => {
             const spy = fixture.componentInstance.thyExpandStatusChange;
             component.thyTriggerAction = 'hover';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'mouseenter', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             let el = debugElement.query(By.css('.thy-cascader-menus'));
             expect(el).toBeTruthy();
             expect(spy).toHaveBeenCalledTimes(1);
             expect(spy).toHaveBeenCalledWith(true);
             dispatchFakeEvent(el.nativeElement, 'mouseleave', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             el = debugElement.query(By.css('.thy-cascader-menus'));
             expect(el).not.toBeTruthy();
@@ -915,10 +952,12 @@ describe('thy-cascader', () => {
 
         it('should menu mouse leave(click)', () => {
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             let el = debugElement.query(By.css('.thy-cascader-menus'));
             expect(el).toBeTruthy();
             dispatchFakeEvent(el.nativeElement, 'mouseleave', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             el = debugElement.query(By.css('.thy-cascader-menus'));
             expect(el).toBeTruthy();
@@ -926,6 +965,7 @@ describe('thy-cascader', () => {
 
         it('should have custom menu class', () => {
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const el = debugElement.query(By.css('.test-menu-class'));
             expect(el).toBeTruthy();
@@ -935,14 +975,17 @@ describe('thy-cascader', () => {
             const value = ['zhejiang', 'hangzhou', 'xihu'];
             fixture.componentInstance.curVal = value;
             fixture.componentInstance.thyCustomerOptions = [];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            flush();
             const displayEl = debugElement.query(By.css('.thy-cascader-picker-label'));
             expect(displayEl).toBeNull();
 
             fixture.componentInstance.setOptionsForAsync();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
             const newDisplayEl = debugElement.query(By.css('.thy-cascader-picker-label'));
 
             expect(newDisplayEl).not.toBeNull();
@@ -954,12 +997,15 @@ describe('thy-cascader', () => {
 
         it('should active selectedOptions when menu open', fakeAsync(() => {
             fixture.componentInstance.curVal = ['zhejiang', 'hangzhou', 'xihu'];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             const trigger = debugElement.query(By.css('input')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const activatedOptions: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('.thy-cascader-menu-item-active');
             const activatedOptionsText: string[] = [];
@@ -974,11 +1020,14 @@ describe('thy-cascader', () => {
                 ['tianjinshi', 'shixiaqu', 'hepingqu'],
                 ['zhejiang', 'hangzhou']
             ] as SafeAny;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('input')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(1000);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const activatedOptions: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('.thy-cascader-menu-item-active');
             const activatedOptionsText: string[] = [];
@@ -990,12 +1039,15 @@ describe('thy-cascader', () => {
         it('should scroll to active item when menu open', fakeAsync(() => {
             fixture.componentInstance.thyCustomerOptions = multipleOptions;
             fixture.componentInstance.curVal = ['zhejiang', 'hangzhou', 'xihu'];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             const trigger = debugElement.query(By.css('input')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const el = debugElement.query(By.css('.thy-cascader-menus')).nativeElement;
             el.style.height = 180;
@@ -1006,8 +1058,10 @@ describe('thy-cascader', () => {
 
         it('should show empty state when options is []', fakeAsync(() => {
             component.thyCustomerOptions = [];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             const emptyContent = overlayContainerElement.querySelector('thy-empty') as HTMLElement;
@@ -1037,6 +1091,7 @@ describe('thy-cascader', () => {
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
             const event = new Event('resize');
             window.dispatchEvent(event);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
             const triggerRect = component.cascaderRef.triggerRect;
@@ -1047,23 +1102,29 @@ describe('thy-cascader', () => {
 
         it('should show nothing when children is []', fakeAsync(() => {
             fixture.componentInstance.thyCustomerOptions = emptyOptions;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const el = debugElement.query(By.css('.thy-cascader-menus'));
             const items = el.queryAll(By.css('.thy-cascader-menu-item'));
             const haveChildrenItem = items[0];
             const noChildrenItem = items[1];
             dispatchFakeEvent(haveChildrenItem.nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             const secondMenu = el.queryAll(By.css('.thy-cascader-menu'))[1];
             expect(secondMenu.children.length).toEqual(1);
             dispatchFakeEvent(noChildrenItem.nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const emptySecondMenu = el.queryAll(By.css('.thy-cascader-menu'))[1];
             expect(emptySecondMenu.children.length).toEqual(0);
@@ -1073,10 +1134,13 @@ describe('thy-cascader', () => {
             fixture.componentInstance.thyCustomerOptions = emptyOptions;
             fixture.componentInstance.isMultiple = true;
             fixture.componentInstance.isOnlySelectLeaf = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const el = debugElement.query(By.css('.thy-cascader-menus'));
@@ -1098,22 +1162,31 @@ describe('thy-cascader', () => {
                     res(option);
                 });
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
             const el = debugElement.query(By.css('.thy-cascader-menus'));
             const items = el.queryAll(By.css('.thy-cascader-menu-item'));
             const haveChildrenItem = items[0];
             const noChildrenItem = items[1];
             dispatchFakeEvent(haveChildrenItem.nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
             const secondMenu = el.queryAll(By.css('.thy-cascader-menu'))[1];
             expect(secondMenu.children.length).toEqual(1);
             dispatchFakeEvent(noChildrenItem.nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const emptySecondMenu = el.queryAll(By.css('.thy-cascader-menu'))[1];
             expect(emptySecondMenu.children.length).toEqual(0);
@@ -1121,31 +1194,38 @@ describe('thy-cascader', () => {
 
         it('should only show one column when first opened', fakeAsync(() => {
             fixture.componentInstance.thyCustomerOptions = emptyOptions;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.componentInstance.curVal = ['anhui'];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(component.cascaderRef.columns.length).toEqual(1);
         }));
 
         it('should call onFocus methods when focus', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const focusSpy = spyOn<any>(fixture.componentInstance.cascader, 'onFocus').and.callThrough();
             const cascaderElement = fixture.debugElement.query(By.directive(ThyCascader)).nativeElement;
             dispatchFakeEvent(cascaderElement, 'focus');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(focusSpy).toHaveBeenCalled();
         }));
 
         it('should call onBlur methods when blur', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const blurSpy = spyOn<any>(fixture.componentInstance.cascader, 'onBlur').and.callThrough();
             const cascaderElement = fixture.debugElement.query(By.directive(ThyCascader)).nativeElement;
             dispatchFakeEvent(cascaderElement, 'blur');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(blurSpy).toHaveBeenCalled();
@@ -1153,12 +1233,15 @@ describe('thy-cascader', () => {
 
         it('should echo the value when the option is disabled', fakeAsync(() => {
             fixture.componentInstance.curVal = ['jiangsu', 'nanjing', 'zhonghuamen'];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             const trigger = debugElement.query(By.css('input')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const activatedOptions: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('.thy-cascader-menu-item-disabled');
             expect(activatedOptions.length).toEqual(fixture.componentInstance.curVal.length);
@@ -1170,11 +1253,14 @@ describe('thy-cascader', () => {
         it('should hide checkbox and radio when the option is readonly', fakeAsync(() => {
             fixture.componentInstance.isMultiple = true;
             fixture.componentInstance.isOnlySelectLeaf = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = debugElement.query(By.css('input')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const checkboxes = fixture.debugElement.query(By.css('.thy-cascader-menu')).queryAll(By.css('.thy-checkbox'));
             expect(checkboxes.length).toEqual(customerOptions.length - 1);
@@ -1190,6 +1276,7 @@ describe('thy-cascader', () => {
             fixture.componentInstance.isShowSearch = true;
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.cascaderRef.thyShowSearch()).toBe(true);
@@ -1202,6 +1289,7 @@ describe('thy-cascader', () => {
             fixture.componentInstance.isSearchable = true;
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.cascaderRef.searchable()).toBe(true);
@@ -1214,11 +1302,14 @@ describe('thy-cascader', () => {
             fixture.componentInstance.onLegacySearch.calls.reset();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
             typeInElement('xihu', input);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.onInputChange).toHaveBeenCalled();
             expect(fixture.componentInstance.onLegacySearch).toHaveBeenCalled();
@@ -1228,11 +1319,14 @@ describe('thy-cascader', () => {
             fixture.componentInstance.isShowSearch = true;
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
             typeInElement('xihu', input);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(overlayContainerElement.querySelector('.thy-cascader-search-list')).toBeTruthy();
@@ -1249,15 +1343,19 @@ describe('thy-cascader', () => {
         it('should searched some options that is parent when isOnlySelectLeaf is false', fakeAsync(() => {
             fixture.componentInstance.isOnlySelectLeaf = false;
             fixture.componentInstance.isShowSearch = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
             typeInElement('zhejiang', input);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(overlayContainerElement.querySelector('.thy-cascader-search-list')).toBeTruthy();
@@ -1282,14 +1380,18 @@ describe('thy-cascader', () => {
             });
 
             fixture.componentInstance.thyCustomerOptions = options;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
             typeInElement('shandong', input);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             const emptyNode = overlayContainerElement.querySelector('thy-empty') as HTMLElement;
@@ -1302,10 +1404,12 @@ describe('thy-cascader', () => {
             fixture.componentInstance.emptyStateText = 'Not Search Result';
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
             typeInElement('NotCityName', input);
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -1318,11 +1422,14 @@ describe('thy-cascader', () => {
             fixture.componentInstance.isShowSearch = true;
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
             typeInElement('xihu', input);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const searchOption = overlayContainerElement.querySelector('.thy-cascader-search-list-item')!;
             const text: string[] = [];
@@ -1342,8 +1449,10 @@ describe('thy-cascader', () => {
             });
 
             dispatchFakeEvent(searchOption, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -1352,11 +1461,14 @@ describe('thy-cascader', () => {
             component.thyChangeOnSelect = true;
             component.isOnlySelectLeaf = false;
             const customOpts = component.setCustomOptions();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const elements = debugElement.queryAll(By.css(`.thy-cascader-menu-item`));
             expect(elements[0].nativeElement.innerText).toEqual(customOpts[0].label);
@@ -1370,6 +1482,7 @@ describe('thy-cascader', () => {
                 expect(value[0]).toEqual(customOpts[0].value);
             });
             debugElement.query(By.css('label')).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }));
 
@@ -1377,11 +1490,14 @@ describe('thy-cascader', () => {
             const clickIdx = 1;
             component.thyChangeOnSelect = true;
             const customOpts = component.setCustomOptions();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const elements = debugElement.queryAll(By.css(`.thy-cascader-menu-item`));
             expect(elements[0].nativeElement.innerText).toEqual(customOpts[0].label);
@@ -1394,6 +1510,7 @@ describe('thy-cascader', () => {
                 expect(value[0]).toEqual(customOpts[clickIdx].value);
             });
             debugElement.queryAll(By.css('.thy-cascader-menu-item'))[clickIdx].nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }));
 
@@ -1405,24 +1522,30 @@ describe('thy-cascader', () => {
             const selectedPaths = [['zhejiang', 'hangzhou']] as SafeAny;
             component.curVal = selectedPaths;
             component.thyCustomerOptions = multipleOptions;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('input')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(1000);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const beforeLoadLabels = debugElement.queryAll(By.css('.choice-item'));
             expect(beforeLoadLabels.length).toBe(selectedPaths.length);
             expect(beforeLoadLabels[0].nativeElement.innerText).toContain('hangzhou');
 
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'mouseenter', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.querySelector('thy-loading')).toBeTruthy();
             component.loadingDone = true;
             component.thyCustomerOptions = [...multipleOptions];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.querySelector('thy-loading')).toBeFalsy();
 
@@ -1478,9 +1601,11 @@ describe('thy-cascader', () => {
 
         it('should load data', async () => {
             component.success = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const el = debugElement.query(By.css(`.thy-cascader-picker-open`));
             expect(el).toBeTruthy();
@@ -1490,9 +1615,11 @@ describe('thy-cascader', () => {
 
         it('should load data error', async () => {
             component.success = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const el = debugElement.query(By.css(`.thy-cascader-picker-open`));
             expect(el).toBeTruthy();
@@ -1529,6 +1656,7 @@ describe('thy-cascader', () => {
         });
 
         it('should display custom label', done => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             component.isDisplayName$
                 .pipe(take(1))
@@ -1542,6 +1670,7 @@ describe('thy-cascader', () => {
 
         it('should display custom label multi', done => {
             component.curVal = ['zhejiang', 'hangzhou', 'xihu'];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             component.isDisplayName$
@@ -1557,8 +1686,10 @@ describe('thy-cascader', () => {
         it('should display custom option', fakeAsync(() => {
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const customIcon = debugElement.query(By.css('.option-icon'));
             expect(customIcon).toBeTruthy();
@@ -1567,11 +1698,14 @@ describe('thy-cascader', () => {
         it('should display custom search option', fakeAsync(() => {
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
             typeInElement('xihu', input);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const customIcon = debugElement.query(By.css('.option-icon'));
@@ -1615,6 +1749,7 @@ describe('thy-cascader', () => {
 
         it('should not click open when thyDisabled or disabled is true', fakeAsync(() => {
             component.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const cascaderEle = debugElement.query(By.css(`.thy-cascader-picker`));
             expect(cascaderEle).toBeTruthy();
@@ -1626,25 +1761,30 @@ describe('thy-cascader', () => {
 
         it('should add item when click', async () => {
             await fixture.whenStable();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const originSelectedCount = component.multipleVal?.length;
             dispatchFakeEvent(debugElement.query(By.css('.form-control')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
             const firstLevelItem = getOptionByLevel();
             dispatchFakeEvent(firstLevelItem[2].nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
             const sectionLevelItem = getOptionByLevel(1)[0];
             dispatchFakeEvent(sectionLevelItem.nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
             const thirdLevelItem = getOptionByLevel(2)[0];
             thirdLevelItem.query(By.css('label')).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
@@ -1660,21 +1800,25 @@ describe('thy-cascader', () => {
                 ['tianjinshi', 'shixiaqu', 'hepingqu'],
                 ['jilinsheng', 'liaoyuanshi', 'longshanqu']
             ];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const originSelectedCount = component.multipleVal?.length;
             dispatchFakeEvent(debugElement.query(By.css('.form-control')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
             const firstLevelItem = getOptionByLevel();
             dispatchFakeEvent(firstLevelItem[2].nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
             const sectionLevelItem = getOptionByLevel(1)[0];
             dispatchFakeEvent(sectionLevelItem.nativeElement, 'click');
             sectionLevelItem.query(By.css('label')).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
@@ -1688,9 +1832,11 @@ describe('thy-cascader', () => {
             await fixture.whenStable();
             const originSelectedCount = component.multipleVal?.length;
             dispatchFakeEvent(debugElement.query(By.css('.form-control')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             dispatchFakeEvent(debugElement.query(By.css('.thy-icon-close')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             expect(component.multipleVal.length).toBe(originSelectedCount - 1);
@@ -1702,21 +1848,25 @@ describe('thy-cascader', () => {
             await fixture.whenStable();
             const originSelectedCount = component.multipleVal?.length;
             dispatchFakeEvent(debugElement.query(By.css('.form-control')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const firstLevelItem = getOptionByLevel();
             const originFirstLevelItemLength = firstLevelItem.length;
             dispatchFakeEvent(firstLevelItem[0].nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
             const sectionLevelItem = getOptionByLevel(1)[0];
             dispatchFakeEvent(sectionLevelItem.nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
             const thirdLevelItem = getOptionByLevel(2)[0];
             thirdLevelItem.query(By.css('label')).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
@@ -1730,6 +1880,7 @@ describe('thy-cascader', () => {
 
         it('should show nothing when ngModel is []', fakeAsync(() => {
             component.multipleVal = [];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const labels = debugElement.queryAll(By.css('.choice-item'));
             expect(labels.length).toBe(0);
@@ -1737,6 +1888,7 @@ describe('thy-cascader', () => {
 
         it('should show selected value in form-control when options is disabled', async () => {
             component.multipleOptions = setDisabledOptions(component.multipleVal);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const originSelectedCount = component.multipleVal?.length;
@@ -1747,11 +1899,13 @@ describe('thy-cascader', () => {
         it('should show disabled options when some options is disabled', async () => {
             component.multipleOptions = setDisabledOptions(component.multipleVal);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const originSelected = component.multipleVal;
 
             dispatchFakeEvent(debugElement.query(By.css('.form-control')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const showedOptions: NodeListOf<HTMLElement> = overlayContainerElement.querySelectorAll('.thy-cascader-menu-item-disabled');
@@ -1769,11 +1923,13 @@ describe('thy-cascader', () => {
         it('should show disabled options when hover/click disabled option', async () => {
             component.multipleOptions = setDisabledOptions(component.multipleVal);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const originSelected = component.multipleVal;
 
             dispatchFakeEvent(debugElement.query(By.css('.form-control')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const firstLevelItem = getOptionByLevel();
@@ -1781,11 +1937,13 @@ describe('thy-cascader', () => {
                 (item.nativeElement as HTMLElement).innerText.includes(originSelected[0][0])
             )!;
             dispatchFakeEvent(firstDisabledItem.nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
             const sectionLevelItem = getOptionByLevel(1)[0];
             dispatchFakeEvent(sectionLevelItem.nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
@@ -1805,21 +1963,26 @@ describe('thy-cascader', () => {
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
 
             typeInElement('haidianqu', input);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const searchOptionCheckbox = overlayContainerElement.querySelector('.thy-checkbox')!;
             expect(searchOptionCheckbox).toBeTruthy();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(searchOptionCheckbox.classList).toContain('form-check-checked');
             dispatchFakeEvent(searchOptionCheckbox, 'click');
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(searchOptionCheckbox.classList).toContain('form-check-checked');
         }));
@@ -1828,10 +1991,12 @@ describe('thy-cascader', () => {
             const clickIdx = 0;
             component.isOnlySelectLeaf = false;
             const customOpts = component.setCustomOptions();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
             dispatchFakeEvent(debugElement.query(By.css('.form-control')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const firstLevelItem = getOptionByLevel();
@@ -1842,6 +2007,7 @@ describe('thy-cascader', () => {
             expect(dividerEl).toBeTruthy();
 
             firstLevelItem[clickIdx].query(By.css('label')).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
@@ -1852,6 +2018,7 @@ describe('thy-cascader', () => {
             expect(labels[0].nativeElement.innerText).toEqual(customOpts[clickIdx].label);
 
             firstLevelItem[customOpts.length].query(By.css('label')).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             expect(component.multipleVal.length).toBe(1);
@@ -1866,6 +2033,7 @@ describe('thy-cascader', () => {
             component.isOnlySelectLeaf = true;
             const customOpts = component.setCustomOptions();
             component.multipleVal = [[originSelected]];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const showLabels = debugElement.queryAll(By.css('.choice-item'));
@@ -1877,6 +2045,7 @@ describe('thy-cascader', () => {
             const clickIdx = 1;
             component.isOnlySelectLeaf = true;
             const customOpts = component.setCustomOptions();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const showLabels = debugElement.queryAll(By.css('.choice-item'));
@@ -1884,11 +2053,13 @@ describe('thy-cascader', () => {
             expect(showLabels[0].nativeElement.innerText).toContain(multipleOptions[0].label);
 
             dispatchFakeEvent(debugElement.query(By.css('.form-control')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
             const firstLevelItem = getOptionByLevel();
             firstLevelItem[clickIdx].query(By.css('label')).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
@@ -1899,14 +2070,17 @@ describe('thy-cascader', () => {
             expect(labels[0].nativeElement.innerText).toEqual(customOpts[clickIdx].label);
 
             dispatchFakeEvent(firstLevelItem[customOpts.length].nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const sectionLevelItem = getOptionByLevel(1)[0];
             dispatchFakeEvent(sectionLevelItem.nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const thirdLevelItem = getOptionByLevel(2)[0];
             thirdLevelItem.query(By.css('label')).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
@@ -1919,9 +2093,11 @@ describe('thy-cascader', () => {
         });
 
         it('should not show divider when not set thyCustomOptions property', async () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             dispatchFakeEvent(debugElement.query(By.css('.form-control')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const levelUlList = debugElement.queryAll(By.css('.thy-cascader-menu'))[0];
             const divider = levelUlList.query(By.css('thy-divider'));
@@ -2006,15 +2182,18 @@ describe('thy-cascader', () => {
         it('should show right text when set custom label property and value property', async () => {
             const clickIdx = 0;
             const labelProperty = 'text';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const showLabels = debugElement.queryAll(By.css('.choice-item'));
             expect(showLabels.length).toBe(component.multipleVal.length);
             expect(showLabels[0].nativeElement.innerText).toContain(customLabelPropertyOptions[0][labelProperty]);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             dispatchFakeEvent(debugElement.query(By.css('.form-control')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
@@ -2024,6 +2203,7 @@ describe('thy-cascader', () => {
 
             const firstLevelItem = getOptionByLevel();
             firstLevelItem[clickIdx].query(By.css('label')).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
 
@@ -2036,9 +2216,11 @@ describe('thy-cascader', () => {
 
         it('should not show divider when set thyCustomOptions property to undefined', async () => {
             component.customOptions = undefined;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             dispatchFakeEvent(debugElement.query(By.css('.form-control')).nativeElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const levelUlList = debugElement.queryAll(By.css('.thy-cascader-menu'))[0];
             const divider = levelUlList.query(By.css('thy-divider'));

@@ -1,4 +1,4 @@
-import { Component, DebugElement, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -27,6 +27,7 @@ describe('ThyTimePanelComponent', () => {
     describe('general property testing', () => {
         it('should support thyFormat', fakeAsync(() => {
             fixtureInstance.format = 'HH:mm:ss';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             let columns = debugElementQueryAll('.thy-time-picker-panel-time-column');
             expect(columns.length === 3).toBeTruthy();
@@ -35,6 +36,7 @@ describe('ThyTimePanelComponent', () => {
             expect(columns.find(m => m.classes[secondColumnClass])).toBeTruthy();
 
             fixtureInstance.format = 'H:mm';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             columns = debugElementQueryAll('.thy-time-picker-panel-time-column');
             expect(columns.length === 2).toBeTruthy();
@@ -42,6 +44,7 @@ describe('ThyTimePanelComponent', () => {
             expect(columns.find(m => m.classes[minuteColumnClass])).toBeTruthy();
 
             fixtureInstance.format = null;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             columns = debugElementQueryAll('.thy-time-picker-panel-time-column');
             expect(columns.length === 3).toBeTruthy();
@@ -56,6 +59,7 @@ describe('ThyTimePanelComponent', () => {
             fixtureInstance.hourStep = 5;
             fixtureInstance.minuteStep = 10;
             fixtureInstance.secondStep = 20;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(getHourColumnElement().children.length === Math.ceil(24 / 5)).toBeTruthy();
@@ -67,10 +71,12 @@ describe('ThyTimePanelComponent', () => {
 
         it('should support thyShowSelectNow', () => {
             fixtureInstance.showSelectNow = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElementQuery('.thy-time-picker-panel-time-now')).toBeFalsy();
 
             fixtureInstance.showSelectNow = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElementQuery('.thy-time-picker-panel-time-now')).toBeTruthy();
 
@@ -84,10 +90,12 @@ describe('ThyTimePanelComponent', () => {
 
         it('should support thyShowOperations', () => {
             fixtureInstance.showOperations = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElementQuery('.thy-time-picker-panel-bottom-operation')).toBeFalsy();
 
             fixtureInstance.showOperations = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElementQuery('.thy-time-picker-panel-bottom-operation')).toBeTruthy();
         });
@@ -95,10 +103,12 @@ describe('ThyTimePanelComponent', () => {
 
     describe('active style testing', () => {
         it('should add active style when pick time', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const hour = getHourColumnChildren(10);
             hour.click();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(hour.classList.contains('thy-time-picker-panel-time-column-cell-selected')).toBeTruthy();
             flush();
@@ -110,6 +120,7 @@ describe('ThyTimePanelComponent', () => {
             const date = new Date();
             date.setHours(10, 20, 3);
             fixtureInstance.value = date;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
 
@@ -120,6 +131,7 @@ describe('ThyTimePanelComponent', () => {
 
             const value = new Date().setHours(10, 20, 30);
             fixtureInstance.value = value;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
 
@@ -134,6 +146,7 @@ describe('ThyTimePanelComponent', () => {
             date.setHours(10, 20, 3);
             const newDate = new Date(date);
             fixtureInstance.value = date;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(fixtureInstance.timePanelRef().value.getTime() === new Date(date).getTime()).toBeTruthy();
@@ -162,6 +175,7 @@ describe('ThyTimePanelComponent', () => {
             date.setHours(10, 20, 3);
             const newDate = new Date(date);
             fixtureInstance.value = date;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(fixtureInstance.timePanelRef().value.getTime() === new Date(date).getTime()).toBeTruthy();
@@ -237,7 +251,6 @@ describe('ThyTimePanelComponent', () => {
             (ngModelChange)="onValueChange($event)"
             (thyClosePanel)="closePanel()"></thy-time-picker-panel>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyTimePickerModule]
 })
 class ThyTestTimePanelComponent {

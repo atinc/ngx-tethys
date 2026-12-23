@@ -1,4 +1,4 @@
-import { Component, DebugElement, OnInit, TemplateRef, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, OnInit, TemplateRef, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { dispatchFakeEvent } from 'ngx-tethys/testing';
@@ -21,6 +21,7 @@ describe('thy-anchor', () => {
             component = fixture.componentInstance.thyAnchorComponent();
             debugElement = fixture.debugElement;
             scrollService = TestBed.inject(ThyScrollService);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -39,6 +40,7 @@ describe('thy-anchor', () => {
             const beforeClickScrollTop = scrollService.getScroll();
             const staticLink: HTMLElement = debugElement.query(By.css(`[href="#${invalidId}"]`)).nativeElement;
             dispatchFakeEvent(staticLink, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(2000);
             const currentScrollTop = scrollService.getScroll();
@@ -50,6 +52,7 @@ describe('thy-anchor', () => {
             const targetAnchor: HTMLElement = debugElement.query(By.css(`[id="${id}"]`)).nativeElement;
             const top = Math.floor(getOffset(targetAnchor, window).top - component.thyOffsetTop());
             dispatchFakeEvent(staticLink, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(2000);
             const scrollTop = scrollService.getScroll();
@@ -60,6 +63,7 @@ describe('thy-anchor', () => {
         it('should active associated thy-anchor-link when scrolling to anchor', (done: () => void) => {
             const targetAnchor: HTMLElement = debugElement.query(By.css(`[id="${id}"]`)).nativeElement;
             targetAnchor.scrollIntoView();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             setTimeout(() => {
                 const staticLink: HTMLElement = debugElement.query(By.css(`[thyhref="#${id}"]`)).nativeElement;
@@ -81,6 +85,7 @@ describe('thy-anchor', () => {
 
             fixture = TestBed.createComponent(TestContainerAnchorComponent);
             debugElement = fixture.debugElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -88,6 +93,7 @@ describe('thy-anchor', () => {
             const container: HTMLElement = debugElement.query(By.css(containerClass)).nativeElement;
             const targetAnchor: HTMLElement = container.querySelector(`#${id}`);
             targetAnchor.scrollIntoView();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             setTimeout(() => {
                 const staticLink: HTMLElement = debugElement.query(By.css(`[thyhref="#${id}"]`)).nativeElement;
@@ -106,6 +112,7 @@ describe('thy-anchor', () => {
 
             fixture = TestBed.createComponent(TestThyAnchorLinkComponent);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -114,6 +121,7 @@ describe('thy-anchor', () => {
             const anchorLinkComponent = fixture.debugElement.query(By.directive(ThyAnchorLink)).componentInstance;
             // @ts-ignore
             comp.title = 'Basic demo title';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(anchorLinkComponent.title()).toEqual(comp.title);
         });
@@ -144,6 +152,7 @@ describe('thy-anchor', () => {
             const warnSpy = spyOn(console, 'warn');
             fixture.componentInstance.thyDirection = 'horizontal';
             fixture.componentInstance.showChildren = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(warnSpy).toHaveBeenCalled();
@@ -154,6 +163,7 @@ describe('thy-anchor', () => {
             const warnSpy = spyOn(console, 'warn');
             fixture.componentInstance.thyDirection = 'horizontal';
             fixture.componentInstance.showChildren = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(warnSpy).not.toHaveBeenCalled();
@@ -163,6 +173,7 @@ describe('thy-anchor', () => {
         it('should add the correct class', () => {
             fixture.componentInstance.thyDirection = 'horizontal';
             fixture.componentInstance.showChildren = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(
@@ -173,12 +184,14 @@ describe('thy-anchor', () => {
         it('should scroll to associated anchor when click thy-anchor-link', fakeAsync(() => {
             fixture.componentInstance.thyDirection = 'horizontal';
             fixture.componentInstance.showChildren = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const staticLink: HTMLElement = debugElement.query(By.css(`[href="#${id}"]`)).nativeElement;
             const targetAnchor: HTMLElement = debugElement.query(By.css(`[id="${id}"]`)).nativeElement;
             const top = Math.floor(getOffset(targetAnchor, window).top - component.thyOffsetTop());
             dispatchFakeEvent(staticLink, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(2000);
             const scrollTop = scrollService.getScroll();
@@ -189,10 +202,12 @@ describe('thy-anchor', () => {
         it('should active associated thy-anchor-link when scrolling to anchor', (done: () => void) => {
             fixture.componentInstance.thyDirection = 'horizontal';
             fixture.componentInstance.showChildren = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const targetAnchor: HTMLElement = debugElement.query(By.css(`[id="${id}"]`)).nativeElement;
             targetAnchor.scrollIntoView();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             setTimeout(() => {
                 const staticLink: HTMLElement = debugElement.query(By.css(`[thyhref="#${id}"]`)).nativeElement;
@@ -218,15 +233,18 @@ describe('thy-anchor', () => {
             debugElement = fixture.debugElement;
             scrollService = TestBed.inject(ThyScrollService);
             fixture.componentInstance.thyDirection = 'vertical';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should not scroll container when clicked with thyDisabledContainerScroll is true', fakeAsync(() => {
             fixture.componentInstance.thyDisabledContainerScroll = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const spy = spyOn(scrollService, 'scrollTo');
             const staticLink: HTMLElement = debugElement.query(By.css(`[href="#${id}"]`)).nativeElement;
             dispatchFakeEvent(staticLink, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(2000);
             expect(spy).not.toHaveBeenCalled();
@@ -287,7 +305,6 @@ describe('thy-anchor', () => {
             </div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyAnchorModule]
 })
 class TestAnchorComponent implements OnInit {
@@ -325,7 +342,6 @@ class TestAnchorComponent implements OnInit {
             </div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyAnchorModule]
 })
 class TestContainerAnchorComponent implements OnInit {
@@ -361,7 +377,6 @@ class TestContainerAnchorComponent implements OnInit {
             </ng-template>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyAnchorModule]
 })
 class TestThyAnchorLinkComponent implements OnInit {

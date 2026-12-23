@@ -1,6 +1,6 @@
 import { fakeAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ThyAlert, ThyAlertActionItemDirective } from 'ngx-tethys/alert';
-import { Component, ViewChild, TemplateRef, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewChild, TemplateRef, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { bypassSanitizeProvider, injectDefaultSvgIconSet } from 'ngx-tethys/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
@@ -35,6 +35,7 @@ describe('ThyAlert', () => {
         });
 
         it('should have correct class', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const iconElement = alertContentElement.children[0];
             expect(iconElement).toBeTruthy();
@@ -43,6 +44,7 @@ describe('ThyAlert', () => {
         });
 
         it('should have correct text', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const textElement = alertContentElement.children[1];
             expect(textElement.textContent).toContain(testComponent.message as string);
@@ -50,6 +52,7 @@ describe('ThyAlert', () => {
 
         it('should have correct class when icon is available string', () => {
             testComponent.icon = `calendar-check`;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const iconElement = alertContentElement.children[0];
             expect(iconElement).toBeTruthy();
@@ -58,6 +61,7 @@ describe('ThyAlert', () => {
 
         it('should have correct class when icon is null', () => {
             testComponent.icon = ``;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const childrenLen = alertElement.children.length;
             expect(childrenLen).toBe(1);
@@ -65,6 +69,7 @@ describe('ThyAlert', () => {
 
         it('should have correct class when icon is false', () => {
             testComponent.icon = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const childrenLen = alertElement.children.length;
             const textElement = alertContentElement.children[0];
@@ -74,6 +79,7 @@ describe('ThyAlert', () => {
 
         it('should have not text element when message is null', () => {
             testComponent.message = ``;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const childrenLen = alertElement.children.length;
             const iconElement = alertContentElement.children[0];
@@ -83,12 +89,14 @@ describe('ThyAlert', () => {
 
         it('should have correct element when message is template', () => {
             testComponent.message = testComponent.messageRef;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.debugElement.query(By.css('.message'))).toBeTruthy();
         });
 
         it('should have close element when thyCloseable is true', () => {
             testComponent.close = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const closeElement = alertElement.children[1];
             expect(closeElement).toBeTruthy();
@@ -96,16 +104,19 @@ describe('ThyAlert', () => {
 
         it('should close alert when click close', () => {
             testComponent.close = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const closeElement = alertElement.children[1] as HTMLElement;
             expect(closeElement).toBeTruthy();
             closeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(alertComponent.nativeElement.classList.contains('thy-alert-hidden')).toBeTruthy();
         });
 
         it('should have operation when has operation template', () => {
             testComponent.close = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const operationElement = alertContentElement.children[2];
             expect(operationElement).toBeTruthy();
@@ -132,6 +143,7 @@ describe('ThyAlert', () => {
                 { color: 'info', className: 'thy-alert-fill-info', icon: 'thy-icon-minus-circle-fill' }
             ].forEach(({ color, className, icon }) => {
                 fixture.componentInstance.color = color;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(alertElement.classList.contains(className)).toBe(true);
                 expect(alertContentElement.children[0].classList.contains(icon)).toBe(true);
@@ -146,6 +158,7 @@ describe('ThyAlert', () => {
                 { color: 'danger-weak', className: 'thy-alert-bordered-danger' }
             ].forEach(({ color, className }) => {
                 fixture.componentInstance.color = color;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(alertElement.classList.contains(className)).toBe(true);
                 expect(alertElement.classList.contains('thy-alert-fill')).toBe(false);
@@ -171,6 +184,7 @@ describe('ThyAlert', () => {
                 { appearance: 'naked', classes: ['thy-alert-naked', 'thy-alert-naked-info'] }
             ].forEach(({ appearance, classes }) => {
                 fixture.componentInstance.appearance = appearance;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 classes.forEach(className => {
                     expect(alertElement.classList.contains(className)).toBe(true);
@@ -180,16 +194,19 @@ describe('ThyAlert', () => {
 
         it('should show tips element only when appearance is naked', () => {
             fixture.componentInstance.appearance = 'naked';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const tipsElement = alertContentElement.querySelector('.thy-alert-tips');
             expect(tipsElement).toBeTruthy();
             expect(tipsElement!.textContent).toContain('Tips：');
 
             fixture.componentInstance.appearance = 'fill';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(alertContentElement.querySelector('.thy-alert-tips')).toBeFalsy();
 
             fixture.componentInstance.appearance = 'bordered';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(alertContentElement.querySelector('.thy-alert-tips')).toBeFalsy();
         });
@@ -208,18 +225,21 @@ describe('ThyAlert', () => {
 
         it('should still work with thyType', () => {
             fixture.componentInstance.type = 'success';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(alertElement.classList.contains('thy-alert-fill-success')).toBe(true);
         });
 
         it('should still work with thyTheme', () => {
             fixture.componentInstance.theme = 'bordered';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(alertElement.classList.contains('thy-alert-bordered')).toBe(true);
         });
 
         it('should still work with thyTheme naked', () => {
             fixture.componentInstance.theme = 'naked';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(alertElement.classList.contains('thy-alert-naked')).toBe(true);
             expect(alertContentElement.querySelector('.thy-alert-tips')).toBeTruthy();
@@ -240,7 +260,6 @@ describe('ThyAlert', () => {
             <div class="message">hello world</div>
         </ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyAlert, ThyAlertActionItemDirective]
 })
 class ThyDemoAlertComponent {
@@ -253,7 +272,6 @@ class ThyDemoAlertComponent {
 @Component({
     selector: 'thy-demo-alert-color',
     template: `<thy-alert [thyColor]="color" thyMessage="message"></thy-alert>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyAlert]
 })
 class ThyDemoAlertColorComponent {
@@ -264,7 +282,6 @@ class ThyDemoAlertColorComponent {
 @Component({
     selector: 'thy-demo-alert-appearance',
     template: `<thy-alert [thyAppearance]="appearance" thyColor="info" thyMessage="message"></thy-alert>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyAlert]
 })
 class ThyDemoAlertAppearanceComponent {
@@ -275,7 +292,6 @@ class ThyDemoAlertAppearanceComponent {
 @Component({
     selector: 'thy-demo-alert-deprecated',
     template: `<thy-alert [thyType]="type" [thyTheme]="theme" thyMessage="message"></thy-alert>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyAlert]
 })
 class ThyDemoAlertDeprecatedComponent {

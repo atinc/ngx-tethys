@@ -1,4 +1,4 @@
-import { Component, TemplateRef, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, TemplateRef, inject, signal, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By, DomSanitizer } from '@angular/platform-browser';
 import { ThyI18nService } from '../../../i18n';
@@ -7,7 +7,6 @@ import { DateTableCell } from './date-table-cell.component';
 
 @Component({
     standalone: true,
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <ng-template #testTemplate let-date>
             <div class="custom-template">Template Date: {{ date }}</div>
@@ -71,6 +70,7 @@ describe('DateTableCell config', () => {
 
         testHostFixture = TestBed.createComponent(TestHostComponent);
         testHostComponent = testHostFixture.componentInstance;
+        testHostFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         testHostFixture.detectChanges();
     });
 
@@ -81,6 +81,7 @@ describe('DateTableCell config', () => {
     describe('date-table-cell', () => {
         it('should render template when cellRender is TemplateRef', () => {
             component.cellRender = signal(testHostComponent.testTemplate());
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const templateContent = fixture.debugElement.query(By.css('.custom-template'));
@@ -90,6 +91,7 @@ describe('DateTableCell config', () => {
 
         it('should render HTML string when cellRender is string', () => {
             component.cellRender = signal('<strong>Custom</strong> Content');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const spanElement = fixture.debugElement.query(By.css('span'));
@@ -100,6 +102,7 @@ describe('DateTableCell config', () => {
         it('should render function result when cellRender is function', () => {
             const mockFn = (date: Date) => `Function: ${date.getDate()}`;
             component.cellRender = signal(mockFn);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const spanElement = fixture.debugElement.query(By.css('span'));
@@ -108,6 +111,7 @@ describe('DateTableCell config', () => {
         });
 
         it('should handle SafeHtml return from function', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const spanElement = fixture.debugElement.query(By.css('span'));
             expect(spanElement.nativeElement.innerHTML).toContain('<em>15</em>');

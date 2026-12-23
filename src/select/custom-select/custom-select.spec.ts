@@ -1,7 +1,7 @@
 import { ConnectionPositionPair, Overlay, OverlayContainer, ScrollDispatcher } from '@angular/cdk/overlay';
 import { Platform } from '@angular/cdk/platform';
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, ElementRef, OnInit, TemplateRef, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, OnInit, TemplateRef, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, inject, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule, UntypedFormControl } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -66,7 +66,6 @@ interface FoodsInfo {
         </form>
         <div id="custom-select-origin" #origin style="width: 200px;height: 20px"></div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class BasicSelectComponent {
@@ -126,7 +125,6 @@ class BasicSelectComponent {
             }
         </thy-select>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class MultipleSelectComponent {
@@ -159,7 +157,6 @@ class MultipleSelectComponent {
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class NgModelSelectComponent {
@@ -188,7 +185,6 @@ class NgModelSelectComponent {
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThySelectOptionGroup, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithGroupsAndNgContainerComponent {
@@ -211,7 +207,6 @@ class SelectWithGroupsAndNgContainerComponent {
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SingleSelectWithPreselectedArrayValuesComponent {
@@ -236,7 +231,6 @@ class SingleSelectWithPreselectedArrayValuesComponent {
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SingleSelectNgModelComponent {
@@ -260,7 +254,6 @@ class SingleSelectNgModelComponent {
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class BasicSelectInitiallyHiddenComponent {
@@ -277,7 +270,6 @@ class BasicSelectInitiallyHiddenComponent {
             }
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectEarlyAccessSiblingComponent {}
@@ -293,7 +285,6 @@ class SelectEarlyAccessSiblingComponent {}
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithSearchComponent {
@@ -324,7 +315,6 @@ class SelectWithSearchComponent {
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithSearchUseSearchKeyComponent {
@@ -375,7 +365,6 @@ class SelectWithSearchUseSearchKeyComponent {
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThySelectOptionGroup, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithSearchAndGroupComponent {
@@ -418,7 +407,6 @@ class SelectWithSearchAndGroupComponent {
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithSearchAndServerSearchComponent {
@@ -459,7 +447,6 @@ class SelectWithSearchAndServerSearchComponent {
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectEimtOptionsChangesComponent {
@@ -492,7 +479,6 @@ class SelectEimtOptionsChangesComponent {
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithExpandStatusComponent {
@@ -512,7 +498,6 @@ class SelectWithExpandStatusComponent {
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithThyModeComponent {
@@ -544,7 +529,6 @@ class SelectWithThyModeComponent {
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithThySortComparatorComponent {
@@ -572,7 +556,6 @@ class SelectWithThySortComparatorComponent {
             }
         </thy-select>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithThyAutoExpendComponent implements OnInit {
@@ -602,7 +585,6 @@ class SelectWithThyAutoExpendComponent implements OnInit {
             }
         </thy-select>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithThyPlacementComponent implements OnInit {
@@ -656,7 +638,6 @@ class SelectWithThyFlexiblePositionComponent {
             </thy-select>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithScrollAndSearchComponent {
@@ -696,7 +677,6 @@ class SelectWithScrollAndSearchComponent {
             }
         </thy-select>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithAsyncLoadComponent implements OnInit {
@@ -761,7 +741,6 @@ class SelectWithAsyncLoadComponent implements OnInit {
             </thy-select>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectDropdownWidthComponent {
@@ -783,7 +762,6 @@ class SelectDropdownWidthComponent {
             <thy-select [thyOptions]="options" class="select1" [(ngModel)]="selectedValue"> </thy-select>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelect, ThyOption, ThySelectOptionGroup, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWidthThyOptionsComponent {
@@ -835,6 +813,7 @@ describe('ThyCustomSelect', () => {
 
             beforeEach(fakeAsync(() => {
                 fixture = TestBed.createComponent(BasicSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 selectElement = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement;
                 trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
@@ -854,6 +833,7 @@ describe('ThyCustomSelect', () => {
             it('should get default placement', fakeAsync(() => {
                 const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
@@ -863,6 +843,7 @@ describe('ThyCustomSelect', () => {
 
             it('should get correct mode when get thyMode', () => {
                 fixture.componentInstance.mode = 'multiple';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(fixture.componentInstance.select().isMultiple()).toBe(true);
             });
@@ -871,6 +852,7 @@ describe('ThyCustomSelect', () => {
                 fixture.componentInstance.mode = '';
                 fixture.componentInstance.multiple = true;
                 fixture.componentInstance.clearable = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const select = fixture.componentInstance.select();
                 expect(select.isMultiple()).toBe(true);
@@ -879,6 +861,7 @@ describe('ThyCustomSelect', () => {
 
             it('should resolve isLoading from thyLoading', () => {
                 fixture.componentInstance.loading = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(fixture.componentInstance.select().isLoading()).toBe(true);
             });
@@ -891,22 +874,26 @@ describe('ThyCustomSelect', () => {
                 fixture.componentInstance.mode = '';
                 const selectComponent = fixture.componentInstance.select();
                 selectComponent.clearSelectValue();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(selectComponent.selectedValues().length).toBe(0);
             });
 
             it('should auto focus to input element when select focus', fakeAsync(() => {
                 const customSelectDebugElement = fixture.debugElement.query(By.directive(ThySelect));
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const focusSpy = spyOn(fixture.componentInstance.select(), 'onFocus').and.callThrough();
 
                 dispatchFakeEvent(customSelectDebugElement.nativeElement, 'focus');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
                 expect(focusSpy).toHaveBeenCalled();
 
                 fixture.componentInstance.select().onFocus({ relatedTarget: fixture.debugElement } as any);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const inputElement = fixture.nativeElement.querySelector('input');
@@ -914,6 +901,7 @@ describe('ThyCustomSelect', () => {
             }));
 
             it(`should update manualFocusing when manual focus select`, fakeAsync(() => {
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 let focusCalled = false;
                 spyOn(selectElement, 'focus').and.callFake(() => {
@@ -926,6 +914,7 @@ describe('ThyCustomSelect', () => {
             }));
 
             it(`should can't call input focus when manual focusing select for close`, fakeAsync(() => {
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const input: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('input');
                 expect(input).toBeTruthy();
@@ -940,10 +929,12 @@ describe('ThyCustomSelect', () => {
 
             it('should call onBlur methods when blur', fakeAsync(() => {
                 const customSelectDebugElement = fixture.debugElement.query(By.directive(ThySelect));
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const blurSpy = spyOn(fixture.componentInstance.select(), 'onBlur').and.callThrough();
 
                 dispatchFakeEvent(customSelectDebugElement.nativeElement, 'blur');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 flush();
@@ -956,6 +947,7 @@ describe('ThyCustomSelect', () => {
                 const trigger = fixture.debugElement.query(By.css('.select-control-search input')).nativeElement;
                 fixture.componentInstance.select().onBlur({ relatedTarget: trigger } as FocusEvent);
 
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(blurSpy).not.toHaveBeenCalled();
@@ -963,52 +955,65 @@ describe('ThyCustomSelect', () => {
 
             it('should call onTouchFn when value change in single mode', fakeAsync(() => {
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const blurSpy = spyOn<any>(fixture.componentInstance.select(), 'onTouchedFn');
                 const optionInstances = fixture.componentInstance.select().optionRenders.toArray();
                 optionInstances[1].select();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 optionInstances[1].deselect();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(blurSpy).toHaveBeenCalled();
             }));
 
             it('should not call onTouchFn when value change in multiple mode', fakeAsync(() => {
                 fixture.componentInstance.mode = 'multiple';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const blurSpy = spyOn<any>(fixture.componentInstance.select(), 'onTouchedFn');
                 const optionInstances = fixture.componentInstance.select().optionRenders.toArray();
                 optionInstances[1].select();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 optionInstances[1].deselect();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(blurSpy).not.toHaveBeenCalled();
             }));
 
             it('should has borderless class name', fakeAsync(() => {
                 fixture.componentInstance.borderless = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(selectElement.querySelector('.form-control-ghost')).toBeTruthy();
             }));
 
             it('should use outline appearance by default', fakeAsync(() => {
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const formControl = selectElement.querySelector('.form-control');
                 expect(formControl.classList.contains('form-control-subtle')).toBe(false);
@@ -1017,8 +1022,10 @@ describe('ThyCustomSelect', () => {
 
             it('should add form-control-subtle when thyAppearance is subtle', fakeAsync(() => {
                 fixture.componentInstance.appearance = 'subtle';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const formControl = selectElement.querySelector('.form-control');
                 expect(formControl.classList.contains('form-control-subtle')).toBe(true);
@@ -1027,8 +1034,10 @@ describe('ThyCustomSelect', () => {
 
             it('should add form-control-fill when thyAppearance is fill', fakeAsync(() => {
                 fixture.componentInstance.appearance = 'fill';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const formControl = selectElement.querySelector('.form-control');
                 expect(formControl.classList.contains('form-control-fill')).toBe(true);
@@ -1038,8 +1047,10 @@ describe('ThyCustomSelect', () => {
 
             it('should add form-control-ghost when thyAppearance is ghost', fakeAsync(() => {
                 fixture.componentInstance.appearance = 'ghost';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const formControl = selectElement.querySelector('.form-control');
                 expect(formControl.classList.contains('form-control-ghost')).toBe(true);
@@ -1052,12 +1063,14 @@ describe('ThyCustomSelect', () => {
 
             beforeEach(waitForAsync(() => {
                 fixture = TestBed.createComponent(BasicSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             }));
 
             it('should has correct size', () => {
                 const sizes: ThyFormControlSize[] = ['xs', 'sm', 'md', 'lg'];
                 fixture.componentInstance.size = 'md';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const formControl = fixture.debugElement.query(By.css('.form-control')).nativeElement;
                 sizes.forEach(size => {
@@ -1065,6 +1078,7 @@ describe('ThyCustomSelect', () => {
                 });
                 sizes.forEach((size: ThyFormControlSize) => {
                     fixture.componentInstance.size = size;
+                    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                     fixture.detectChanges();
                     expect(formControl.classList.contains(`form-control-${size}`)).toBeTruthy();
                 });
@@ -1077,6 +1091,7 @@ describe('ThyCustomSelect', () => {
 
             beforeEach(fakeAsync(() => {
                 fixture = TestBed.createComponent(BasicSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             }));
@@ -1089,8 +1104,10 @@ describe('ThyCustomSelect', () => {
             it('should open the panel when trigger is clicked', fakeAsync(() => {
                 trigger.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(fixture.componentInstance.select().panelOpen).toBe(true);
@@ -1102,13 +1119,16 @@ describe('ThyCustomSelect', () => {
             it('should close the panel when an item is clicked', fakeAsync(() => {
                 trigger.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const option = overlayContainerElement.querySelector('thy-option-render') as HTMLElement;
                 option.click();
 
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
@@ -1118,9 +1138,11 @@ describe('ThyCustomSelect', () => {
 
             it('should remove activated option when mouseleave when enable virtual scroll', fakeAsync(() => {
                 fixture.componentInstance.enableVirtualScroll = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
@@ -1131,6 +1153,7 @@ describe('ThyCustomSelect', () => {
 
             it('should remove activated option when mouseleave', fakeAsync(() => {
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
@@ -1143,6 +1166,7 @@ describe('ThyCustomSelect', () => {
                 fixture.componentInstance.enableScrollLoad = true;
                 const spy = fixture.componentInstance.thyOnScrollToBottom;
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
@@ -1158,6 +1182,7 @@ describe('ThyCustomSelect', () => {
                 const spy = fixture.componentInstance.thyOnScrollToBottom;
 
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
@@ -1166,6 +1191,7 @@ describe('ThyCustomSelect', () => {
 
                 const scrollIndex = 8;
                 fixture.componentInstance.select().optionsVirtualScrolled(scrollIndex);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(spy).toHaveBeenCalled();
@@ -1177,6 +1203,7 @@ describe('ThyCustomSelect', () => {
                 const spy = fixture.componentInstance.thyOnScrollToBottom;
 
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
@@ -1185,6 +1212,7 @@ describe('ThyCustomSelect', () => {
 
                 const scrollIndex = 8;
                 fixture.componentInstance.select().optionsVirtualScrolled(scrollIndex);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(spy).not.toHaveBeenCalled();
@@ -1192,12 +1220,14 @@ describe('ThyCustomSelect', () => {
 
             it('should close the panel when a click occurs outside the panel', fakeAsync(() => {
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
                 const backdrop = fixture.debugElement.nativeElement.querySelector('form') as HTMLElement;
 
                 backdrop.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
@@ -1209,6 +1239,7 @@ describe('ThyCustomSelect', () => {
                 trigger.style.width = '200px';
 
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
@@ -1223,6 +1254,7 @@ describe('ThyCustomSelect', () => {
                 resizedSpy.and.callThrough();
 
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
@@ -1236,6 +1268,7 @@ describe('ThyCustomSelect', () => {
                     fixture.whenStable().then(() => {
                         trigger.style.width = '400px';
                         resizedSpy.and.callThrough();
+                        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                         fixture.detectChanges();
                         setTimeout(() => {
                             fixture.whenStable().then(() => {
@@ -1252,9 +1285,11 @@ describe('ThyCustomSelect', () => {
 
             it('should attempt to open a select that does not have any options', fakeAsync(() => {
                 fixture.componentInstance.foods = [];
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(fixture.componentInstance.select().panelOpen).toBe(true);
@@ -1266,9 +1301,11 @@ describe('ThyCustomSelect', () => {
 
             it('should show default emptyStateText when does not have any options', fakeAsync(() => {
                 fixture.componentInstance.foods = [];
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(overlayContainerElement.textContent).toContain(fixture.componentInstance.select().thyEmptyStateText());
@@ -1279,8 +1316,10 @@ describe('ThyCustomSelect', () => {
                 const thyEmptyStateText = '无任何内容';
                 fixture.componentInstance.foods = [];
                 fixture.componentInstance.emptyStateText = thyEmptyStateText;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(overlayContainerElement.textContent).toContain(thyEmptyStateText);
@@ -1289,12 +1328,14 @@ describe('ThyCustomSelect', () => {
 
             it('should close the panel when esceing out', fakeAsync(() => {
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
                 expect(fixture.componentInstance.select().panelOpen).toBe(true);
 
                 dispatchKeyboardEvent(trigger, 'keydown', ESCAPE);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
@@ -1305,12 +1346,15 @@ describe('ThyCustomSelect', () => {
                 fixture.destroy();
 
                 const groupFixture = TestBed.createComponent(SelectWithGroupsAndNgContainerComponent);
+                groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 groupFixture.detectChanges();
                 trigger = groupFixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
                 trigger.click();
                 flush();
+                groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 groupFixture.detectChanges();
                 tick(100);
+                groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 groupFixture.detectChanges();
                 expect(document.querySelectorAll('.cdk-overlay-container thy-option-render').length).toBeGreaterThan(
                     0,
@@ -1320,9 +1364,11 @@ describe('ThyCustomSelect', () => {
 
             it('should custom origin effected when origin is elementRef', fakeAsync(() => {
                 fixture.componentInstance.customizeOrigin = fixture.componentInstance.origin()!;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 const pane = overlayContainerElement.querySelector('.cdk-overlay-pane') as HTMLElement;
@@ -1331,9 +1377,11 @@ describe('ThyCustomSelect', () => {
 
             it('should custom origin effected when origin is htmlElement', fakeAsync(() => {
                 fixture.componentInstance.customizeOrigin = fixture.debugElement.query(By.css('#custom-select-origin')).nativeElement;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 const pane = overlayContainerElement.querySelector('.cdk-overlay-pane') as HTMLElement;
@@ -1347,12 +1395,14 @@ describe('ThyCustomSelect', () => {
 
             beforeEach(fakeAsync(() => {
                 fixture = TestBed.createComponent(BasicSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             }));
 
             it('should not show thyFooterTemplate', fakeAsync(() => {
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 const footerElement = overlayContainer.getContainerElement().querySelector('.thy-custom-select-footer');
@@ -1362,6 +1412,7 @@ describe('ThyCustomSelect', () => {
             it('should show thyFooterTemplate when thyFooterTemplate had been assign', fakeAsync(() => {
                 fixture.componentInstance.footerTmp = fixture.componentInstance.footerTemplate()!;
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 const footerElement = overlayContainer.getContainerElement().querySelector('.thy-custom-select-footer');
@@ -1373,6 +1424,7 @@ describe('ThyCustomSelect', () => {
                 fixture.componentInstance.footerTmp = fixture.componentInstance.footerTemplate()!;
                 fixture.componentInstance.footerClass = footerClass;
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 const footerElement = overlayContainer.getContainerElement().querySelector(`.${footerClass}`);
@@ -1385,6 +1437,7 @@ describe('ThyCustomSelect', () => {
 
             beforeEach(fakeAsync(() => {
                 fixture = TestBed.createComponent(MultipleSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             }));
 
@@ -1394,16 +1447,20 @@ describe('ThyCustomSelect', () => {
 
                 foodsTrigger.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(fixture.componentInstance.foodsComponent()!.panelOpen).toBe(true);
 
                 vegetablesTrigger.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(fixture.componentInstance.foodsComponent()!.panelOpen).toBe(false);
@@ -1413,13 +1470,17 @@ describe('ThyCustomSelect', () => {
                 const foodsTrigger = fixture.debugElement.query(By.css('.foods .form-control-custom')).nativeElement;
                 foodsTrigger.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 dispatchKeyboardEvent(foodsTrigger, 'keydown', 65, 'a', { control: true });
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(foodsTrigger.querySelectorAll('.choice-item').length).toBe(7);
             }));
@@ -1432,6 +1493,7 @@ describe('ThyCustomSelect', () => {
 
             beforeEach(fakeAsync(() => {
                 fixture = TestBed.createComponent(BasicSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
                 selectComponent = fixture.componentInstance.select();
@@ -1440,19 +1502,24 @@ describe('ThyCustomSelect', () => {
             it('should select an option when it is clicked', fakeAsync(() => {
                 trigger.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 let option = overlayContainerElement.querySelector('thy-option-render') as HTMLElement;
                 option.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
                 trigger.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 option = overlayContainerElement.querySelector('thy-option-render') as HTMLElement;
@@ -1464,41 +1531,51 @@ describe('ThyCustomSelect', () => {
             it('should reject option clicks after thyDisabled changes on an open select', fakeAsync(() => {
                 const { control, foods } = fixture.componentInstance;
                 control.setValue(foods[0].value);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 trigger.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const option = overlayContainerElement.querySelector<HTMLElement>(`[data-option-value="${foods[1].value}"]`)!;
                 expect(option).not.toBeNull();
 
                 fixture.componentInstance.selectDisabled = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 option.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(control.value).toBe(foods[0].value);
 
                 fixture.componentInstance.selectDisabled = false;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 option.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(control.value).toBe(foods[1].value);
             }));
 
             it('should be able to select to an option using the ThyOptionRenderComponent API', fakeAsync(() => {
                 fixture.componentInstance.mode = 'multiple';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 trigger.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const optionInstances = selectComponent.optionRenders.toArray();
                 optionInstances[1].select();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 expect(optionInstances[1].element.nativeElement.classList).toContain('active');
@@ -1511,22 +1588,28 @@ describe('ThyCustomSelect', () => {
 
                 trigger.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 optionInstances = selectComponent.optionRenders.toArray();
                 optionInstances[1].element.nativeElement.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(selectComponent.selectedValues().length).toBe(1);
                 expect(selectComponent.selectedValues()[0]).toBe(foods[1].value);
 
                 trigger.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 optionInstances = selectComponent.optionRenders.toArray();
                 optionInstances[0].element.nativeElement.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(selectComponent.selectedValues().length).toBe(1);
                 expect(selectComponent.selectedValues()[0]).toBe(foods[0].value);
@@ -1539,6 +1622,7 @@ describe('ThyCustomSelect', () => {
 
             beforeEach(fakeAsync(() => {
                 fixture = TestBed.createComponent(SelectWithExpandStatusComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             }));
@@ -1547,8 +1631,10 @@ describe('ThyCustomSelect', () => {
                 const spy = fixture.componentInstance.thyOnExpandStatusChange;
                 trigger.click();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(spy).toHaveBeenCalledTimes(1);
@@ -1557,6 +1643,7 @@ describe('ThyCustomSelect', () => {
                 const option = overlayContainerElement.querySelector('thy-option-render') as HTMLElement;
                 option.click();
 
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
 
@@ -1573,25 +1660,32 @@ describe('ThyCustomSelect', () => {
             beforeEach(waitForAsync(() => {
                 fixture = TestBed.createComponent(SelectWithScrollAndSearchComponent);
                 fixtureIns = fixture.componentInstance;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             }));
 
             it('should scroll to active item when thyEnableScrollLoad and thyServerSearch is true', fakeAsync(() => {
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
                 typeInElement('any word', input);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(fixtureIns.select().activatedValue()).toEqual(fixtureIns.foods[0].value as any);
             }));
@@ -1599,27 +1693,33 @@ describe('ThyCustomSelect', () => {
             it('should close panel when dispatch toggle at thyShowSearch is false', fakeAsync(() => {
                 fixture.componentInstance.showSearch = false;
                 fixture.componentInstance.serverSearch = false;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 expect(fixture.componentInstance.select().panelOpen).toBeTruthy();
 
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(fixture.componentInstance.select().panelOpen).toBeFalsy();
             }));
 
             it('should not close panel when dispatch toggle at thyShowSearch is true', fakeAsync(() => {
                 fixture.componentInstance.showSearch = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const el = overlayContainerElement.querySelector('.thy-select-dropdown-options') as HTMLElement;
                 expect(el).toBeTruthy();
 
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(el).toBeTruthy();
             }));
@@ -1633,6 +1733,7 @@ describe('ThyCustomSelect', () => {
             configureThyCustomSelectTestingModule();
 
             const fixture: ComponentFixture<SelectDropdownWidthComponent> = TestBed.createComponent(SelectDropdownWidthComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             containerSelector = '.select1';
@@ -1652,6 +1753,7 @@ describe('ThyCustomSelect', () => {
             ]);
 
             const fixture: ComponentFixture<SelectDropdownWidthComponent> = TestBed.createComponent(SelectDropdownWidthComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             containerSelector = '.select2';
             assertDropdownMinWidth(fixture, null, 'minWidth', THY_SELECT_PANEL_MIN_WIDTH);
@@ -1665,14 +1767,17 @@ describe('ThyCustomSelect', () => {
         ) {
             const testComponent = fixture.componentInstance;
             testComponent.dropdownWidthMode = dropdownWidthMode;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const selectComponent = fixture.debugElement.query(By.css(containerSelector)).componentInstance;
             selectComponent.ngOnInit();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const inputElement = fixture.debugElement.query(By.css(`${containerSelector} input`)).nativeElement;
             dispatchFakeEvent(inputElement, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const pane = overlayContainerElement.querySelector('.cdk-overlay-pane') as HTMLElement;
@@ -1685,34 +1790,42 @@ describe('ThyCustomSelect', () => {
 
         it('should disabled itselft when control is disabled usig the property', fakeAsync(() => {
             const fixture = TestBed.createComponent(NgModelSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixture.componentInstance.isDisabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             expect(trigger.classList).toContain('disabled');
 
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(overlayContainerElement.textContent).toEqual('', `Expected select panel to stay closed.`);
             expect(fixture.componentInstance.select().panelOpen).toBe(false, `Expected select panelOpen property to stay false.`);
 
             fixture.componentInstance.isDisabled = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
             expect(trigger.classList).not.toContain('disabled');
 
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(overlayContainerElement.textContent).toContain('Steak', `Expected select panel to open normally on re-enabled control`);
@@ -1725,13 +1838,16 @@ describe('ThyCustomSelect', () => {
 
         it('should be able to preselect an array value in single-selection mode', fakeAsync(() => {
             const fixture = TestBed.createComponent(SingleSelectWithPreselectedArrayValuesComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(trigger.textContent).toContain('Pizza');
@@ -1745,20 +1861,25 @@ describe('ThyCustomSelect', () => {
 
         it('should clear selection model for single choice when ngModel value change ', fakeAsync(() => {
             const fixture = TestBed.createComponent(SingleSelectNgModelComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixture.componentInstance.selectedValues = null;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const optionRenders = fixture.componentInstance.select().optionRenders.toArray();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(optionRenders[0].selected()).toBe(false);
             expect(optionRenders[1].selected()).toBe(false);
@@ -1771,14 +1892,17 @@ describe('ThyCustomSelect', () => {
 
         it('should set the width of the overlay if the element was hidden initially', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectInitiallyHiddenComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.style.width = '200px';
             fixture.componentInstance.isVisible = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -1804,6 +1928,7 @@ describe('ThyCustomSelect', () => {
 
         it('should show thy-input-search when set thyShowSearch', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithSearchComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.select().thyShowSearch()).toBe(false);
@@ -1811,6 +1936,7 @@ describe('ThyCustomSelect', () => {
             fixture.componentInstance.thyShowSearch = true;
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.select().thyShowSearch()).toBe(true);
@@ -1819,13 +1945,16 @@ describe('ThyCustomSelect', () => {
 
         it('should show the options that match the search keywords', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithSearchComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.componentInstance.thyShowSearch = true;
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             let optionRenders: ThyOptionRender[];
@@ -1833,8 +1962,10 @@ describe('ThyCustomSelect', () => {
 
             typeInElement('Steak', input);
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             optionRenders = fixture.componentInstance.select().optionRenders.toArray();
             expect(optionRenders.length).toBe(1);
@@ -1842,6 +1973,7 @@ describe('ThyCustomSelect', () => {
 
             typeInElement('', input);
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             optionRenders = fixture.componentInstance.select().optionRenders.toArray();
             expect(optionRenders.length).toBe(fixture.componentInstance.foods.length);
@@ -1849,18 +1981,22 @@ describe('ThyCustomSelect', () => {
 
         it('should search option use thySearchKey', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithSearchUseSearchKeyComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
 
             typeInElement('lrs', input);
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             let optionRenders: ThyOptionRender[];
             optionRenders = fixture.componentInstance.select().optionRenders.toArray();
@@ -1870,6 +2006,7 @@ describe('ThyCustomSelect', () => {
 
             typeInElement('qq', input);
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             optionRenders = fixture.componentInstance.select().optionRenders.toArray();
             expect(optionRenders.length).toBe(0);
@@ -1877,18 +2014,22 @@ describe('ThyCustomSelect', () => {
 
         it('should also find content when search by upperCase or lowerCase', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithSearchComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.componentInstance.thyShowSearch = true;
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
             typeInElement('sTeAk', input);
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -1899,18 +2040,22 @@ describe('ThyCustomSelect', () => {
 
         it('should show the thy-group when at least one option of the group is shown', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithSearchAndGroupComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
             tick(100);
             typeInElement('Cat', input);
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const optionGroups = overlayContainerElement.querySelectorAll('thy-option-group-render');
@@ -1924,6 +2069,7 @@ describe('ThyCustomSelect', () => {
 
             typeInElement('cat2', input);
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const optionGroups2 = overlayContainerElement.querySelectorAll('thy-option-group-render');
             expect(optionGroups2.length).toBe(0);
@@ -1933,9 +2079,11 @@ describe('ThyCustomSelect', () => {
 
         it('should exec thyOnSearch when thyServerSearch is true', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithSearchAndServerSearchComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const legacySpy = fixture.componentInstance.thyOnSearch;
@@ -1943,6 +2091,7 @@ describe('ThyCustomSelect', () => {
             const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
 
             typeInElement('milk', input);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
 
@@ -1952,10 +2101,12 @@ describe('ThyCustomSelect', () => {
 
         it('should show emptySearchMessageText when do not match any option', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithSearchAndGroupComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(overlayContainerElement.querySelector('thy-empty')).not.toBeTruthy();
@@ -1963,8 +2114,10 @@ describe('ThyCustomSelect', () => {
             const input = fixture.debugElement.query(By.css('.search-input-field')).nativeElement;
             typeInElement('cat2', input);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const emptyNode = overlayContainerElement.querySelector('thy-empty') as HTMLElement;
@@ -1977,6 +2130,7 @@ describe('ThyCustomSelect', () => {
         it('should resolve searchEmptyText from thySearchEmptyText', () => {
             const fixture = TestBed.createComponent(SelectWithSearchAndGroupComponent);
             fixture.componentInstance.searchEmptyText = '无匹配结果';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.select()!.searchEmptyText()).toBe('无匹配结果');
         });
@@ -1985,6 +2139,7 @@ describe('ThyCustomSelect', () => {
             const fixture = TestBed.createComponent(SelectWithAsyncLoadComponent);
             fixture.componentInstance.loading = true;
             fixture.componentInstance.loadState = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.customSelect()!.isLoading()).toBe(true);
         });
@@ -1997,13 +2152,16 @@ describe('ThyCustomSelect', () => {
 
         it('should not show remove icon when disabled is true', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectEimtOptionsChangesComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const removeIcon = fixture.debugElement.query(By.css('.choice-remove-link'));
             expect(removeIcon).not.toBeNull();
 
             fixture.componentInstance.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const removeIcon2 = fixture.debugElement.query(By.css('.choice-remove-link'));
             const choice = fixture.debugElement.query(By.css('.choice-item')).nativeElement as HTMLElement;
@@ -2014,13 +2172,16 @@ describe('ThyCustomSelect', () => {
 
         it('dispatch remove function should not remove selected value when disabled is true', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectEimtOptionsChangesComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixture.componentInstance.select().disabled = true;
             const closeIcon = fixture.nativeElement.querySelector('.choice-remove-link');
             dispatchFakeEvent(closeIcon, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(fixture.componentInstance.selectedValue.length).toBeTruthy();
@@ -2028,15 +2189,19 @@ describe('ThyCustomSelect', () => {
 
         it('dispatch remove function when options have not selected value', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectEimtOptionsChangesComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const closeIcon = fixture.nativeElement.querySelector('.choice-remove-link');
             fixture.componentInstance.foods = fixture.componentInstance.foods.filter(item => item.value !== 'sushi-7');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             dispatchFakeEvent(closeIcon, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(fixture.componentInstance.selectedValue).toEqual([]);
@@ -2044,8 +2209,10 @@ describe('ThyCustomSelect', () => {
 
         it('should remove selected value when click clear icon', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectEimtOptionsChangesComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.choice-remove-link')).nativeElement;
@@ -2056,12 +2223,15 @@ describe('ThyCustomSelect', () => {
 
         it('should not clear selected value when disabled is true', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectEimtOptionsChangesComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.select-control-clear')).nativeElement;
             fixture.componentInstance.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             trigger.click();
             tick();
@@ -2070,8 +2240,10 @@ describe('ThyCustomSelect', () => {
 
         it('should exec clear when click clear icon in multiple mode', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectEimtOptionsChangesComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const blurSpy = spyOn<any>(fixture.componentInstance.select(), 'onTouchedFn');
@@ -2084,9 +2256,11 @@ describe('ThyCustomSelect', () => {
 
         it('should exec clear when click clear icon in single mode', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectEimtOptionsChangesComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             fixture.componentInstance.mode = 'multiple';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const blurSpy = spyOn<any>(fixture.componentInstance.select(), 'onTouchedFn');
@@ -2100,8 +2274,10 @@ describe('ThyCustomSelect', () => {
         it('should remove selected value when option disabled', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectEimtOptionsChangesComponent);
             fixture.componentInstance.selectedValue = ['sushi-7', 'tacos-2'];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.queryAll(By.css('.choice-remove-link'))[1].nativeElement;
             trigger.click();
@@ -2117,18 +2293,23 @@ describe('ThyCustomSelect', () => {
 
         it('should remove the thy-option when sourcedata change', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectEimtOptionsChangesComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(overlayContainerElement.textContent).toContain('Sushi');
             fixture.componentInstance.foods.pop();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(overlayContainerElement.textContent).not.toContain('Sushi');
@@ -2136,15 +2317,19 @@ describe('ThyCustomSelect', () => {
 
         it('should keep selected option when thy-option is removed', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectEimtOptionsChangesComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
 
             expect(trigger.textContent).toContain('Sushi');
             fixture.componentInstance.foods.pop();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(trigger.textContent).toContain('Sushi');
         }));
@@ -2157,17 +2342,21 @@ describe('ThyCustomSelect', () => {
 
         it('should not close the panel when an item is clicked and thyMode is multiple', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithThyModeComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
 
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const optionRenders = fixture.componentInstance.select().optionRenders.toArray()[0];
             optionRenders.element.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -2176,20 +2365,25 @@ describe('ThyCustomSelect', () => {
 
         it('should close expand when thyMode change to empty', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithThyModeComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.componentInstance.selectMode = '';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const option = overlayContainerElement.querySelector('thy-option-render') as HTMLElement;
             option.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -2198,24 +2392,29 @@ describe('ThyCustomSelect', () => {
 
         it('should clear selected status when thyMode change', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithThyModeComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             let optionRenders: ThyOptionRender[];
             optionRenders = fixture.componentInstance.select().optionRenders.toArray();
             optionRenders[0].select();
             optionRenders[1].select();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(optionRenders[0].selected()).toBe(true);
             expect(optionRenders[1].selected()).toBe(true);
             fixture.componentInstance.selectMode = '';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             optionRenders = fixture.componentInstance.select().optionRenders.toArray();
             expect(optionRenders[0].selected()).toBe(false);
@@ -2225,25 +2424,30 @@ describe('ThyCustomSelect', () => {
             optionRenders[0].select();
             expect(fixture.componentInstance.select().selectedValues().length).toBe(1);
             fixture.componentInstance.selectMode = 'multiple';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.select().selectedValues().length).toBe(0);
         }));
 
         it('should not clear status when the thyMode value is not change', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithThyModeComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const optionRenders = fixture.componentInstance.select().optionRenders.toArray();
             optionRenders[0].element.nativeElement.click();
             optionRenders[1].element.nativeElement.click();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -2251,6 +2455,7 @@ describe('ThyCustomSelect', () => {
             expect(optionRenders[1].selected()).toBe(true);
 
             fixture.componentInstance.selectMode = 'multiple';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -2260,19 +2465,24 @@ describe('ThyCustomSelect', () => {
 
         it('should apply default mode when thyMode change to empty', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithThyModeComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.componentInstance.selectMode = '';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
             let optionRenders: ThyOptionRender[];
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             optionRenders = fixture.componentInstance.select().optionRenders.toArray();
             optionRenders[0].element.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             const selectComponent = fixture.componentInstance.select();
@@ -2280,11 +2490,14 @@ describe('ThyCustomSelect', () => {
             expect(selectComponent.selectedValues()[0]).toBe(fixture.componentInstance.foods[0].value);
 
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             optionRenders = fixture.componentInstance.select().optionRenders.toArray();
             optionRenders[1].element.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(selectComponent.selectedValues().length).toBe(1);
@@ -2293,8 +2506,10 @@ describe('ThyCustomSelect', () => {
 
         it('should apply multiple mode when thyMode change to multiple', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithThyModeComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.componentInstance.selectMode = '';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             let optionRenders: ThyOptionRender[];
@@ -2302,28 +2517,35 @@ describe('ThyCustomSelect', () => {
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             optionRenders = fixture.componentInstance.select().optionRenders.toArray();
             optionRenders[0].element.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
             fixture.componentInstance.selectMode = 'multiple';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             optionRenders = fixture.componentInstance.select().optionRenders.toArray();
             optionRenders[0].element.nativeElement.click();
             optionRenders[1].element.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -2339,20 +2561,25 @@ describe('ThyCustomSelect', () => {
 
         it('should get list order by selected order', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWithThySortComparatorComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const options = overlayContainerElement.querySelectorAll('thy-option-render');
             (options.item(1) as HTMLElement).click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
             (options.item(0) as HTMLElement).click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -2365,23 +2592,30 @@ describe('ThyCustomSelect', () => {
             fixture.componentInstance.thySortComparator = (a, b, optionComponents) => {
                 return optionComponents.indexOf(a) - optionComponents.indexOf(b);
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const options = overlayContainerElement.querySelectorAll('thy-option-render');
             (options.item(1) as HTMLElement).click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             (options.item(0) as HTMLElement).click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.selectedFoods![0]).toEqual(fixture.componentInstance.foods[0].value);
@@ -2396,66 +2630,82 @@ describe('ThyCustomSelect', () => {
 
         it('should set first option active when open panel', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.select().activatedValue()).toEqual(fixture.componentInstance.foods[0].value as any);
         }));
 
         it('should set next active option when press down_arrow', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.select().activatedValue()).toEqual(fixture.componentInstance.foods[0].value as any);
 
             dispatchKeyboardEvent(trigger, 'keydown', DOWN_ARROW);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.select().activatedValue()).toEqual(fixture.componentInstance.foods[1].value as any);
         }));
 
         it('should set selected option active when open panel', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchKeyboardEvent(trigger, 'keydown', DOWN_ARROW);
             dispatchKeyboardEvent(trigger, 'keydown', ESCAPE);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(fixture.componentInstance.select().panelOpen).toBeFalsy();
 
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.select().activatedValue()).toEqual(fixture.componentInstance.foods[1].value as any);
         }));
 
         it('should stopPropagation when press enter on custom-select', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -2465,6 +2715,7 @@ describe('ThyCustomSelect', () => {
             });
 
             dispatchKeyboardEvent(trigger, 'keydown', ENTER);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -2473,16 +2724,20 @@ describe('ThyCustomSelect', () => {
 
         it('should select an option when press enter on active option', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             dispatchKeyboardEvent(trigger, 'keydown', ENTER);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -2492,14 +2747,18 @@ describe('ThyCustomSelect', () => {
 
         it('should open the panel when press enter on trigger', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             dispatchKeyboardEvent(trigger, 'keydown', ENTER);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.select().panelOpen).toEqual(true);
@@ -2507,18 +2766,23 @@ describe('ThyCustomSelect', () => {
 
         it('should select an option when press down_arrow on trigger', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             dispatchKeyboardEvent(trigger, 'keydown', DOWN_ARROW);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.select().activatedValue()).toEqual(fixture.componentInstance.foods[0].value as any);
 
             dispatchKeyboardEvent(trigger, 'keydown', ENTER);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(fixture.componentInstance.select().selectedValues().length).toBe(1);
@@ -2535,6 +2799,7 @@ describe('ThyCustomSelect', () => {
 
         beforeEach(fakeAsync(() => {
             fixture = TestBed.createComponent(SelectWithThyAutoExpendComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(1000);
         }));
@@ -2549,6 +2814,7 @@ describe('ThyCustomSelect', () => {
             configureThyCustomSelectTestingModule();
 
             const fixture: ComponentFixture<SelectWithThyPlacementComponent> = TestBed.createComponent(SelectWithThyPlacementComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const placements: ThyPlacement[] = [
@@ -2584,6 +2850,7 @@ describe('ThyCustomSelect', () => {
             ]);
 
             const fixture: ComponentFixture<SelectWithThyPlacementComponent> = TestBed.createComponent(SelectWithThyPlacementComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             assertPlacement(fixture, globalPlacement);
@@ -2592,15 +2859,18 @@ describe('ThyCustomSelect', () => {
         function assertPlacement(fixture: ComponentFixture<SelectWithThyPlacementComponent>, placement: ThyPlacement) {
             const testComponent = fixture.debugElement.componentInstance;
             testComponent.thyPlacement = placement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const selectComponent = fixture.debugElement.query(By.directive(ThySelect)).componentInstance;
             selectComponent.ngOnInit();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -2627,6 +2897,7 @@ describe('ThyCustomSelect', () => {
             const fixture: ComponentFixture<SelectWithThyFlexiblePositionComponent> = TestBed.createComponent(
                 SelectWithThyFlexiblePositionComponent
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.select().flexiblePosition()).toBe(false);
@@ -2638,6 +2909,7 @@ describe('ThyCustomSelect', () => {
             const fixture: ComponentFixture<SelectWithThyFlexiblePositionComponent> = TestBed.createComponent(
                 SelectWithThyFlexiblePositionComponent
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.select().flexiblePosition()).toBe(true);
@@ -2669,12 +2941,14 @@ describe('ThyCustomSelect', () => {
 
             beforeEach(() => {
                 fixture = TestBed.createComponent(BasicSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             });
 
             it('should close panel when scroll container', () => {
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 spyOn(fixture.componentInstance.select().cdkConnectedOverlay()!.overlayRef, 'detach');
@@ -2704,6 +2978,7 @@ describe('ThyCustomSelect', () => {
 
             beforeEach(() => {
                 fixture = TestBed.createComponent(BasicSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 selectElement = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement;
                 trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
@@ -2711,6 +2986,7 @@ describe('ThyCustomSelect', () => {
 
             it('should updatePosition when scroll container', () => {
                 trigger.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 spyOn(fixture.componentInstance.select().cdkConnectedOverlay()!.overlayRef, 'updatePosition');
@@ -2729,13 +3005,16 @@ describe('ThyCustomSelect', () => {
 
         it('should default active first option when open panel', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(fixture.componentInstance.select().activatedValue()).toEqual(fixture.componentInstance.foods[0].value as any);
@@ -2745,6 +3024,7 @@ describe('ThyCustomSelect', () => {
             });
 
             dispatchKeyboardEvent(trigger, 'keydown', ENTER);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -2754,10 +3034,12 @@ describe('ThyCustomSelect', () => {
         it('should not active first option when open panel and thyAutoActiveFirstItem is false', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectComponent);
             fixture.componentInstance.thyAutoActiveFirstItem = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -2768,6 +3050,7 @@ describe('ThyCustomSelect', () => {
             });
 
             dispatchKeyboardEvent(trigger, 'keydown', ENTER);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -2776,17 +3059,22 @@ describe('ThyCustomSelect', () => {
 
         it('should active first option when set keycode HOME', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchKeyboardEvent(trigger, 'keydown', DOWN_ARROW);
             expect(fixture.componentInstance.select().activatedValue()).toEqual(fixture.componentInstance.foods[1].value as any);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchKeyboardEvent(trigger, 'keydown', HOME);
             expect(fixture.componentInstance.select().activatedValue()).toEqual(fixture.componentInstance.foods[0].value as any);
@@ -2794,15 +3082,19 @@ describe('ThyCustomSelect', () => {
 
         it('should active last option when set keycode END', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchKeyboardEvent(trigger, 'keydown', END);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.select().activatedValue()).toEqual(
                 fixture.componentInstance.foods[fixture.componentInstance.foods.length - 1].value as any
@@ -2811,22 +3103,28 @@ describe('ThyCustomSelect', () => {
 
         it('should select correct option when panel is closed', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             dispatchKeyboardEvent(trigger, 'keydown', END);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.select().activatedValue()).toEqual(
                 fixture.componentInstance.foods[fixture.componentInstance.foods.length - 1]!.value as any
             );
 
             dispatchKeyboardEvent(trigger, 'keydown', ENTER);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.select().selectedValues().length).toBe(1);
             expect(fixture.componentInstance.select().selectedValues()[0]).toEqual(
@@ -2834,14 +3132,18 @@ describe('ThyCustomSelect', () => {
             );
 
             dispatchKeyboardEvent(trigger, 'keydown', HOME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.select().activatedValue()).toEqual(fixture.componentInstance.foods[0].value as any);
 
             dispatchKeyboardEvent(trigger, 'keydown', ENTER);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.select().selectedValues().length).toBe(1);
             expect(fixture.componentInstance.select().selectedValues()[0]).toEqual(fixture.componentInstance.foods[0].value);
@@ -2849,13 +3151,16 @@ describe('ThyCustomSelect', () => {
 
         it('should close panel when set keycode arrow', fakeAsync(() => {
             const fixture = TestBed.createComponent(BasicSelectComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchKeyboardEvent(trigger, 'keydown', DOWN_ARROW, '', { alt: true });
             expect(fixture.componentInstance.select().panelOpen).toBe(false);
@@ -2911,12 +3216,15 @@ describe('ThyCustomSelect', () => {
 
         it('should has correct thyOption component', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWidthThyOptionsComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.textContent).toContain('香蕉');
             expect(overlayContainerElement.textContent).toContain('苹果');
@@ -2925,15 +3233,19 @@ describe('ThyCustomSelect', () => {
 
         it('should get correct value when click option', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWidthThyOptionsComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const option = overlayContainerElement.querySelector('thy-option-render') as HTMLElement;
             option.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(fixture.componentInstance.selectedValue).toEqual(fixture.componentInstance.options[0].value);
@@ -2941,18 +3253,22 @@ describe('ThyCustomSelect', () => {
 
         it('should show correct when option has group label', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWidthThyOptionsComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.componentInstance.options = [
                 { label: '猫', value: 'cat', groupLabel: 'pet' },
                 { label: '狗', value: 'dog', groupLabel: 'pet' },
                 { label: '猪', value: 'pig' }
             ];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const optionGroup = overlayContainerElement.querySelector('thy-option-group-render') as HTMLElement;
             const groupName = optionGroup.querySelector('.group-name') as HTMLElement;
@@ -2962,12 +3278,15 @@ describe('ThyCustomSelect', () => {
         it('should render prefix icon when thyOptions item has icon', fakeAsync(() => {
             const fixture = TestBed.createComponent(SelectWidthThyOptionsComponent);
             fixture.componentInstance.options = [{ label: '任务', value: 'task', icon: 'task-square-fill' }];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const prefixIcon = overlayContainerElement.querySelector('.prefix-icon') as HTMLElement;
             expect(prefixIcon).toBeTruthy();
@@ -2978,8 +3297,10 @@ describe('ThyCustomSelect', () => {
             const fixture = TestBed.createComponent(SelectWidthThyOptionsComponent);
             fixture.componentInstance.options = [{ label: '任务', value: 'task', icon: 'task-square-fill' }];
             fixture.componentInstance.selectedValue = 'task';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const selectedIcon = fixture.debugElement.nativeElement.querySelector('.selected-value .prefix-icon') as HTMLElement;
             expect(selectedIcon).toBeTruthy();

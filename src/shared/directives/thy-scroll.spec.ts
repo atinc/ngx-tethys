@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, OnInit, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, waitForAsync, TestBed, flush, fakeAsync } from '@angular/core/testing';
 import { ThySharedModule, ThyScrollDirective } from 'ngx-tethys/shared';
 import { dispatchFakeEvent } from 'ngx-tethys/testing';
@@ -20,11 +20,13 @@ describe('thy-scroll', () => {
     describe('scroll listener', () => {
         it('thyOnScrolled should be called', fakeAsync(() => {
             const spy = testComponent.thyScrolled;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const el = fixture.componentInstance.scrollContainer().nativeElement;
 
             dispatchFakeEvent(el, 'scroll');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -34,11 +36,13 @@ describe('thy-scroll', () => {
         it('thyOnScrolled should not be called when set the thyEnable value to false', fakeAsync(() => {
             const spy = testComponent.thyScrolled;
             testComponent.thyEnable = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const el = fixture.componentInstance.scrollContainer().nativeElement;
             dispatchFakeEvent(el, 'scroll');
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -80,7 +84,6 @@ describe('thy-scroll', () => {
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyScrollViewportComponent implements OnInit {

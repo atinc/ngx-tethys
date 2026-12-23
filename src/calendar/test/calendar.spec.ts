@@ -1,7 +1,7 @@
 import { endOfMonth, startOfMonth } from 'date-fns';
 import { dispatchFakeEvent } from 'ngx-tethys/testing';
 import { getUnixTime, TinyDate } from 'ngx-tethys/util';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -49,7 +49,6 @@ import { DateRangeItemInfo } from 'ngx-tethys/date-range';
 
         <thy-calendar> </thy-calendar>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyCalendarModule]
 })
 export class TestCalendarBasicComponent {
@@ -84,7 +83,6 @@ export class TestCalendarBasicComponent {
 
 @Component({
     template: ` <thy-calendar [thyDisabledDate]="thyDisabledDate"> </thy-calendar> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyCalendarModule]
 })
 export class TestCalendarDisabledDateComponent {
@@ -110,7 +108,6 @@ export class TestCalendarDisabledDateComponent {
             </ng-template>
         </thy-calendar-header>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyCalendarModule]
 })
 export class TestCalendarHeaderComponent {
@@ -136,8 +133,10 @@ describe('calendar', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(TestCalendarBasicComponent);
             component = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             debugElement = fixture.debugElement.query(By.directive(ThyCalendar));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -152,6 +151,7 @@ describe('calendar', () => {
         });
 
         it('should onDateSelect was beCalled when thyDisabledDate is default', waitForAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixture.whenStable().then(() => {
@@ -182,13 +182,16 @@ describe('calendar', () => {
         });
 
         it('should support model binding', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const now = new Date();
 
             const calendarInstance = fixture.debugElement.queryAll(By.directive(ThyCalendar))[1].componentInstance;
             component.value1 = now;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(calendarInstance.currentDate.getDate()).toEqual(new TinyDate(component.value1).getDate());
@@ -223,8 +226,10 @@ describe('calendar', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(TestCalendarDisabledDateComponent);
             component = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             debugElement = fixture.debugElement.query(By.directive(ThyCalendar));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -252,13 +257,16 @@ describe('calendar-header', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(TestCalendarHeaderComponent);
             component = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             debugElement = fixture.debugElement.query(By.directive(ThyCalendarHeader));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should backToday was be called', fakeAsync(() => {
             const rangeChangeSpy = spyOn(debugElement.componentInstance, 'onChangeRange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const todaySelect = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll(
                 '.thy-calendar-full-header-left .btn-outline-default'
@@ -281,6 +289,7 @@ describe('calendar-header', () => {
         }));
 
         it('should onChangeRange was be called', waitForAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixture.whenStable().then(() => {
@@ -294,6 +303,7 @@ describe('calendar-header', () => {
                 )[0];
                 dispatchFakeEvent(leftSelect, 'click', true);
 
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const dateInfo = {
                     key: 'exception',
@@ -318,6 +328,7 @@ describe('calendar-header', () => {
         }));
 
         it('should onChangeMonth was be called', waitForAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixture.whenStable().then(() => {
@@ -327,6 +338,7 @@ describe('calendar-header', () => {
                 )[0];
                 dispatchFakeEvent(leftSelect, 'click', true);
 
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(onMonthSelectSpy).toHaveBeenCalledWith(11);
                 expect(onMonthSelectSpy).toHaveBeenCalledTimes(1);
@@ -334,6 +346,7 @@ describe('calendar-header', () => {
         }));
 
         it('should onChangeYear was be called', waitForAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixture.whenStable().then(() => {
@@ -343,6 +356,7 @@ describe('calendar-header', () => {
                 )[0];
                 dispatchFakeEvent(leftSelect, 'click', true);
 
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(onYearSelectSpy).toHaveBeenCalledWith(2019);
                 expect(onYearSelectSpy).toHaveBeenCalledTimes(1);
@@ -350,13 +364,16 @@ describe('calendar-header', () => {
         }));
 
         it('should setDate was be called other month', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const newDate = new Date(2020, 2, 3);
             component.currentDate = new TinyDate(newDate);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             tick(500);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.componentInstance.date.begin).toBe(getUnixTime(startOfMonth(newDate)));
             expect(debugElement.componentInstance.date.end).toBe(getUnixTime(endOfMonth(newDate)));
@@ -364,13 +381,16 @@ describe('calendar-header', () => {
         }));
 
         it('should setDate was be called current month', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const newDate = new Date();
             component.currentDate = new TinyDate(newDate);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             tick(500);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.componentInstance.date.begin).toBe(getUnixTime(startOfMonth(newDate)));
             expect(debugElement.componentInstance.date.end).toBe(getUnixTime(endOfMonth(newDate)));
@@ -378,6 +398,7 @@ describe('calendar-header', () => {
         }));
 
         it('should operationRender was be rendered', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const operationRenderSelect = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll(
                 '.thy-calendar-full-header-right .app-sign'

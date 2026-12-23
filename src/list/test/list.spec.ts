@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyListModule, ThyList } from 'ngx-tethys/list';
@@ -16,6 +16,7 @@ describe('list', () => {
         fixture = TestBed.createComponent(TestListComponent);
         listDebugElement = fixture.debugElement.query(By.directive(ThyList));
         listElement = listDebugElement.nativeElement;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -23,6 +24,7 @@ describe('list', () => {
         for (const value of [true, false]) {
             it(`[${value}]`, () => {
                 fixture.componentInstance.divided = value;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(listElement.classList.contains('thy-list-divided')).toBe(value);
             });
@@ -62,7 +64,6 @@ describe('list', () => {
             </thy-list-item>
         </thy-list>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyListModule]
 })
 class TestListComponent {

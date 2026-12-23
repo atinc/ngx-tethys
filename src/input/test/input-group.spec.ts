@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyInputGroup, ThyInputDirective, ThyInputCount, ThyInputGroupSize } from 'ngx-tethys/input';
@@ -20,7 +20,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             <input thyInput />
         </thy-input-group>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyInputGroup, ThyInputDirective]
 })
 class TestInputGroupBasicComponent {
@@ -42,7 +41,6 @@ class TestInputGroupBasicComponent {
             <ng-template #suffix>Suffix Content</ng-template>
         </thy-input-group>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyInputGroup, ThyInputDirective]
 })
 class TestInputGroupPrefixAndSuffixComponent {
@@ -69,7 +67,6 @@ class TestInputGroupPrefixAndSuffixComponent {
             </ng-template>
         </thy-input-group>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyInputGroup, ThyInputDirective, FormsModule, ThyInputCount]
 })
 class TestInputGroupTextareaSuffixComponent {
@@ -113,58 +110,71 @@ describe('input group', () => {
         });
 
         it('thyPrependText', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.nativeElement.innerText.includes('Prepped Text')).toBe(true);
         });
 
         it('thyAppendText', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.nativeElement.innerText.includes('Append Text')).toBe(true);
         });
 
         it('thyPrependTextTranslateKey', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.debugElement.query(By.css('.group2')).nativeElement.innerText.includes('面包圈')).toBe(true);
         });
 
         it('thyAppendTextTranslateKey', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.debugElement.query(By.css('.group2')).nativeElement.innerText.includes('甜甜圈')).toBe(true);
         });
 
         it('thySize', () => {
             basicTestComponent.thySize = 'sm';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.nativeElement.classList.contains('input-group-sm')).toBe(true);
 
             basicTestComponent.thySize = 'lg';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.nativeElement.classList.contains('input-group-lg')).toBe(true);
 
             basicTestComponent.thySize = 'md';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.nativeElement.classList.contains('input-group-md')).toBe(true);
 
             basicTestComponent.thySize = undefined;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.nativeElement.classList.contains('input-group-md')).toBe(true);
         });
 
         it('content template prepend', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.nativeElement.innerText.includes('Prepped Content')).toBe(true);
         });
 
         it('content template append', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.nativeElement.innerText.includes('Append Content')).toBe(true);
         });
 
         it('group should disabled when thyInput is disabled', (done: () => void) => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             basicTestComponent.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             setTimeout(() => {
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(Array.from(debugElement.nativeElement.classList).includes('disabled')).toBe(true);
                 done();
@@ -186,6 +196,7 @@ describe('input group', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(TestInputGroupPrefixAndSuffixComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -220,12 +231,14 @@ describe('input group', () => {
         describe(`should focused style correctly`, () => {
             beforeEach(() => {
                 debugElement = fixture.debugElement.query(By.css('#with-suffix'));
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             });
 
             it(`should has class form-control-active when input-group focused`, () => {
                 const inputGroupElement = debugElement.nativeElement;
                 dispatchFakeEvent(inputGroupElement, 'focus');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(debugElement.nativeElement.classList.contains('form-control-active')).toBe(true);
             });
@@ -233,6 +246,7 @@ describe('input group', () => {
             it(`should has class form-control-active when inner input focused`, () => {
                 const inputElement = debugElement.query(By.css('input')).nativeElement;
                 dispatchFakeEvent(inputElement, 'focus');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(debugElement.nativeElement.classList.contains('form-control-active')).toBe(true);
             });
@@ -253,6 +267,7 @@ describe('input group', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(TestInputGroupTextareaSuffixComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             debugElement = fixture.debugElement.query(By.css('#with-textarea-prefix'));
             inputGroupElement = debugElement.nativeElement;

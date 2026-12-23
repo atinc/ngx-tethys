@@ -1,5 +1,5 @@
 import { bypassSanitizeProvider, injectDefaultSvgIconSet } from 'ngx-tethys/testing';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -44,7 +44,6 @@ function assertButtonIcon(iconElement: Element, icon: string) {
         </button>
         <a id="btn-anchor" thyButton="primary" [thyDisabled]="disabled" (click)="onClick()">Anchor Button</a>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyButtonModule]
 })
 class ThyTestButtonBasicComponent {
@@ -81,6 +80,7 @@ describe('ThyButton', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyTestButtonBasicComponent);
             basicTestComponent = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             buttonComponent = fixture.debugElement.query(By.directive(ThyButton));
         });
@@ -103,6 +103,7 @@ describe('ThyButton', () => {
         it('should set size success', () => {
             sizes.forEach(size => {
                 basicTestComponent.size = size;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const btnElement: HTMLElement = buttonComponent.nativeElement;
                 expect(btnElement.classList.contains(`btn-${size}`)).toBeTruthy();
@@ -111,6 +112,7 @@ describe('ThyButton', () => {
 
         it('should use md size when thySize is undefined', () => {
             basicTestComponent.size = undefined;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const btnElement: HTMLElement = buttonComponent.nativeElement;
             expect(btnElement.classList.contains('btn-md')).toBeTruthy();
@@ -120,6 +122,7 @@ describe('ThyButton', () => {
             ['primary', 'default', 'info', 'warning', 'danger', 'success'].forEach(type => {
                 basicTestComponent.type = type;
                 basicTestComponent.appearance = 'fill';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const btnElement: HTMLElement = buttonComponent.nativeElement;
                 expect(btnElement.classList.contains(`btn-${type}`)).toBeTruthy();
@@ -143,6 +146,7 @@ describe('ThyButton', () => {
             cases.forEach(({ appearance, type, className }) => {
                 basicTestComponent.appearance = appearance;
                 basicTestComponent.type = type;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const btnElement: HTMLElement = buttonComponent.nativeElement;
                 expect(btnElement.classList.contains(className)).toBeTruthy();
@@ -154,11 +158,13 @@ describe('ThyButton', () => {
 
         it('should set loading success', () => {
             basicTestComponent.loading = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const btnElement: HTMLElement = buttonComponent.nativeElement;
             expect(btnElement.classList.contains(`loading`)).toBeTruthy();
             expect(btnElement.textContent).toBe('Loading...');
             basicTestComponent.loading = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(btnElement.classList.contains(`loading`)).toBeFalsy();
             expect(btnElement.textContent).toBe('Basic Button');
@@ -166,8 +172,10 @@ describe('ThyButton', () => {
 
         it('should set loading text success', () => {
             basicTestComponent.loading = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             basicTestComponent.loadingText = 'New Loading Text';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const btnElement: HTMLElement = buttonComponent.nativeElement;
             expect(btnElement.textContent).toBe('New Loading Text');
@@ -184,6 +192,7 @@ describe('ThyButton', () => {
 
         it('should set icon success', () => {
             basicTestComponent.icon = 'calendar';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const btnWithIcon = fixture.debugElement.query(By.css('#btn-with-icon'));
             const btnElement: HTMLElement = btnWithIcon.nativeElement;
@@ -194,6 +203,7 @@ describe('ThyButton', () => {
 
         it('should set wtf icon success', () => {
             basicTestComponent.icon = 'wtf-inbox';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const btnWithIcon = fixture.debugElement.query(By.css('#btn-with-icon'));
             const btnElement: HTMLElement = btnWithIcon.nativeElement;
@@ -208,6 +218,7 @@ describe('ThyButton', () => {
             const btnElement: HTMLElement = btnWithIcon.nativeElement;
             expect(btnElement.querySelector('thy-icon')).toBeTruthy();
             basicTestComponent.icon = null;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(btnElement.querySelector('thy-icon')).toBeFalsy();
         });
@@ -221,6 +232,7 @@ describe('ThyButton', () => {
 
         it('should add disabled class and prevent click when thyDisabled is true on thy-button', () => {
             basicTestComponent.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const btnElement: HTMLElement = fixture.debugElement.query(By.css('#btn-thy-disabled')).nativeElement;
             expect(btnElement.classList.contains('disabled')).toBeTruthy();
@@ -233,11 +245,13 @@ describe('ThyButton', () => {
         it('should emit click and remove disabled state when thyDisabled is set back to false', () => {
             const btnElement: HTMLElement = fixture.debugElement.query(By.css('#btn-thy-disabled')).nativeElement;
             basicTestComponent.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
             expect(basicTestComponent.clickCount).toBe(0);
 
             basicTestComponent.disabled = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(btnElement.classList.contains('disabled')).toBeFalsy();
             expect(btnElement.getAttribute('aria-disabled')).toBeNull();
@@ -247,6 +261,7 @@ describe('ThyButton', () => {
 
         it('should set native disabled and prevent click when disabled is true on button', () => {
             basicTestComponent.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const btnElement: HTMLElement = fixture.debugElement.query(By.css('#btn-native-disabled')).nativeElement;
             expect(btnElement.hasAttribute('disabled')).toBeTruthy();
@@ -279,12 +294,14 @@ describe('ThyButton', () => {
         it('should prevent click when thyLoading is true on thy-button', () => {
             const btnElement: HTMLElement = fixture.debugElement.query(By.css('#btn-thy-loading')).nativeElement;
             basicTestComponent.loading = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(btnElement.classList.contains('loading')).toBeTruthy();
             btnElement.click();
             expect(basicTestComponent.clickCount).toBe(0);
 
             basicTestComponent.loading = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(btnElement.classList.contains('loading')).toBeFalsy();
             btnElement.click();
@@ -295,12 +312,14 @@ describe('ThyButton', () => {
             const btnElement: HTMLElement = fixture.debugElement.query(By.css('#btn-native-loading')).nativeElement;
             expect(btnElement.tagName).toBe('BUTTON');
             basicTestComponent.loading = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(btnElement.classList.contains('loading')).toBeTruthy();
             btnElement.click();
             expect(basicTestComponent.clickCount).toBe(0);
 
             basicTestComponent.loading = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(btnElement.classList.contains('loading')).toBeFalsy();
             btnElement.click();
@@ -314,6 +333,7 @@ describe('ThyButton', () => {
             expect(basicTestComponent.clickCount).toBe(1);
 
             basicTestComponent.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(btnElement.classList.contains('disabled')).toBeTruthy();
             expect(btnElement.hasAttribute('disabled')).toBeFalsy();
@@ -334,6 +354,7 @@ describe('ThyButton', () => {
 
         it('should set color with thyColor', () => {
             fixture.componentInstance.color = 'danger';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(btnElement.classList.contains('btn-danger')).toBeTruthy();
         });
@@ -350,6 +371,7 @@ describe('ThyButton', () => {
 
         it('should still work with thyType', () => {
             fixture.componentInstance.type = 'success';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(btnElement.classList.contains('btn-success')).toBeTruthy();
         });
@@ -359,7 +381,6 @@ describe('ThyButton', () => {
 @Component({
     selector: 'thy-test-button-color',
     template: `<thy-button [thyColor]="color" [thyAppearance]="appearance">Button</thy-button>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyButtonModule]
 })
 class ThyTestButtonColorComponent {
@@ -370,7 +391,6 @@ class ThyTestButtonColorComponent {
 @Component({
     selector: 'thy-test-button-deprecated',
     template: `<thy-button [thyType]="type" [thyAppearance]="appearance">Button</thy-button>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyButtonModule]
 })
 class ThyTestButtonDeprecatedComponent {
@@ -390,7 +410,6 @@ class ThyTestButtonDeprecatedComponent {
             [thySize]="size"></button>
         <thy-button-icon id="button-icon-component" thyIcon="inbox"></thy-button-icon>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyButtonModule]
 })
 class ThyTestButtonIconBasicComponent {
@@ -421,6 +440,7 @@ describe('ThyIconButton', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(ThyTestButtonIconBasicComponent);
         basicTestComponent = fixture.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         buttonIconComponent = fixture.debugElement.query(By.directive(ThyButtonIcon));
     });
@@ -441,6 +461,7 @@ describe('ThyIconButton', () => {
 
     it('should set icon success', () => {
         basicTestComponent.icon = 'calendar';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const btnIconElement: HTMLElement = buttonIconComponent.nativeElement;
         assertButtonIcon(btnIconElement.children[0], 'calendar');
@@ -448,6 +469,7 @@ describe('ThyIconButton', () => {
 
     it('should clear icon success', () => {
         basicTestComponent.icon = '';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const btnIconElement: HTMLElement = buttonIconComponent.nativeElement;
         expect(btnIconElement.children.length).toEqual(0);
@@ -456,6 +478,7 @@ describe('ThyIconButton', () => {
     it('should set size classes', () => {
         sizes.forEach(size => {
             basicTestComponent.size = size;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const btnIconElement: HTMLElement = buttonIconComponent.nativeElement;
             expect(btnIconElement.classList.contains(`btn-icon-${size}`)).toBeTruthy();
@@ -464,6 +487,7 @@ describe('ThyIconButton', () => {
 
     it('should use md size when thySize is undefined', () => {
         basicTestComponent.size = undefined;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const btnIconElement: HTMLElement = buttonIconComponent.nativeElement;
         expect(btnIconElement.classList.contains('btn-icon-md')).toBeTruthy();
@@ -472,6 +496,7 @@ describe('ThyIconButton', () => {
     it('should set shape classes', () => {
         ['circle-dashed', 'circle-solid'].forEach(shape => {
             basicTestComponent.shape = shape;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const btnIconElement: HTMLElement = buttonIconComponent.nativeElement;
             expect(btnIconElement.classList.contains(`btn-icon-circle`)).toBeTruthy();
@@ -480,6 +505,7 @@ describe('ThyIconButton', () => {
 
         ['dashed', 'solid'].forEach(shape => {
             basicTestComponent.shape = `circle-thick-${shape}`;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const btnIconElement: HTMLElement = buttonIconComponent.nativeElement;
             expect(btnIconElement.classList.contains(`btn-icon-circle`)).toBeTruthy();
@@ -490,6 +516,7 @@ describe('ThyIconButton', () => {
 
     it('should set theme classes', () => {
         basicTestComponent.theme = 'danger-weak';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const btnIconElement: HTMLElement = buttonIconComponent.nativeElement;
         expect(btnIconElement.classList.contains(`btn-icon-danger-weak`)).toBeTruthy();
@@ -497,6 +524,7 @@ describe('ThyIconButton', () => {
 
     it('should set wtf icon success', () => {
         basicTestComponent.icon = 'wtf-inbox';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const btnIconElement: HTMLElement = buttonIconComponent.nativeElement;
         expect(btnIconElement.children[0].tagName).toEqual('I');
@@ -522,7 +550,6 @@ describe('ThyIconButton', () => {
             <button thyButton>Right</button>
         </thy-button-group>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyButtonGroup, ThyButton]
 })
 class ThyDemoButtonGroupComponent {
@@ -549,6 +576,7 @@ describe('ThyButtonGroup', () => {
         fixture = TestBed.createComponent(ThyDemoButtonGroupComponent);
         basicTestComponent = fixture.debugElement.componentInstance;
         buttonGroupComponent = fixture.debugElement.query(By.directive(ThyButtonGroup));
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -559,6 +587,7 @@ describe('ThyButtonGroup', () => {
 
     it('should sync size to child buttons when thySize is lg', () => {
         basicTestComponent.size = `lg`;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(buttonGroupComponent.nativeElement.classList.contains('btn-group-lg')).toBe(false);
         const buttons = buttonGroupComponent.queryAll(By.directive(ThyButton));
@@ -569,6 +598,7 @@ describe('ThyButtonGroup', () => {
 
     it('should sync size to child buttons when thySize is sm', () => {
         basicTestComponent.size = `sm`;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(buttonGroupComponent.nativeElement.classList.contains('btn-group-sm')).toBe(false);
         const buttons = buttonGroupComponent.queryAll(By.directive(ThyButton));
@@ -579,6 +609,7 @@ describe('ThyButtonGroup', () => {
 
     it('should sync size to child buttons when thySize is xs', () => {
         basicTestComponent.size = `xs`;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(buttonGroupComponent.nativeElement.classList.contains('btn-group-xs')).toBe(false);
         const buttons = buttonGroupComponent.queryAll(By.directive(ThyButton));
@@ -589,6 +620,7 @@ describe('ThyButtonGroup', () => {
 
     it('should sync md size to child buttons when thySize is undefined', () => {
         basicTestComponent.size = undefined;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(buttonGroupComponent.nativeElement.classList.contains('btn-group-md')).toBe(false);
         const buttons = buttonGroupComponent.queryAll(By.directive(ThyButton));
@@ -599,6 +631,7 @@ describe('ThyButtonGroup', () => {
 
     it('should override child button size with group thySize', () => {
         basicTestComponent.size = 'sm';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const buttons = buttonGroupComponent.queryAll(By.directive(ThyButton));
         expect(buttons[0].nativeElement.classList.contains('btn-sm')).toBe(true);
@@ -607,22 +640,26 @@ describe('ThyButtonGroup', () => {
 
     it('should have correct class when clearMinWidth is true', () => {
         basicTestComponent.clearMinWidth = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(buttonGroupComponent.nativeElement.classList.contains('btn-group-clear-min-width')).toBe(true);
     });
 
     it('should add btn-group-fill class when thyAppearance is fill', () => {
         basicTestComponent.appearance = 'fill';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(buttonGroupComponent.nativeElement.classList.contains('btn-group-fill')).toBe(true);
     });
 
     it('should remove btn-group-fill class when thyAppearance is outline', () => {
         basicTestComponent.appearance = 'fill';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(buttonGroupComponent.nativeElement.classList.contains('btn-group-fill')).toBe(true);
 
         basicTestComponent.appearance = 'outline';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(buttonGroupComponent.nativeElement.classList.contains('btn-group-fill')).toBe(false);
     });
@@ -636,6 +673,7 @@ describe('ThyButtonGroup', () => {
 
     it('should sync fill appearance to child buttons', () => {
         basicTestComponent.appearance = 'fill';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const buttons = buttonGroupComponent.queryAll(By.directive(ThyButton));
         expect(buttons[0].nativeElement.classList.contains('btn-default')).toBe(true);

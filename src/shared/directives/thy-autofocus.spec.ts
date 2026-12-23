@@ -1,11 +1,10 @@
-import { ApplicationRef, Component, ElementRef, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ApplicationRef, Component, ElementRef, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ThyAutofocusDirective } from 'ngx-tethys/shared';
 
 @Component({
     selector: 'thy-autofocus-test',
     template: ` <input [thyAutofocus]="autofocus" [thyAutoSelect]="autoSelect" #autofocusInput /> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyAutofocusDirective]
 })
 class ThyAutofocusTestComponent {
@@ -29,21 +28,26 @@ describe('ThyAutofocusDirective', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(ThyAutofocusTestComponent);
         testComponent = fixture.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         focusSpy = spyOn(testComponent.input().nativeElement, 'focus');
     });
 
     it('should not focus input when autofocus is false', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(16);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(focusSpy).not.toHaveBeenCalled();
     }));
 
     it('should auto focus input', fakeAsync(() => {
         testComponent.autofocus = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(16);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(focusSpy).toHaveBeenCalled();
     }));
@@ -52,8 +56,10 @@ describe('ThyAutofocusDirective', () => {
         testComponent.autofocus = true;
         testComponent.autoSelect = true;
         const autoSelectSpy = spyOn(testComponent.input().nativeElement, 'select');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(16);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(focusSpy).toHaveBeenCalled();
         expect(autoSelectSpy).toHaveBeenCalled();
@@ -63,6 +69,7 @@ describe('ThyAutofocusDirective', () => {
         testComponent.autofocus = true;
         testComponent.autoSelect = false;
         const autoSelectSpy = spyOn(testComponent.input().nativeElement, 'select');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(16);
         expect(focusSpy).toHaveBeenCalled();

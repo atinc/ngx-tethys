@@ -1,5 +1,5 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ThyIconNav, ThyIconNavLink, ThyNavModule } from 'ngx-tethys/nav';
 import { injectDefaultSvgIconSet, bypassSanitizeProvider } from 'ngx-tethys/testing';
 import { By } from '@angular/platform-browser';
@@ -17,7 +17,6 @@ const ICON_NAV_LINK_CLASS = `thy-icon-nav-link`;
             <a thyIconNavLink><thy-icon thyName="filter"></thy-icon></a>
         </thy-icon-nav>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyNavModule, ThyIconModule]
 })
 export class IconNavBasicComponent implements OnInit {
@@ -42,6 +41,7 @@ describe(`icon-nav`, () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(IconNavBasicComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -55,6 +55,7 @@ describe(`icon-nav`, () => {
 
         it(`should get correct class thy-icon-nav-secondary when type is secondary`, async () => {
             fixture.componentInstance.type = 'secondary';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const iconNavDebugElement = fixture.debugElement.query(By.directive(ThyIconNav));
             const iconNavElement: HTMLElement = iconNavDebugElement.nativeElement;

@@ -1,5 +1,5 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { Component, DebugElement, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
@@ -27,7 +27,6 @@ import { ThyNavInkBarDirective } from '../nav-ink-bar.directive';
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyNavModule, ThyIconModule]
 })
 export class NavInkBarComponent implements OnInit {
@@ -44,28 +43,24 @@ export class NavInkBarComponent implements OnInit {
 
 @Component({
     selector: 'test-link1',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: ``
 })
 export class Link1Component {}
 
 @Component({
     selector: 'test-link2',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: ``
 })
 export class Link2Component {}
 
 @Component({
     selector: 'test-link3',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: ``
 })
 export class Link3Component {}
 
 @Component({
     selector: 'test-link-none',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: ``
 })
 export class LinkNoneComponent {}
@@ -105,7 +100,6 @@ const routes: Routes = [
             </thy-nav>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyBadgeModule, ThyNavModule, RouterModule]
 })
 export class NavInkBarRouterLinkActiveModeComponent implements OnInit {
@@ -140,7 +134,6 @@ export class NavInkBarRouterLinkActiveModeComponent implements OnInit {
             </thy-nav>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyBadgeModule, ThyNavModule]
 })
 export class NavInkBarHaveBadgeModeComponent implements OnInit {
@@ -178,6 +171,7 @@ describe(`thy-nav-ink-bar`, () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(NavInkBarComponent);
             overlayContainer = TestBed.inject(OverlayContainer);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             navInkBarDebugElement = fixture.debugElement.query(By.directive(ThyNavInkBarDirective));
             navInkBarElement = navInkBarDebugElement.nativeElement;
@@ -190,6 +184,7 @@ describe(`thy-nav-ink-bar`, () => {
             ['pulled', 'pills', 'tabs', 'lite', 'primary', 'secondary', 'thirdly', 'secondary-divider'].forEach(type => {
                 fixture.debugElement.componentInstance.type = type;
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 if (['pulled', 'tabs'].includes(type)) {
@@ -203,16 +198,20 @@ describe(`thy-nav-ink-bar`, () => {
         it(`should move to right position when active other item`, fakeAsync(() => {
             const type = 'pulled';
             fixture.debugElement.componentInstance.type = type;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const items: DebugElement[] = fixture.debugElement.queryAll(By.css('.thy-nav-item'));
             const firstItem: HTMLElement = items[0].nativeElement;
             const rect = firstItem.getBoundingClientRect();
             expect(navInkBarElement.style.left).toEqual(`${rect.left}px`);
             dispatchFakeEvent(items[1].nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(navInkBarElement.style.left).toEqual(`${rect.left + firstItem.offsetWidth}px`);
         }));
@@ -223,6 +222,7 @@ describe(`thy-nav-ink-bar`, () => {
             fixture.debugElement.componentInstance.type = type;
             fixture.debugElement.componentInstance.isVertical = true;
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const items: DebugElement[] = fixture.debugElement.queryAll(By.css('.thy-nav-item'));
@@ -233,6 +233,7 @@ describe(`thy-nav-ink-bar`, () => {
 
             dispatchFakeEvent(items[1].nativeElement, 'click');
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const activeItem: DebugElement = fixture.debugElement.query(By.css('.active'));
             const firstActiveItem: HTMLElement = activeItem.nativeElement;
@@ -263,6 +264,7 @@ describe(`thy-nav-ink-bar-router-link-active-mode`, () => {
             router = TestBed.inject(Router);
 
             overlayContainer = TestBed.inject(OverlayContainer);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             navInkBarDebugElement = fixture.debugElement.query(By.directive(ThyNavInkBarDirective));
             navInkBarElement = navInkBarDebugElement.nativeElement;
@@ -282,6 +284,7 @@ describe(`thy-nav-ink-bar-router-link-active-mode`, () => {
         it('should show the active link and right ink bar', fakeAsync(() => {
             router.navigate(['link2']);
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             let activeLinks = fixture.debugElement
                 .queryAll(By.css('.active'))
@@ -294,6 +297,7 @@ describe(`thy-nav-ink-bar-router-link-active-mode`, () => {
             expect(navInkBarElement.style.left).toEqual(`${Math.round(rect.left)}px`);
             router.navigate(['link1']);
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             activeLinks = fixture.debugElement
@@ -327,6 +331,7 @@ describe(`thy-nav-ink-bar-have-badge-mode`, () => {
             fixture = TestBed.createComponent(NavInkBarHaveBadgeModeComponent);
 
             overlayContainer = TestBed.inject(OverlayContainer);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             navInkBarDebugElement = fixture.debugElement.query(By.directive(ThyNavInkBarDirective));
             navInkBarElement = navInkBarDebugElement.nativeElement;
@@ -337,8 +342,10 @@ describe(`thy-nav-ink-bar-have-badge-mode`, () => {
         });
 
         it('should update width after item width changed', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             let activeLinks = fixture.debugElement.queryAll(By.css('.active'));
             let activeEle = activeLinks[0].nativeElement;
@@ -357,6 +364,7 @@ describe(`thy-nav-ink-bar-have-badge-mode`, () => {
                 }
             });
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             activeLinks = fixture.debugElement.queryAll(By.css('.active'));
             activeEle = activeLinks[0].nativeElement;
@@ -375,6 +383,7 @@ describe(`thy-nav-ink-bar-have-badge-mode`, () => {
                 }
             });
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             activeLinks = fixture.debugElement.queryAll(By.css('.active'));
             activeEle = activeLinks[0].nativeElement;

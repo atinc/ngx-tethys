@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +8,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 @Component({
     selector: 'thy-test-form-group-error-basic',
     template: ` <thy-form-group-error [thyErrors]="errors" [thyShowFirst]="showFirst"> </thy-form-group-error> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFormModule, FormsModule]
 })
 export class TestFormGroupErrorBasicComponent {
@@ -55,6 +54,7 @@ describe('form-group-error', () => {
         });
 
         it('should create form group error success', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const formGroupErrorElement: HTMLElement = debugElement.nativeElement;
             expect(formGroupErrorElement.classList.contains('row')).toBeTruthy();
@@ -67,6 +67,7 @@ describe('form-group-error', () => {
 
         it('should show parent errors', () => {
             fixture.componentInstance.errors = null;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const formGroupErrorElement: HTMLElement = debugElement.nativeElement;
             expect(formGroupErrorElement.textContent).toEqual(`parent error message`);
@@ -74,6 +75,7 @@ describe('form-group-error', () => {
 
         it('should show all errors', () => {
             fixture.componentInstance.showFirst = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const formGroupErrorElement: HTMLElement = debugElement.nativeElement;
             expect(formGroupErrorElement.textContent).toContain(`first error`);
@@ -106,6 +108,7 @@ describe('form-group-error', () => {
         });
 
         it('should create form error success', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const formGroupErrorElement: HTMLElement = debugElement.nativeElement;
             expect(formGroupErrorElement.classList.contains('form-group')).toBeTruthy();

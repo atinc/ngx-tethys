@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { injectDefaultSvgIconSet, bypassSanitizeProvider } from 'ngx-tethys/testing';
@@ -30,7 +30,6 @@ import {
             </thy-content>
         </thy-layout>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyLayout, ThyHeader, ThyContent, ThyContentSection, ThyContentMain, ThyIcon]
 })
 class ThyDemoLayoutBasicComponent {
@@ -52,7 +51,6 @@ class ThyDemoLayoutBasicComponent {
             <thy-content> 恩，我是 content </thy-content>
         </thy-layout>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyLayout, ThyHeader, ThyLayoutDirective, ThyHeaderDirective, ThyContent, ThyContentSection, ThyContentMain, ThyIcon]
 })
 class ThyDemoLayoutCustomHeaderComponent {}
@@ -68,7 +66,6 @@ class ThyDemoLayoutCustomHeaderComponent {}
             </div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyLayoutDirective, ThyHeaderDirective, ThyContentDirective, ThyContentSectionDirective, ThyContentMainDirective]
 })
 class ThyDemoLayoutDirectiveBasicComponent {
@@ -108,6 +105,7 @@ describe(`layout`, () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyDemoLayoutBasicComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             layoutDebugElement = fixture.debugElement.query(By.directive(ThyLayout));
             layoutElement = layoutDebugElement.nativeElement;
@@ -161,6 +159,7 @@ describe(`layout`, () => {
             expect(headerElement.classList.contains(`thy-layout-header`)).toBeTruthy();
             expect(headerElement.classList.contains(`thy-layout-header-divided`)).toBeFalsy();
             fixture.componentInstance.isDivided = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(headerElement.classList.contains(`thy-layout-header-divided`)).toBeTruthy();
         });
@@ -173,6 +172,7 @@ describe(`layout`, () => {
             expect(headerElement.classList.contains(`thy-layout-header`)).toBeTruthy();
             expect(headerElement.classList.contains(`thy-layout-header-shadow`)).toBeFalsy();
             fixture.componentInstance.shadow = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(headerElement.classList.contains(`thy-layout-header-shadow`)).toBeTruthy();
         });
@@ -182,6 +182,7 @@ describe(`layout`, () => {
             expect(headerDebugElement).toBeTruthy();
             expect(headerDebugElement.nativeElement.querySelector('.prefix-icon')).toBeFalsy();
             fixture.debugElement.componentInstance.iconName = 'application-fill';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(headerDebugElement.nativeElement.querySelector('.prefix-icon')).toBeTruthy();
         });
@@ -192,6 +193,7 @@ describe(`layout`, () => {
             const headerElement: HTMLElement = headerDebugElement.nativeElement;
             expect(headerElement.classList.contains(`thy-layout-header-sm`)).toBeFalsy();
             fixture.componentInstance.size = 'sm';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(headerElement.classList.contains(`thy-layout-header-sm`)).toBeTruthy();
         });
@@ -204,6 +206,7 @@ describe(`layout`, () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyDemoLayoutCustomHeaderComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             headerDebugElement = fixture.debugElement.query(By.directive(ThyHeader));
             headerElement = headerDebugElement.nativeElement;
@@ -237,6 +240,7 @@ describe(`layout`, () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyDemoLayoutDirectiveBasicComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             layoutDebugElement = fixture.debugElement.query(By.directive(ThyLayoutDirective));
             layoutElement = layoutDebugElement.nativeElement;
@@ -285,6 +289,7 @@ describe(`layout`, () => {
             expect(headerElement.classList.contains(`thy-layout-header`)).toBeTruthy();
             expect(headerElement.classList.contains(`thy-layout-header-divided`)).toBeFalsy();
             fixture.componentInstance.isDivided = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(headerElement.classList.contains(`thy-layout-header-divided`)).toBeTruthy();
         });
@@ -297,6 +302,7 @@ describe(`layout`, () => {
             expect(headerElement.classList.contains(`thy-layout-header`)).toBeTruthy();
             expect(headerElement.classList.contains(`thy-layout-header-shadow`)).toBeFalsy();
             fixture.componentInstance.shadow = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(headerElement.classList.contains(`thy-layout-header-shadow`)).toBeTruthy();
         });
@@ -307,9 +313,11 @@ describe(`layout`, () => {
             const headerElement: HTMLElement = headerDebugElement.nativeElement;
             expect(headerElement.classList.contains(`thy-layout-header-sm`)).toBeFalsy();
             fixture.componentInstance.size = 'sm';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(headerElement.classList.contains(`thy-layout-header-sm`)).toBeTruthy();
             fixture.componentInstance.size = 'lg';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(headerElement.classList.contains(`thy-layout-header-lg`)).toBeTruthy();
         });
@@ -320,6 +328,7 @@ describe(`layout`, () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyDemoLayoutNestedSidebarComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 

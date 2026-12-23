@@ -1,4 +1,4 @@
-import { Component, DebugElement, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, TemplateRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { dispatchMouseEvent } from '@tethys/cdk/testing';
@@ -53,7 +53,6 @@ const SIDEBAR_ISOLATED_CLASS = 'thy-layout-sidebar-isolated';
             <thy-content> Yeah, I am content </thy-content>
         </thy-layout>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyLayoutModule]
 })
 class ThyDemoLayoutSidebarBasicComponent {
@@ -97,7 +96,6 @@ class ThyDemoLayoutSidebarBasicComponent {
             <thy-content>Yeah, I am content</thy-content>
         </thy-layout>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyLayoutModule]
 })
 class ThyDemoLayoutCustomSidebarComponent {
@@ -122,7 +120,6 @@ class ThyDemoLayoutCustomSidebarComponent {
             <div thyContent>Yeah, I am content</div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyLayoutModule]
 })
 class ThyDemoLayoutSidebarDirectiveComponent {
@@ -157,6 +154,7 @@ describe(`sidebar`, () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyDemoLayoutSidebarBasicComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             testInstance = fixture.debugElement.componentInstance;
 
@@ -180,6 +178,7 @@ describe(`sidebar`, () => {
         it(`should get correct 300px width when input lg`, () => {
             expect(sidebarElement.style.width).toEqual('240px');
             fixture.componentInstance.width = 'lg';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.style.width).toEqual('300px');
         });
@@ -187,6 +186,7 @@ describe(`sidebar`, () => {
         it(`should get correct 200px width when input 200`, () => {
             expect(sidebarElement.style.width).toEqual('240px');
             fixture.componentInstance.width = 200;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.style.width).toEqual('200px');
         });
@@ -194,6 +194,7 @@ describe(`sidebar`, () => {
         it(`should get correct class with theme dark`, () => {
             expect(sidebarElement.classList).not.toContain('sidebar-theme-dark');
             testInstance.thyTheme = 'dark';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList).toContain('sidebar-theme-dark');
         });
@@ -201,6 +202,7 @@ describe(`sidebar`, () => {
         it(`should get correct class with theme light`, () => {
             expect(sidebarElement.classList).not.toContain('sidebar-theme-light');
             testInstance.thyTheme = 'light';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList).toContain('sidebar-theme-light');
         });
@@ -230,6 +232,7 @@ describe(`sidebar`, () => {
         it(`should get correct isolated class when isolated`, () => {
             expect(sidebarElement.classList.contains(SIDEBAR_ISOLATED_CLASS)).toEqual(false);
             fixture.componentInstance.isolated = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList.contains(SIDEBAR_ISOLATED_CLASS)).toEqual(true);
         });
@@ -237,6 +240,7 @@ describe(`sidebar`, () => {
         it(`should get correct class according to thyDirection value`, () => {
             expect(sidebarElement.classList).not.toContain('thy-layout-sidebar-right');
             testInstance.sidebarDirection = 'right';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList).toContain('thy-layout-sidebar-right');
         });
@@ -245,6 +249,7 @@ describe(`sidebar`, () => {
             expect(sidebarElement.classList).not.toContain('thy-layout-sidebar--clear-border-right');
 
             testInstance.isDivided = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList).toContain('thy-layout-sidebar--clear-border-right');
         });
@@ -253,10 +258,12 @@ describe(`sidebar`, () => {
             expect(sidebarElement.classList).not.toContain('thy-layout-sidebar--clear-border-left');
 
             testInstance.sidebarDirection = 'right';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList).not.toContain('thy-layout-sidebar--clear-border-left');
 
             testInstance.isDivided = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList).toContain('thy-layout-sidebar--clear-border-left');
         });
@@ -264,6 +271,7 @@ describe(`sidebar`, () => {
         describe('thyDraggable', () => {
             it('should drag width', fakeAsync(() => {
                 testInstance.draggable = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick();
                 const dragElement: HTMLElement = fixture.debugElement.query(By.css('.sidebar-drag')).nativeElement;
@@ -279,6 +287,7 @@ describe(`sidebar`, () => {
 
             it('should restore drag width to default width', fakeAsync(() => {
                 testInstance.draggable = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick();
                 const dragElement: HTMLElement = fixture.debugElement.query(By.css('.sidebar-drag')).nativeElement;
@@ -287,6 +296,7 @@ describe(`sidebar`, () => {
                 expect(resizeHandleElement).toBeTruthy();
                 expect(sidebarElement.style.width).toEqual('240px');
                 dispatchMouseEvent(resizeHandleElement, 'dblclick');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(sidebarElement.style.width).toEqual('260px');
                 flush();
@@ -297,6 +307,7 @@ describe(`sidebar`, () => {
                 testInstance.collapsibleWidth = 20;
                 testInstance.collapsible = true;
                 testInstance.isCollapsed = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick();
 
@@ -317,6 +328,7 @@ describe(`sidebar`, () => {
         it('should enable thyCollapsible', fakeAsync(() => {
             testInstance.collapsible = true;
             testInstance.collapsibleWidth = 80;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             expect(sidebarComponent.thyCollapsible()).toEqual(true);
@@ -325,6 +337,7 @@ describe(`sidebar`, () => {
 
         it('should sidebar expand or collapsed when press mete+/ or control+/', fakeAsync(() => {
             testInstance.collapsible = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const spy = spyOn(fixture.componentInstance, 'collapsedChange');
             const metaEvent = createKeyboardEvent('keydown', undefined, '/', { meta: true });
@@ -343,14 +356,17 @@ describe(`sidebar`, () => {
             const originWidth = sidebarDebugElement.nativeElement.style.width;
             testInstance.collapsible = true;
             testInstance.collapsibleWidth = inputCollapseWidth;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const sidebarCollapseElement = sidebarElement.querySelector('.sidebar-collapse')!;
             dispatchMouseEvent(sidebarCollapseElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(testInstance.isCollapsed).toEqual(true);
             expect(sidebarDebugElement.nativeElement.style.width).toEqual(`${inputCollapseWidth}px`);
             dispatchMouseEvent(sidebarCollapseElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(testInstance.isCollapsed).toEqual(false);
             expect(sidebarDebugElement.nativeElement.style.width).toEqual(originWidth);
@@ -360,11 +376,13 @@ describe(`sidebar`, () => {
         it(`should be tip text changed when toggle collapse`, fakeAsync(() => {
             testInstance.collapsible = true;
             testInstance.collapsibleWidth = 80;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             expect(sidebarComponent.collapseTip()).toContain('收起');
             const sidebarCollapseElement = sidebarElement.querySelector('.sidebar-collapse')!;
             dispatchMouseEvent(sidebarCollapseElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(200);
             expect(sidebarComponent.collapseTip()).toContain('展开');
@@ -374,6 +392,7 @@ describe(`sidebar`, () => {
         it(`should be not found collapse dom when trigger is null`, fakeAsync(() => {
             testInstance.collapsible = true;
             testInstance.triggerTpl = null;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const sidebarCollapseElement = sidebarElement.querySelector('.sidebar-collapse');
@@ -383,6 +402,7 @@ describe(`sidebar`, () => {
         it(`should be collapse dom exist when trigger is templateRef`, fakeAsync(() => {
             testInstance.collapsible = true;
             testInstance.triggerTpl = testInstance.customTpl;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const sidebarCollapseElement = sidebarElement.querySelector('.sidebar-collapse');
@@ -395,18 +415,23 @@ describe(`sidebar`, () => {
         it(`should visible collapse dom when hover sidebar element`, fakeAsync(() => {
             testInstance.collapsible = true;
             testInstance.triggerTpl = testInstance.customTpl;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             dispatchMouseEvent(sidebarElement, 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const sidebarCollapseElement = sidebarElement.querySelector('.sidebar-collapse.collapse-visible');
             expect(sidebarCollapseElement).toBeTruthy();
             dispatchMouseEvent(sidebarElement, 'mouseleave');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const customCollapseElement = sidebarElement.querySelector('.sidebar-collapse.collapse-visible');
             expect(customCollapseElement).toBeFalsy();
@@ -417,6 +442,7 @@ describe(`sidebar`, () => {
             testInstance.draggable = true;
             testInstance.isCollapsed = false;
             testInstance.collapsibleWidth = 80;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
 
@@ -430,6 +456,7 @@ describe(`sidebar`, () => {
             testInstance.draggable = true;
             testInstance.dragMaxWidth = maxWidth;
             testInstance.width = 20;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             dragHandle(120);
@@ -440,6 +467,7 @@ describe(`sidebar`, () => {
             const minWidth = 50;
             testInstance.draggable = true;
             testInstance.dragMinWidth = minWidth;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             dragHandle(-200);
@@ -450,6 +478,7 @@ describe(`sidebar`, () => {
             const collapsibleWidth = 20;
             testInstance.draggable = true;
             testInstance.collapsibleWidth = collapsibleWidth;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             dragHandle(-250);
@@ -463,6 +492,7 @@ describe(`sidebar`, () => {
             dispatchMouseEvent(resizeHandleEl, 'mousedown');
             dispatchMouseEvent(window.document, 'mousemove', rect.left + distance, rect.bottom);
             dispatchMouseEvent(window.document, 'mouseup');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }
     });
@@ -478,6 +508,7 @@ describe(`sidebar`, () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyDemoLayoutCustomSidebarComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             layoutDebugElement = fixture.debugElement.query(By.directive(ThyLayout));
             layoutElement = layoutDebugElement.nativeElement;
@@ -515,6 +546,7 @@ describe(`sidebar`, () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyDemoLayoutSidebarDirectiveComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             testInstance = fixture.debugElement.componentInstance;
             layoutElement = fixture.debugElement.query(By.directive(ThyLayoutDirective)).nativeElement;
@@ -531,6 +563,7 @@ describe(`sidebar`, () => {
         it(`should get correct 300px width when input lg`, () => {
             expect(sidebarElement.style.width).toEqual('240px');
             fixture.componentInstance.width = 'lg';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.style.width).toEqual('300px');
         });
@@ -538,6 +571,7 @@ describe(`sidebar`, () => {
         it(`should get correct 200px width when input 200`, () => {
             expect(sidebarElement.style.width).toEqual('240px');
             fixture.componentInstance.width = 200;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.style.width).toEqual('200px');
         });
@@ -545,6 +579,7 @@ describe(`sidebar`, () => {
         it(`should get correct class with theme dark`, () => {
             expect(sidebarElement.classList).not.toContain('sidebar-theme-dark');
             testInstance.theme = 'dark';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList).toContain('sidebar-theme-dark');
         });
@@ -552,6 +587,7 @@ describe(`sidebar`, () => {
         it(`should get correct class with theme light`, () => {
             expect(sidebarElement.classList).not.toContain('sidebar-theme-light');
             testInstance.theme = 'light';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList).toContain('sidebar-theme-light');
         });
@@ -559,6 +595,7 @@ describe(`sidebar`, () => {
         it(`should get correct class with ThySidebarHeaderComponent has divided`, () => {
             expect(sidebarHeaderElement.classList).toContain(`sidebar-header-divided`);
             testInstance.isSidebarHeaderDivided = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarHeaderElement.classList).not.toContain(`sidebar-header-divided`);
         });
@@ -584,6 +621,7 @@ describe(`sidebar`, () => {
         it(`should get correct isolated class when isolated`, () => {
             expect(sidebarElement.classList.contains(SIDEBAR_ISOLATED_CLASS)).toEqual(false);
             fixture.componentInstance.isolated = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList.contains(SIDEBAR_ISOLATED_CLASS)).toEqual(true);
         });
@@ -593,6 +631,7 @@ describe(`sidebar`, () => {
             expect(layoutElement.classList).toContain('thy-layout--is-sidebar-right');
 
             testInstance.direction = 'left';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList).not.toContain('thy-layout-sidebar-right');
         });
@@ -601,6 +640,7 @@ describe(`sidebar`, () => {
             expect(sidebarElement.classList).not.toContain('thy-layout-sidebar--clear-border-left');
 
             testInstance.isDivided = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList).toContain('thy-layout-sidebar--clear-border-left');
         });
@@ -609,10 +649,12 @@ describe(`sidebar`, () => {
             expect(sidebarElement.classList).not.toContain('thy-layout-sidebar--clear-border-right');
 
             testInstance.direction = 'left';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList).not.toContain('thy-layout-sidebar--clear-border-right');
 
             testInstance.isDivided = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(sidebarElement.classList).toContain('thy-layout-sidebar--clear-border-right');
         });

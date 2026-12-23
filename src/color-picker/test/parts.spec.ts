@@ -1,5 +1,5 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, ElementRef, inject, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, inject, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { provideAnimations } from '@angular/platform-browser/animations';
@@ -20,7 +20,6 @@ import { dispatchEvent, dispatchFakeEvent, dispatchMouseEvent } from 'ngx-tethys
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyColorPickerModule, ThyAlpha]
 })
 class ThyDemoAlphaComponent {
@@ -38,7 +37,6 @@ class ThyDemoAlphaComponent {
 @Component({
     selector: 'thy-demo-hue',
     template: ` <thy-hue [color]="color" (colorChange)="colorChangeEvent($event)"></thy-hue> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyColorPickerModule, ThyHue]
 })
 class ThyDemoHueComponent {
@@ -56,7 +54,6 @@ class ThyDemoHueComponent {
 @Component({
     selector: 'thy-demo-saturation',
     template: ` <thy-saturation [color]="color" (colorChange)="colorChangeEvent($event)"></thy-saturation> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyColorPickerModule, ThySaturation]
 })
 class ThyDemoSaturationComponent {
@@ -74,7 +71,6 @@ class ThyDemoSaturationComponent {
 @Component({
     selector: 'thy-demo-inputs',
     template: ` <thy-color-inputs [color]="color" (colorChange)="colorChangeEvent($event)"></thy-color-inputs> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyColorPickerModule, ThyColorInputs]
 })
 class ThyDemoColorInputsComponent {
@@ -93,7 +89,6 @@ class ThyDemoColorInputsComponent {
 @Component({
     selector: 'thy-demo-indicator',
     template: ` <thy-indicator [color]="color" (colorChange)="colorChangeEvent($event)"></thy-indicator> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyColorPickerModule, ThyIndicator]
 })
 class ThyDemoIndicatorComponent {
@@ -132,10 +127,13 @@ describe('thy-alpha', () => {
             const colorChange = spyOn(fixtureInstance, 'colorChangeEvent');
             const grident = element.querySelector('.gradient-container') as HTMLElement;
             grident.style.height = '100px';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(grident, 'mousedown', grident.getBoundingClientRect().left + 100, 0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(colorChange).toHaveBeenCalled();
         }));
@@ -144,21 +142,28 @@ describe('thy-alpha', () => {
             const element = fixtureInstance.elementRef.nativeElement;
             const grident = element.querySelector('.gradient-container') as HTMLElement;
             grident.style.height = '100px';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(grident, 'mousedown', grident.getBoundingClientRect().left + 100, 0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const x = Math.round((100 * 100) / grident.clientWidth) / 100;
             expect(fixture.componentInstance.color.alpha).toEqual(x);
             dispatchMouseEvent(grident, 'mousedown', grident.getBoundingClientRect().left - 100, 0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.color.alpha).toEqual(0);
             dispatchMouseEvent(grident, 'mousedown', grident.getBoundingClientRect().left + 250, 0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.color.alpha).toEqual(1);
         }));
@@ -187,10 +192,13 @@ describe('thy-hue', () => {
             const colorChange = spyOn(fixtureInstance, 'colorChangeEvent');
             const grident = element.querySelector('.pointer-container') as HTMLElement;
             grident.style.height = '100px';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(grident, 'mousedown', grident.getBoundingClientRect().left + 100, 0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(colorChange).toHaveBeenCalled();
         }));
@@ -200,22 +208,29 @@ describe('thy-hue', () => {
             const grident = element.querySelector('.pointer-container') as HTMLElement;
             grident.style.height = '100px';
             grident.style.width = '400px';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const rect = grident.getBoundingClientRect();
             dispatchMouseEvent(grident, 'mousedown', rect.left + 100, 0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const x = (Math.round((100 * 100) / grident.clientWidth) / 100) * 360;
             expect(fixture.componentInstance.color.hue).toEqual(x);
             dispatchMouseEvent(grident, 'mousedown', rect.left - 100, 0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.color.hue).toEqual(0);
             dispatchMouseEvent(grident, 'mousedown', rect.left + 500, 0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.color.hue).toEqual(360);
         }));
@@ -244,10 +259,13 @@ describe('thy-saturation', () => {
             const colorChange = spyOn(fixtureInstance, 'colorChangeEvent');
             const grident = element.querySelector('.color-panel') as HTMLElement;
             grident.style.height = '100px';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(grident, 'mousedown', grident.getBoundingClientRect().left + 100, 0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(colorChange).toHaveBeenCalled();
         }));
@@ -257,11 +275,14 @@ describe('thy-saturation', () => {
             const grident = element.querySelector('.color-panel') as HTMLElement;
             grident.style.height = '100px';
             grident.style.width = '400px';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const rect = grident.getBoundingClientRect();
             const mouseEvent = dispatchMouseEvent(grident, 'mousedown', rect.left + 100, rect.top + 40);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const x = (100 / grident.clientWidth) * 100;
             const top = mouseEvent.clientY - (rect.top + window.pageYOffset);
@@ -269,14 +290,18 @@ describe('thy-saturation', () => {
             expect(fixture.componentInstance.color.saturation).toEqual(x);
             expect(fixture.componentInstance.color.value).toEqual(y);
             dispatchMouseEvent(grident, 'mousedown', rect.left - 100, rect.top - 70);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.color.saturation).toEqual(0);
             expect(fixture.componentInstance.color.value).toEqual(100);
             dispatchMouseEvent(grident, 'mousedown', rect.left + 500, rect.top + 200);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.componentInstance.color.saturation).toEqual(100);
             expect(fixture.componentInstance.color.value).toEqual(0);
@@ -302,6 +327,7 @@ describe('thy-color-inputs', () => {
 
     describe('thy-color-inputs', () => {
         it('should get correct color', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const element = fixtureInstance.elementRef.nativeElement;
             const colorChange = spyOn(fixtureInstance, 'colorChangeEvent');
@@ -309,29 +335,36 @@ describe('thy-color-inputs', () => {
             dispatchFakeEvent(rInput, 'focus');
             rInput.value = '200';
             dispatchFakeEvent(rInput, 'blur');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(colorChange).toHaveBeenCalled();
 
             const hexInputs = element.querySelector('input')!;
             hexInputs.value = '#DDDDDD';
             dispatchFakeEvent(hexInputs, 'blur');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(colorChange).toHaveBeenCalled();
         }));
 
         it('should get correct displayValue', fakeAsync(() => {
             const element = fixtureInstance.elementRef.nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const hexInputs = element.querySelector('input')!;
             tick(500);
             hexInputs.value = 'DDDDDD';
             dispatchEvent(hexInputs, new Event('input'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchFakeEvent(hexInputs, 'blur');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.colorInputsComponent().color().displayValue).toEqual('#DDDDDD');
         }));
@@ -357,6 +390,7 @@ describe('thy-indicator', () => {
     describe('thy-indicator', () => {
         it('should get correct bgcolor', fakeAsync(() => {
             const element = fixtureInstance.elementRef.nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const indicator = element.querySelector('.thy-indicator');
             expect(indicator).toBeTruthy();

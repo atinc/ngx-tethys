@@ -1,4 +1,4 @@
-import { Component, DebugElement, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyBadge, ThyBadgeModule } from 'ngx-tethys/badge';
@@ -10,7 +10,6 @@ import { ThyBadge, ThyBadgeModule } from 'ngx-tethys/badge';
             <div>WORKTILE</div>
         </thy-badge>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyBadgeModule]
 })
 class BadgeBasicComponent implements OnInit {
@@ -36,7 +35,6 @@ class BadgeBasicComponent implements OnInit {
             <div>WORKTILE</div>
         </thy-badge>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyBadgeModule]
 })
 class BadgeContentTestComponent implements OnInit {
@@ -50,7 +48,6 @@ class BadgeContentTestComponent implements OnInit {
 @Component({
     selector: 'thy-badge-custom-color',
     template: ` <span thyBadge [thyCount]="5" [thyTextColor]="textColor" [thyBackgroundColor]="backgroundColor"></span> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyBadgeModule]
 })
 class BadgeBasicCustomColorComponent implements OnInit {
@@ -70,7 +67,6 @@ class BadgeBasicCustomColorComponent implements OnInit {
             <div>WORKTILE</div>
         </thy-badge>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyBadgeModule]
 })
 class BadgeDeprecatedTypeComponent {
@@ -104,11 +100,13 @@ describe('thy-badge', () => {
         });
 
         it('should get correct thy-badge-container class', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(badgeElement.classList.contains('thy-badge-container')).toBe(true);
         });
 
         it('should span get basic correct class', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const badgeSpanElement = badgeComponent.nativeElement.children[0];
             expect(badgeSpanElement).toBeTruthy();
@@ -121,20 +119,24 @@ describe('thy-badge', () => {
 
         it('thyCount, should show set count success', () => {
             testComponent.count = 1;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const badgeSpanElement = badgeComponent.nativeElement.querySelector('.thy-badge');
             expect(badgeSpanElement.textContent).toBe(`1`);
             testComponent.count = 2;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(badgeSpanElement.textContent).toBe(`2`);
         });
 
         it('thyMaxCount, should set max count success', () => {
             testComponent.count = 100;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const badgeSpanElement = badgeComponent.nativeElement.querySelector('.thy-badge');
             expect(badgeSpanElement.textContent).toBe(`100`);
             testComponent.maxCount = 99;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(badgeSpanElement.textContent).toBe(`99+`);
         });
@@ -142,9 +144,11 @@ describe('thy-badge', () => {
         it('thyKeepShow, should keep show badge when count is 0 and thyKeepShow is true', () => {
             testComponent.count = 0;
             testComponent.isValueKeepShow = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(badgeComponent.nativeElement.querySelector('.thy-badge')).toBeFalsy();
             testComponent.isValueKeepShow = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(badgeComponent.nativeElement.querySelector('.thy-badge')).toBeTruthy();
         });
@@ -152,6 +156,7 @@ describe('thy-badge', () => {
         it('thyColor, should set color success', () => {
             ['primary', 'warning', 'default', 'danger', 'success'].forEach(color => {
                 testComponent.color = color;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const badgeSpanElement = badgeComponent.nativeElement.querySelector('.thy-badge');
                 expect(badgeSpanElement).toBeTruthy();
@@ -162,6 +167,7 @@ describe('thy-badge', () => {
         it('thySize, should set size success', () => {
             ['sm', 'lg'].forEach(size => {
                 testComponent.size = size;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const badgeSpanElement = badgeComponent.nativeElement.querySelector('.thy-badge');
                 expect(badgeSpanElement).toBeTruthy();
@@ -188,10 +194,12 @@ describe('thy-badge', () => {
         });
 
         it('thyContent, should set content success', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const badgeSpanElement = badgeElement.querySelector('.thy-badge')!;
             expect(badgeSpanElement.textContent).toBe(`Worktile`);
             testComponent.content = 'PingCode';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(badgeSpanElement.textContent).toBe(`PingCode`);
         });
@@ -215,6 +223,7 @@ describe('thy-badge', () => {
         });
 
         it('should set text color, backgroundColor success', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const badgeSpanElement = badgeComponent.nativeElement.children[0];
             expect(badgeSpanElement.style.color).toBe('rgb(0, 255, 0)');
@@ -222,10 +231,12 @@ describe('thy-badge', () => {
         });
 
         it('should set built-in text color', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const badgeSpanElement = badgeComponent.nativeElement.children[0];
             ['primary', 'warning', 'default', 'secondary', 'danger', 'success', 'light', 'muted', 'secondary', 'desc'].forEach(color => {
                 fixture.componentInstance.textColor = color;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(badgeSpanElement.style.color).toBe('');
                 expect(badgeSpanElement.classList.contains(`text-${color}`)).toBeTruthy();
@@ -233,10 +244,12 @@ describe('thy-badge', () => {
         });
 
         it('should set built-in background color', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const badgeSpanElement = badgeComponent.nativeElement.children[0];
             ['primary', 'warning', 'default', 'secondary', 'danger', 'success', 'light'].forEach(color => {
                 fixture.componentInstance.backgroundColor = color;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(badgeSpanElement.style.backgroundColor).toBe('');
                 expect(badgeSpanElement.classList.contains(`bg-${color}`)).toBeTruthy();
@@ -256,6 +269,7 @@ describe('thy-badge', () => {
         it('should still work with thyType', () => {
             ['primary', 'warning', 'default', 'danger', 'success'].forEach(type => {
                 fixture.componentInstance.type = type;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const badgeSpanElement = badgeComponent.nativeElement.querySelector('.thy-badge');
                 expect(badgeSpanElement).toBeTruthy();

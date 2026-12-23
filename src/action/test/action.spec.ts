@@ -1,5 +1,5 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyActionModule } from 'ngx-tethys/action';
@@ -19,7 +19,6 @@ import { injectDefaultSvgIconSet } from 'ngx-tethys/testing';
         <a #feedbackAction1 id="with-feedback" thyAction thyIcon="inbox"></a>
         <a #feedbackAction2 id="with-feedback-disabled" thyAction thyIcon="inbox" [thyDisabled]="true"></a>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyActionModule]
 })
 class ThyActionTestBasicComponent {}
@@ -38,6 +37,7 @@ describe('thy-action', () => {
     beforeEach(() => {
         injectDefaultSvgIconSet();
         fixture = TestBed.createComponent(ThyActionTestBasicComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -125,15 +125,18 @@ describe('thy-action', () => {
         actionDebugElement = fixture.debugElement.query(By.css('#with-feedback'));
         actionDebugElement.componentInstance.success();
         let actionElement = actionDebugElement.nativeElement;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(actionElement.children[0].classList.contains('thy-icon')).toBeTruthy();
         expect(actionElement.children[0].classList.contains(`thy-icon-check-circle-fill`)).toBeTruthy();
         actionDebugElement.componentInstance.error({ duration: 2000 });
         actionElement = actionDebugElement.nativeElement;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(actionElement.children[0].classList.contains('thy-icon')).toBeTruthy();
         expect(actionElement.children[0].classList.contains(`thy-icon-close-circle-fill`)).toBeTruthy();
         tick(2000);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertActionExpected(actionDebugElement.nativeElement, 'inbox');
     }));
@@ -141,6 +144,7 @@ describe('thy-action', () => {
     it('should call success invalid when disabled', () => {
         actionDebugElement = fixture.debugElement.query(By.css('#with-feedback-disabled'));
         actionDebugElement.componentInstance.success(3000);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         assertActionExpected(actionDebugElement.nativeElement, 'inbox');
     });
