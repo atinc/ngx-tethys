@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyAvatarModule } from 'ngx-tethys/avatar';
@@ -16,7 +16,6 @@ import { provideAnimations } from '@angular/platform-browser/animations';
             <thy-segment-item thyValue="group">用户组</thy-segment-item>
         </thy-segment>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySegmentModule]
 })
 class TestSegmentBasicComponent {
@@ -31,7 +30,6 @@ class TestSegmentBasicComponent {
             <thy-segment-item thyValue="2">对齐</thy-segment-item>
         </thy-segment>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySegmentModule]
 })
 class TestSegmentOnlyTextComponent {}
@@ -44,7 +42,6 @@ class TestSegmentOnlyTextComponent {}
             <thy-segment-item thyValue="2" thyIcon="paperclip"></thy-segment-item>
         </thy-segment>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySegmentModule]
 })
 class TestSegmentOnlyIconComponent {}
@@ -57,7 +54,6 @@ class TestSegmentOnlyIconComponent {}
             <thy-segment-item thyValue="2" thyIcon="paperclip">对齐</thy-segment-item>
         </thy-segment>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySegmentModule]
 })
 class TestSegmentIconAndTextComponent {}
@@ -71,7 +67,6 @@ class TestSegmentIconAndTextComponent {}
             <thy-segment-item thyValue="group">用户组</thy-segment-item>
         </thy-segment>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySegmentModule]
 })
 class TestSegmentSizeComponent {
@@ -87,7 +82,6 @@ class TestSegmentSizeComponent {
             <thy-segment-item thyValue="group" [thyDisabled]="disableItem">用户组</thy-segment-item>
         </thy-segment>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySegmentModule]
 })
 class TestSegmentDisabledComponent {
@@ -106,7 +100,6 @@ class TestSegmentDisabledComponent {
             <thy-segment-item thyValue="department">部门</thy-segment-item>
         </thy-segment>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySegmentModule]
 })
 class TestSegmentModeComponent {
@@ -128,7 +121,6 @@ const items = [
             }
         </thy-segment>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySegmentModule]
 })
 class TestSegmentActiveComponent {
@@ -165,7 +157,6 @@ class TestSegmentActiveComponent {
             </thy-segment-item>
         </thy-segment>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySegmentModule, ThyAvatarModule]
 })
 class TestSegmentCustomTemplateComponent {
@@ -192,6 +183,7 @@ describe('segment', () => {
             segmentedDebugElement = fixture.debugElement.query(By.directive(ThySegment));
             segmentedElement = segmentedDebugElement.nativeElement;
             segmentedInstance = segmentedDebugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -212,6 +204,7 @@ describe('segment', () => {
             });
             const item1 = getSegmentItemByIndex(1, segmentedDebugElement).nativeElement;
             dispatchFakeEvent(item1, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -232,6 +225,7 @@ describe('segment', () => {
 
             fixture = TestBed.createComponent(TestSegmentOnlyTextComponent);
             segmentedDebugElement = fixture.debugElement.query(By.directive(ThySegment));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -254,6 +248,7 @@ describe('segment', () => {
 
             fixture = TestBed.createComponent(TestSegmentOnlyIconComponent);
             segmentedDebugElement = fixture.debugElement.query(By.directive(ThySegment));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -276,10 +271,12 @@ describe('segment', () => {
 
             fixture = TestBed.createComponent(TestSegmentIconAndTextComponent);
             segmentedDebugElement = fixture.debugElement.query(By.directive(ThySegment));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should show text and icon', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const item = getSegmentItemByIndex(0, segmentedDebugElement).nativeElement;
             const divElement = item.children[0];
@@ -300,14 +297,17 @@ describe('segment', () => {
 
             fixture = TestBed.createComponent(TestSegmentSizeComponent);
             segmentedDebugElement = fixture.debugElement.query(By.directive(ThySegment));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should set segment size success', fakeAsync(() => {
             ['xs', 'sm', 'md', 'default'].forEach(size => {
                 fixture.componentInstance.size = size;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const segmentedElement: HTMLElement = segmentedDebugElement.nativeElement;
                 expect(segmentedElement.classList.contains(`thy-segment-${size}`)).toBeTruthy();
@@ -330,15 +330,18 @@ describe('segment', () => {
             segmentedDebugElement = fixture.debugElement.query(By.directive(ThySegment));
             segmentedElement = segmentedDebugElement.nativeElement;
             testInstance = fixture.debugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should disable segment successfully', () => {
             const spy = spyOn(testInstance, 'selectedChange');
             testInstance.disabledAll = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const item1 = getSegmentItemByIndex(1, segmentedDebugElement).nativeElement;
             dispatchFakeEvent(item1, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spy).not.toHaveBeenCalled();
             expect(segmentedElement.classList.contains('disabled')).toBeTruthy();
@@ -347,9 +350,11 @@ describe('segment', () => {
         it('should disable segment item successfully', () => {
             const spy = spyOn(testInstance, 'selectedChange');
             testInstance.disableItem = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const disabledItem = segmentedDebugElement.queryAll(By.directive(ThySegmentItem))[2].nativeElement;
             dispatchFakeEvent(disabledItem, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spy).not.toHaveBeenCalled();
             expect(disabledItem.classList.contains('disabled')).toBeTruthy();
@@ -367,10 +372,12 @@ describe('segment', () => {
 
             fixture = TestBed.createComponent(TestSegmentModeComponent);
             segmentedDebugElement = fixture.debugElement.query(By.directive(ThySegment));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should support set mode', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const segmentedElement = segmentedDebugElement.nativeElement;
             const segmentedInstance = segmentedDebugElement.componentInstance;
@@ -379,6 +386,7 @@ describe('segment', () => {
             expect(segmentedElement.classList.contains('thy-segment-block')).toBeTruthy();
 
             fixture.debugElement.componentInstance.mode = 'inline';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(segmentedInstance.thyMode()).toBe('inline');
             expect(segmentedElement.classList.contains('thy-segment-block')).toBeFalsy();
@@ -398,6 +406,7 @@ describe('segment', () => {
         beforeEach(fakeAsync(() => {
             fixture = TestBed.createComponent(TestSegmentActiveComponent);
             segmentedDebugElement = fixture.debugElement.query(By.directive(ThySegment));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
         }));
@@ -412,6 +421,7 @@ describe('segment', () => {
         it('should change selected value manually', fakeAsync(() => {
             const spy = spyOn(fixture.componentInstance, 'selectedChange');
             fixture.componentInstance.setSelectedItem(1);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
             expect(spy).toHaveBeenCalled();
@@ -420,6 +430,7 @@ describe('segment', () => {
         it('should not change selected value manually when some segment item', () => {
             const spy = spyOn(fixture.componentInstance, 'selectedChange');
             fixture.componentInstance.setSelectedItem(2);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spy).not.toHaveBeenCalled();
         });
@@ -427,6 +438,7 @@ describe('segment', () => {
         it('should not change selected value manually when index less than zero', () => {
             const spy = spyOn(fixture.componentInstance, 'selectedChange');
             fixture.componentInstance.setSelectedItem(-1);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spy).not.toHaveBeenCalled();
         });
@@ -434,14 +446,17 @@ describe('segment', () => {
         it('should change active index when options is changed', async () => {
             const spy = spyOn(fixture.componentInstance, 'selectedChange');
             segmentedDebugElement.componentInstance.newActiveIndex = 3;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spy).not.toHaveBeenCalled();
 
             fixture.debugElement.componentInstance.items = [];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             segmentedDebugElement.componentInstance.newActiveIndex = 1;
             fixture.debugElement.componentInstance.items = [...items];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             const segmentItems = segmentedDebugElement.queryAll(By.directive(ThySegmentItem));
@@ -460,14 +475,17 @@ describe('segment', () => {
 
             fixture = TestBed.createComponent(TestSegmentCustomTemplateComponent);
             segmentedDebugElement = fixture.debugElement.query(By.directive(ThySegment));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should support set custom template', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const item = getSegmentItemByIndex(2, segmentedDebugElement);
             expect(item.query(By.css('.text1')).nativeElement.innerHTML).toBe('文明');
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const item2 = getSegmentItemByIndex(3, segmentedDebugElement);
             expect(item2.query(By.css('.text2')).nativeElement.innerHTML).toBe('⭐️和谐⭐️');

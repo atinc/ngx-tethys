@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -15,7 +15,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             </ng-template>
         </thy-input-group>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyInputModule, FormsModule]
 })
 class TestInputCountBasicComponent {
@@ -38,7 +37,6 @@ class TestInputCountBasicComponent {
             </ng-template>
         </thy-input-group>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyInputModule, FormsModule]
 })
 class TestInputCountSpecifyInputBasicComponent {
@@ -57,6 +55,7 @@ describe('input count', () => {
 
     beforeEach(() => {
         fixture = TestBed.createComponent(TestInputCountBasicComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         countDebugElement = fixture.debugElement.query(By.directive(ThyInputCount));
     });
@@ -73,6 +72,7 @@ describe('input count', () => {
         const inputElement: HTMLInputElement = inputDebugElement.nativeElement;
         inputElement.value = 'NewValue';
         inputElement.dispatchEvent(new Event('input'));
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(countDebugElement).toBeTruthy();
         const countElement = countDebugElement.nativeElement as HTMLElement;
@@ -82,6 +82,7 @@ describe('input count', () => {
 
     it('should create with specify input', () => {
         fixture = TestBed.createComponent(TestInputCountSpecifyInputBasicComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         countDebugElement = fixture.debugElement.query(By.directive(ThyInputCount));
         expect(countDebugElement).toBeTruthy();

@@ -1,4 +1,4 @@
-import { ApplicationRef, Component, DebugElement, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ApplicationRef, Component, DebugElement, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { ThyPropertyOperationModule, ThyPropertyOperation } from 'ngx-tethys/property-operation';
 import { By } from '@angular/platform-browser';
@@ -23,7 +23,6 @@ import { NgClass } from '@angular/common';
             (thyClick)="thyOnclick()">
         </thy-property-operation>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPropertyOperationModule, NgClass]
 })
 class PropertyOperationBasicComponent {
@@ -75,6 +74,7 @@ describe('ThyPropertyOperation', () => {
             componentInstance = fixture.debugElement.componentInstance;
             propertyOperationDebugElement = fixture.debugElement.query(By.directive(ThyPropertyOperation));
             propertyOperationElement = propertyOperationDebugElement.nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -96,10 +96,12 @@ describe('ThyPropertyOperation', () => {
 
         it('should active property operation', () => {
             componentInstance.active = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(propertyOperationElement.classList.contains(`active`)).toBeTruthy();
 
             componentInstance.active = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(propertyOperationElement.classList.contains(`active`)).not.toBeTruthy();
         });
@@ -136,6 +138,7 @@ describe('ThyPropertyOperation', () => {
 
         it('should disable property operation', () => {
             componentInstance.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             propertyOperationElement.click();
             expect(fixture.nativeElement.querySelector('.close-link')).toBeNull();

@@ -1,6 +1,6 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, DebugElement, Signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, Signal, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, inject, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -50,14 +50,17 @@ describe('ThyTimePickerComponent', () => {
             openOverlay();
 
             dispatchMouseEvent(document.body, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTimePickerPanel()).toBeNull();
         }));
 
         it('should close by click overlay backdrop when ThyBackdrop is true', fakeAsync(() => {
             fixtureInstance.backdrop = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             openOverlay();
@@ -74,6 +77,7 @@ describe('ThyTimePickerComponent', () => {
             expect(getTimePickerPanel()).not.toBeNull();
 
             getTimePickerInput().dispatchEvent(new KeyboardEvent('keyup', { key: 'escape' }));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
             expect(getTimePickerPanel()).toBeNull();
@@ -82,11 +86,13 @@ describe('ThyTimePickerComponent', () => {
         it('should support thyPlaceholder', () => {
             const placeholder = 'customize placeholder';
             fixtureInstance.placeholder = placeholder;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTimePickerInput().getAttribute('placeholder')).toBe(placeholder);
         });
 
         it('should use outline appearance by default', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTimePickerInput().classList.contains('form-control-subtle')).toBe(false);
             expect(getTimePickerInput().classList.contains('form-control-ghost')).toBe(false);
@@ -94,6 +100,7 @@ describe('ThyTimePickerComponent', () => {
 
         it('should add form-control-subtle when thyAppearance is subtle', () => {
             fixtureInstance.appearance = 'subtle';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTimePickerInput().classList.contains('form-control-subtle')).toBe(true);
             expect(getTimePickerInput().classList.contains('form-control-ghost')).toBe(false);
@@ -101,6 +108,7 @@ describe('ThyTimePickerComponent', () => {
 
         it('should add form-control-ghost when thyAppearance is ghost', () => {
             fixtureInstance.appearance = 'ghost';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTimePickerInput().classList.contains('form-control-ghost')).toBe(true);
             expect(getTimePickerInput().classList.contains('form-control-subtle')).toBe(false);
@@ -110,19 +118,23 @@ describe('ThyTimePickerComponent', () => {
             const clearBtnSelector = '.thy-time-picker-clear';
             const value = new Date();
             fixtureInstance.value = value;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixtureInstance.allowClear = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElementQuery(clearBtnSelector)).toBeNull();
 
             fixtureInstance.allowClear = true;
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElementQuery(clearBtnSelector)).not.toBeNull();
 
             const valueChange = spyOn(fixtureInstance, 'onValueChange');
             debugElementQuery(`${clearBtnSelector} thy-icon`).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.value).toBeNull();
             expect(valueChange).toHaveBeenCalledWith(null);
@@ -147,17 +159,21 @@ describe('ThyTimePickerComponent', () => {
             const value = new Date();
             value.setHours(10, 20, 30);
             fixtureInstance.value = value;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixtureInstance.allowClear = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             openOverlay();
             getTimePickerInput().value = '12aw42312';
             dispatchFakeEvent(getTimePickerInput(), 'input');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(200);
             dispatchMouseEvent(document.body, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(200);
             expect(getTimePickerInput().value === `10:20:30`).toBeTruthy();
@@ -166,9 +182,11 @@ describe('ThyTimePickerComponent', () => {
             openOverlay();
             getTimePickerInput().value = '';
             dispatchFakeEvent(getTimePickerInput(), 'input');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(200);
             dispatchMouseEvent(document.body, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(200);
             expect(getTimePickerInput().value === `10:20:30`).toBeTruthy();
@@ -179,34 +197,40 @@ describe('ThyTimePickerComponent', () => {
             const date = new Date();
             date.setHours(8, 20, 6);
             fixtureInstance.value = date;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
 
             fixtureInstance.format = 'HH:mm:ss';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.timePickerRef().showText() === '08:20:06').toBeTruthy();
             tick(200);
             expect(getTimePickerInput().value === '08:20:06').toBeTruthy();
 
             fixtureInstance.format = 'H:mm:ss';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.timePickerRef().showText() === '8:20:06').toBeTruthy();
             tick(200);
             expect(getTimePickerInput().value === '8:20:06').toBeTruthy();
 
             fixtureInstance.format = 'HH:mm';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.timePickerRef().showText() === '08:20').toBeTruthy();
             tick(200);
             expect(getTimePickerInput().value === '08:20').toBeTruthy();
 
             fixtureInstance.format = 'H:mm';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.timePickerRef().showText() === '8:20').toBeTruthy();
             tick(200);
             expect(getTimePickerInput().value === '8:20').toBeTruthy();
 
             fixtureInstance.format = null;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.timePickerRef().showText() === '08:20:06').toBeTruthy();
             tick(200);
@@ -216,8 +240,10 @@ describe('ThyTimePickerComponent', () => {
         it('should support thyDisabled', fakeAsync(() => {
             fixtureInstance.value = new Date();
             fixtureInstance.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElementQuery('thy-time-picker.thy-time-picker-disabled')).not.toBeNull();
             expect(debugElementQuery('.thy-time-picker-input.thy-input-disabled')).not.toBeNull();
@@ -228,6 +254,7 @@ describe('ThyTimePickerComponent', () => {
 
             fixtureInstance.disabled = false;
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElementQuery('thy-time-picker.thy-time-picker-disabled')).toBeNull();
             expect(debugElementQuery('.thy-time-picker-input.thy-input-disabled')).toBeNull();
@@ -240,6 +267,7 @@ describe('ThyTimePickerComponent', () => {
         it('should support thyReadonly', fakeAsync(() => {
             fixtureInstance.value = new Date();
             fixtureInstance.readonly = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElementQuery('thy-time-picker.thy-time-picker-readonly')).not.toBeNull();
             expect(debugElementQuery('.thy-time-picker-input.thy-input-readonly')).not.toBeNull();
@@ -250,6 +278,7 @@ describe('ThyTimePickerComponent', () => {
 
             fixtureInstance.readonly = false;
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElementQuery('thy-time-picker.thy-time-picker-readonly')).toBeNull();
             expect(debugElementQuery('.thy-time-picker-input.thy-input-readonly')).toBeNull();
@@ -262,6 +291,7 @@ describe('ThyTimePickerComponent', () => {
         it('should support thyPopupClass', fakeAsync(() => {
             const customClass = 'open-overlay-custom-class';
             fixtureInstance.popupClass = customClass;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             openOverlay();
@@ -272,6 +302,7 @@ describe('ThyTimePickerComponent', () => {
             fixtureInstance.hourStep = 5;
             fixtureInstance.minuteStep = 10;
             fixtureInstance.secondStep = 20;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             openOverlay();
@@ -307,19 +338,24 @@ describe('ThyTimePickerComponent', () => {
         it('should change value when custom input', fakeAsync(() => {
             const fakeInputValue = '10:20:03';
             const valueChange = spyOn(fixtureInstance, 'onValueChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             getTimePickerInput().value = fakeInputValue;
             dispatchFakeEvent(getTimePickerInput(), 'input');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(valueChange).toHaveBeenCalled();
             tick();
             expect(valueChange.calls.mostRecent().args[0].getTime() === new Date().setHours(10, 20, 3)).toBeTruthy();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             getTimePickerInput().value = '';
             dispatchFakeEvent(getTimePickerInput(), 'input');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             expect(valueChange).toHaveBeenCalled();
@@ -331,8 +367,10 @@ describe('ThyTimePickerComponent', () => {
             const date = new Date();
             date.setHours(17, 6, 0);
             fixtureInstance.value = date;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openOverlay();
 
@@ -352,8 +390,10 @@ describe('ThyTimePickerComponent', () => {
             expect(getTimePickerInput().value).toBe('17:22:30');
 
             fixtureInstance.format = 'HH:mm';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openOverlay();
             commitTimeInput('17:99');
@@ -364,8 +404,10 @@ describe('ThyTimePickerComponent', () => {
             const date = new Date();
             date.setHours(16, 25, 58);
             fixtureInstance.value = date;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openOverlay();
 
@@ -385,6 +427,7 @@ describe('ThyTimePickerComponent', () => {
             const date = new Date();
             date.setHours(10, 20, 3);
             fixtureInstance.value = date;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(200);
 
@@ -393,6 +436,7 @@ describe('ThyTimePickerComponent', () => {
 
             const value = new Date().setHours(10, 20, 30);
             fixtureInstance.value = value;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(200);
 
@@ -405,6 +449,7 @@ describe('ThyTimePickerComponent', () => {
             date.setHours(10, 20, 3);
             const newDate = new Date(date);
             fixtureInstance.value = date;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(fixtureInstance.timePickerRef().value.getTime() === new Date(date).getTime()).toBeTruthy();
@@ -439,6 +484,7 @@ describe('ThyTimePickerComponent', () => {
             const date = new Date();
             date.setHours(10, 20, 3);
             fixtureInstance.value = date;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             openOverlay();
@@ -461,8 +507,10 @@ describe('ThyTimePickerComponent', () => {
         const input = getTimePickerInput();
         input.value = value;
         dispatchFakeEvent(input, 'input');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     }
 
@@ -470,19 +518,25 @@ describe('ThyTimePickerComponent', () => {
         const input = getTimePickerInput();
         input.value = value;
         dispatchFakeEvent(input, 'input');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         dispatchMouseEvent(document.body, 'click');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(200);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     }
 
     function openOverlay() {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dispatchMouseEvent(getTimePickerInput(), 'click');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     }
 
@@ -548,7 +602,6 @@ describe('ThyTimePickerComponent', () => {
             (ngModelChange)="onValueChange($event)"
             (thyOpenChange)="onOpenChange($event)"></thy-time-picker>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyTimePickerModule]
 })
 class ThyTestTimePickerBaseComponent {
@@ -601,6 +654,7 @@ describe('ThyTimePickerComponent flexiblePosition config', () => {
         fixture = TestBed.createComponent(ThyTestTimePickerBaseComponent);
         fixtureInstance = fixture.componentInstance;
         overlayContainer = TestBed.inject(OverlayContainer);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     }
 

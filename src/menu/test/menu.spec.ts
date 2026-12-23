@@ -1,5 +1,5 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, DebugElement, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
@@ -63,7 +63,6 @@ import { bypassSanitizeProvider, injectDefaultSvgIconSet } from 'ngx-tethys/test
         </thy-menu>
         <ng-template #action><div id="actionTemplate" class="actionTemplate">aa</div></ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyMenuModule, ThyDividerModule, ThyPopoverModule, ThyIconModule]
 })
 class ThyDemoMenuComponent {
@@ -99,7 +98,6 @@ class ThyDemoMenuComponent {
             </a>
         </thy-menu>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyMenuModule, ThyDividerModule, ThyPopoverModule, ThyIconModule]
 })
 class ThyMenuTestBasicComponent {
@@ -110,7 +108,6 @@ class ThyMenuTestBasicComponent {
 @Component({
     selector: 'thy-menu-test-variant-theme',
     template: ` <thy-menu [thyVariant]="variant" [thyTheme]="theme"></thy-menu> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyMenuModule]
 })
 class ThyMenuVariantThemeComponent {
@@ -132,6 +129,7 @@ describe('ThyMenu', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(ThyDemoMenuComponent);
         component = fixture.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -144,6 +142,7 @@ describe('ThyMenu', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyMenuTestBasicComponent);
             component = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             menuDebugElement = fixture.debugElement.query(By.directive(ThyMenu));
             menuElement = menuDebugElement.nativeElement;
@@ -157,6 +156,7 @@ describe('ThyMenu', () => {
 
         it('should set theme dark', () => {
             fixture.debugElement.componentInstance.theme = 'dark';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const menu = fixture.debugElement.query(By.directive(ThyMenu));
             expect(menu.nativeElement.classList.contains('thy-menu-theme-dark')).toBeTruthy();
@@ -164,6 +164,7 @@ describe('ThyMenu', () => {
 
         it('should set collapsed success', () => {
             fixture.debugElement.componentInstance.collapsed = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const menu = fixture.debugElement.query(By.directive(ThyMenu));
             expect(menu.nativeElement.classList.contains('thy-menu-collapsed')).toBeTruthy();
@@ -194,6 +195,7 @@ describe('ThyMenu', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyMenuVariantThemeComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             menuElement = fixture.debugElement.query(By.directive(ThyMenu)).nativeElement;
         });
@@ -205,12 +207,14 @@ describe('ThyMenu', () => {
 
         it('should set variant loose via thyVariant', () => {
             fixture.componentInstance.variant = 'loose';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(menuElement.classList.contains('thy-menu-theme-loose')).toBeTruthy();
         });
 
         it('should set theme dark via thyTheme', () => {
             fixture.componentInstance.theme = 'dark';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(menuElement.classList.contains('thy-menu-theme-dark')).toBeTruthy();
         });
@@ -218,6 +222,7 @@ describe('ThyMenu', () => {
         it('should support loose variant and dark theme together', () => {
             fixture.componentInstance.variant = 'loose';
             fixture.componentInstance.theme = 'dark';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(menuElement.classList.contains('thy-menu-theme-loose')).toBeTruthy();
             expect(menuElement.classList.contains('thy-menu-theme-dark')).toBeTruthy();
@@ -226,6 +231,7 @@ describe('ThyMenu', () => {
         it('should prefer thyVariant over legacy thyTheme compact or loose', () => {
             fixture.componentInstance.variant = 'compact';
             fixture.componentInstance.theme = 'loose';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(menuElement.classList.contains('thy-menu-theme-loose')).toBeFalsy();
         });
@@ -268,22 +274,26 @@ describe('ThyMenu', () => {
             fixture.debugElement.componentInstance.theme = 'loose';
             fixture.debugElement.componentInstance.collapsible = false;
             fixture.debugElement.componentInstance.expand = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.debugElement.query(By.css('.thy-menu-group-arrow'))).toBeFalsy();
             const group = fixture.debugElement.query(By.directive(ThyMenuGroup));
             const groupHeader = group.nativeElement.querySelector('.thy-menu-group-header');
             groupHeader.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(group.componentInstance.thyCollapsed()).toBe(false);
         });
 
         it('should toggle worked', () => {
             fixture.debugElement.componentInstance.expand = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const group = fixture.debugElement.query(By.directive(ThyMenuGroup));
             const groupHeader = group.nativeElement.querySelector('.thy-menu-group-header');
             const spy = spyOn(fixture.componentInstance, 'toggle');
             groupHeader.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(group.componentInstance.thyCollapsed()).toBe(true);
             expect(spy).toHaveBeenCalledTimes(1);
@@ -291,6 +301,7 @@ describe('ThyMenu', () => {
 
         it('should headerContent worked', () => {
             fixture.debugElement.componentInstance.theme = 'loose';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const group = fixture.debugElement.query(By.directive(ThyMenuGroup));
             expect(group.nativeElement.querySelectorAll('.custom-title')).toBeTruthy();
@@ -389,6 +400,7 @@ describe('ThyMenu', () => {
             expect(actionTemplate).toBeNull();
 
             action.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const popBox = document.querySelector('.actionTemplate');
             expect(popBox).not.toBeNull();
@@ -401,6 +413,7 @@ describe('ThyMenu', () => {
             expect(action.nativeElement.classList.contains('active')).toBeFalsy();
 
             action.nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(thyMenuItem.nativeElement.classList.contains('action-active')).toBeTruthy();

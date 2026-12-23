@@ -1,7 +1,7 @@
 import { FocusMonitor } from '@angular/cdk/a11y';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { Platform } from '@angular/cdk/platform';
-import { Component, DebugElement, ElementRef, ViewChild, inject as coreInject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ElementRef, ViewChild, inject as coreInject, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, inject, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -26,7 +26,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
         </button>
         <ng-template #template> 恩，这是一个 Template </ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPopoverDirective]
 })
 class ThyDemoVisiblePopoverComponent {
@@ -83,6 +82,7 @@ describe(`ThyTooltip`, () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyDemoVisiblePopoverComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             buttonDebugElement = fixture.debugElement.query(By.css('button'));
             buttonElement = buttonDebugElement.nativeElement;
@@ -91,6 +91,7 @@ describe(`ThyTooltip`, () => {
 
         it('popover visible', fakeAsync(() => {
             dispatchMouseEvent(buttonElement, 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(getPopoverVisible()).toBe(true);
@@ -100,18 +101,21 @@ describe(`ThyTooltip`, () => {
             dispatchMouseEvent(container, 'mouseenter');
 
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(getPopoverVisible()).toBe(true);
 
             dispatchMouseEvent(container, 'mouseleave');
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(getPopoverVisible()).toBe(false);
 
             // trigger again
             dispatchMouseEvent(buttonElement, 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(getPopoverVisible()).toBe(true);
@@ -121,12 +125,14 @@ describe(`ThyTooltip`, () => {
             dispatchMouseEvent(container, 'mouseenter');
 
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(getPopoverVisible()).toBe(true);
 
             dispatchMouseEvent(container, 'mouseleave');
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(getPopoverVisible()).toBe(false);
@@ -134,6 +140,7 @@ describe(`ThyTooltip`, () => {
 
         it('should show popover delay 1000ms', fakeAsync(() => {
             dispatchMouseEvent(buttonElement, 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(getPopoverVisible()).toBe(false);
@@ -143,10 +150,12 @@ describe(`ThyTooltip`, () => {
 
         it('should clear showTimeout when hide popover', fakeAsync(() => {
             dispatchMouseEvent(buttonElement, 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
 
             dispatchMouseEvent(buttonElement, 'mouseleave');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(getPopoverVisible()).toBe(false);
@@ -154,15 +163,18 @@ describe(`ThyTooltip`, () => {
 
         it('should clear hideTimeout when trigger show popover', fakeAsync(() => {
             dispatchMouseEvent(buttonElement, 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(getPopoverVisible()).toBe(true);
 
             dispatchMouseEvent(buttonElement, 'mouseleave');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
 
             dispatchMouseEvent(buttonElement, 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(1000);
             expect(getPopoverVisible()).toBe(true);
@@ -186,7 +198,6 @@ describe(`ThyTooltip`, () => {
         </button>
         <ng-template #template> 恩，这是一个 Template </ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyPopoverDirective]
 })
 class TestPopoverDirectiveClickComponent {
@@ -252,6 +263,7 @@ describe(`ThyPopoverDirective`, () => {
     describe(`popover directive`, () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(TestPopoverDirectiveClickComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             buttonDebugElement = fixture.debugElement.query(By.css('button'));
             buttonElement = buttonDebugElement.nativeElement;
@@ -260,15 +272,18 @@ describe(`ThyPopoverDirective`, () => {
 
         it('should show popover when click trigger', fakeAsync(() => {
             dispatchMouseEvent(buttonElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(getPopoverVisible()).toBe(true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
         }));
 
         it('should inherit flexiblePosition from global overlay config', fakeAsync(() => {
             dispatchMouseEvent(buttonElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             const popoverRef = (popoverDirective as any).popoverRef;
@@ -280,13 +295,16 @@ describe(`ThyPopoverDirective`, () => {
         it('should not show popover when `thyDisabled = true` is set', fakeAsync(() => {
             fixture.componentInstance.trigger = 'hover';
             fixture.componentInstance.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
             dispatchMouseEvent(buttonElement, 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(getPopoverVisible()).toBe(false);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
         }));
@@ -295,13 +313,16 @@ describe(`ThyPopoverDirective`, () => {
             fixture.componentInstance.trigger = 'hover';
             fixture.componentInstance.showDelay = 2000;
             fixture.componentInstance.showDelay = 1000;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
             dispatchMouseEvent(buttonElement, 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             fixture.componentInstance.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(2500);
 
@@ -313,6 +334,7 @@ describe(`ThyPopoverDirective`, () => {
         beforeEach(() => {
             platform.ANDROID = true;
             fixture = TestBed.createComponent(TestPopoverDirectiveClickComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             buttonDebugElement = fixture.debugElement.query(By.css('button'));
             buttonElement = buttonDebugElement.nativeElement;
@@ -322,9 +344,11 @@ describe(`ThyPopoverDirective`, () => {
         it('should show the popover for tap', fakeAsync(() => {
             expect(getPopoverVisible()).toBe(false);
             dispatchTouchEvent(buttonElement, 'touchstart');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100); // tap time
             dispatchTouchEvent(buttonElement, 'touchend');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
             expect(getPopoverVisible()).toBe(true);
@@ -334,6 +358,7 @@ describe(`ThyPopoverDirective`, () => {
         it('should show the popover for long press', fakeAsync(() => {
             expect(getPopoverVisible()).toBe(false);
             dispatchTouchEvent(buttonElement, 'touchstart');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(600); // default long press time is 500
             expect(getPopoverVisible()).toBe(true);
@@ -342,15 +367,18 @@ describe(`ThyPopoverDirective`, () => {
 
         it('should not prevent the default action on touchstart', () => {
             const event = dispatchTouchEvent(buttonElement, 'touchstart');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(event.defaultPrevented).toBe(false);
         });
 
         it('should not close with auto close', fakeAsync(() => {
             dispatchTouchEvent(buttonElement, 'touchstart');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
             dispatchTouchEvent(buttonElement, 'touchend');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
             expect(getPopoverVisible()).toBe(true);
@@ -360,16 +388,19 @@ describe(`ThyPopoverDirective`, () => {
 
         it('should close on touchmove', fakeAsync(() => {
             dispatchTouchEvent(buttonElement, 'touchstart');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
             expect(getPopoverVisible()).toBe(false);
 
             dispatchTouchEvent(buttonElement, 'touchmove');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100); // touch moving
             expect(getPopoverVisible()).toBe(false);
 
             dispatchTouchEvent(buttonElement, 'touchend');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
             expect(getPopoverVisible()).toBe(false);

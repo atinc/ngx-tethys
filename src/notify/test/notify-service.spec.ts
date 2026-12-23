@@ -1,4 +1,4 @@
-import { Component, OnInit, TemplateRef, ViewChild, inject as coreInject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, TemplateRef, ViewChild, inject as coreInject, ChangeDetectorRef } from '@angular/core';
 import { TestBed, ComponentFixture, fakeAsync, flush, inject, tick } from '@angular/core/testing';
 import { ThyNotifyModule, ThyNotifyService, ThyNotifyConfig, THY_NOTIFY_DEFAULT_CONFIG } from 'ngx-tethys/notify';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -22,7 +22,6 @@ const DEFAULT_DURATION_TIME = 4500;
             <div class="custom-content-template">Custom Content....</div>
         </ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyNotifyModule]
 })
 export class ThyNotifyBasicComponent implements OnInit {
@@ -76,6 +75,7 @@ describe('ThyNotify', () => {
         beforeEach(fakeAsync(() => {
             fixture = TestBed.createComponent(ThyNotifyBasicComponent);
             componentInstance = fixture.debugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement = fixture.nativeElement.querySelector('.open-btn');
         }));
@@ -84,9 +84,11 @@ describe('ThyNotify', () => {
             componentInstance.option = {
                 title: 'ngx tethys notify'
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
 
@@ -94,10 +96,12 @@ describe('ThyNotify', () => {
             expect(fetchNotifyNum(notifyContainer) === 1).toBeTruthy();
             expect(notifyContainer.length === 1).toBeTruthy();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fetchNotifyNum(notifyContainer) === 2).toBeTruthy();
             expect(notifyContainer.length === 1).toBeTruthy();
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -107,8 +111,10 @@ describe('ThyNotify', () => {
                 title: 'ngx tethys notify',
                 placement: 'topLeft'
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
 
@@ -116,10 +122,12 @@ describe('ThyNotify', () => {
             expect(fetchNotifyNum(notifyTopLeftContainer) === 1).toBeTruthy();
             expect(notifyTopLeftContainer.length === 1).toBeTruthy();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fetchNotifyNum(notifyTopLeftContainer) === 2).toBeTruthy();
             expect(notifyTopLeftContainer.length === 1).toBeTruthy();
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -131,13 +139,16 @@ describe('ThyNotify', () => {
                 placement: 'topLeft',
                 content
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const contentElement = overlayContainerElement.querySelector('.thy-notify .thy-notify-content')!;
             expect(contentElement.innerHTML).toContain(content);
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -149,13 +160,16 @@ describe('ThyNotify', () => {
                 placement: 'topLeft',
                 content
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const contentElement = overlayContainerElement.querySelector('.thy-notify .thy-notify-content')!;
             expect(contentElement.querySelector('.custom-content-template')).toBeTruthy();
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -170,13 +184,16 @@ describe('ThyNotify', () => {
                     title: 'custom...'
                 }
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const contentElement = overlayContainerElement.querySelector('.thy-notify .thy-notify-content')!;
             expect(contentElement.querySelector('.thy-notify-content-example')).toBeTruthy();
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -185,14 +202,17 @@ describe('ThyNotify', () => {
             componentInstance.option = {
                 title: 'ngx tethys notify'
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const notifyContainer = overlayContainerElement.querySelector('.thy-notify-topRight')!;
             const notify = notifyContainer.querySelector('.thy-notify') as HTMLElement;
             expect(notify.style.opacity === '1').toBe(true);
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(notify.style.opacity).toBe('');
@@ -203,19 +223,23 @@ describe('ThyNotify', () => {
                 title: 'ngx tethys notify',
                 duration: 0
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const notifyContainer = overlayContainerElement.querySelector('.thy-notify-topRight')!;
             const notify = notifyContainer.querySelector('.thy-notify') as HTMLElement;
             expect(notify.style.opacity === '1').toBe(true);
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(notify.style.opacity === '0').toBe(false);
             const closeBtn = notifyContainer.querySelector('.thy-notify-close')!;
             dispatchFakeEvent(closeBtn, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -237,19 +261,23 @@ describe('ThyNotify', () => {
                     }
                 }
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const notifyContainer = overlayContainerElement.querySelector(`.thy-notify-topRight`)!;
             const linkContainer: HTMLElement = notifyContainer.querySelector(`.link-secondary`)!;
             expect(linkContainer.textContent).toBe(detail.link);
             linkContainer.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(actionSpy).toHaveBeenCalled();
             const detailContentContainer = notifyContainer.querySelector(`.thy-notify-detail`)!;
             expect(detailContentContainer.textContent).toBe(detail.content);
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -262,18 +290,22 @@ describe('ThyNotify', () => {
                 content: 'Something is wrong',
                 detail: detailText
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const notifyContainer = overlayContainerElement.querySelector(`.thy-notify-topRight`)!;
             const linkContainer: HTMLElement = notifyContainer.querySelector(`.link-secondary`)!;
             expect(linkContainer.textContent).toEqual('[详情]');
             linkContainer.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const detailContentContainer = notifyContainer.querySelector(`.thy-notify-detail`)!;
             expect(detailContentContainer.textContent).toBe(detailText);
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -283,14 +315,17 @@ describe('ThyNotify', () => {
                 type: 'error',
                 title: 'Error'
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const notifyContainer: HTMLElement = overlayContainerElement.querySelector(`.thy-notify-topRight`)!;
             const notify = notifyContainer.querySelector('.thy-notify')!;
             expect(notify.classList.contains('thy-notify-error')).toBeTruthy();
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -298,12 +333,14 @@ describe('ThyNotify', () => {
         it('should show success type when invoke success method', fakeAsync(() => {
             const typeElement = fixture.nativeElement.querySelector('.success-btn');
             typeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const notifyContainer: HTMLElement = overlayContainerElement.querySelector(`.thy-notify-topRight`)!;
             const notify = notifyContainer.querySelector('.thy-notify')!;
             expect(notify.classList.contains('thy-notify-success')).toBeTruthy();
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -311,12 +348,14 @@ describe('ThyNotify', () => {
         it('should show info type when invoke info method', fakeAsync(() => {
             const typeElement = fixture.nativeElement.querySelector('.info-btn');
             typeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const notifyContainer: HTMLElement = overlayContainerElement.querySelector(`.thy-notify-topRight`)!;
             const notify = notifyContainer.querySelector('.thy-notify')!;
             expect(notify.classList.contains('thy-notify-info')).toBeTruthy();
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -324,12 +363,14 @@ describe('ThyNotify', () => {
         it('should show warning type when invoke warning method', fakeAsync(() => {
             const typeElement = fixture.nativeElement.querySelector('.warning-btn');
             typeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const notifyContainer: HTMLElement = overlayContainerElement.querySelector(`.thy-notify-topRight`)!;
             const notify = notifyContainer.querySelector('.thy-notify')!;
             expect(notify.classList.contains('thy-notify-warning')).toBeTruthy();
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -337,12 +378,14 @@ describe('ThyNotify', () => {
         it('should show error type when invoke error method', fakeAsync(() => {
             const typeElement = fixture.nativeElement.querySelector('.error-btn');
             typeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const notifyContainer: HTMLElement = overlayContainerElement.querySelector(`.thy-notify-topRight`)!;
             const notify = notifyContainer.querySelector('.thy-notify')!;
             expect(notify.classList.contains('thy-notify-error')).toBeTruthy();
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -351,18 +394,22 @@ describe('ThyNotify', () => {
             componentInstance.option = {
                 title: 'ngx tethys notify'
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const notifyContainer = overlayContainerElement.querySelector('.thy-notify-topRight')!;
             const closeBtn = notifyContainer.querySelector('.thy-notify-close')!;
             dispatchFakeEvent(closeBtn, 'click');
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             const notify: HTMLElement | null = notifyContainer.querySelector('.thy-notify');
             expect(notify).toBeFalsy();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         }));
@@ -372,8 +419,10 @@ describe('ThyNotify', () => {
                 id: 'close',
                 title: 'Close Notify'
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const notifyContainer = overlayContainerElement.querySelector('.thy-notify-topRight')!;
@@ -381,6 +430,7 @@ describe('ThyNotify', () => {
             expect(notify.style.opacity).toBe('1');
             const closeBtn = fixture.nativeElement.querySelector('.close-btn');
             closeBtn.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(notifyContainer.querySelector('.thy-notify')).toBeNull();
@@ -391,9 +441,11 @@ describe('ThyNotify', () => {
                 title: 'ngx tethys notify',
                 pauseOnHover: true
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             // mouseenter
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
             const notifyContainer = overlayContainerElement.querySelector('.thy-notify-topRight');
@@ -402,6 +454,7 @@ describe('ThyNotify', () => {
             expect(notify.style.opacity).toBe('1');
             dispatchMouseEvent(notify, 'mouseenter');
             tick(DEFAULT_DURATION_TIME);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(notify.style.opacity === '0').toBeFalsy();
             flush();
@@ -419,6 +472,7 @@ describe('ThyNotify', () => {
                 ]
             };
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
             tick();
@@ -442,6 +496,7 @@ describe('ThyNotify', () => {
                 actions: [{ text: 'Click Me', onClick: actionSpy }]
             };
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
             tick();
@@ -449,6 +504,7 @@ describe('ThyNotify', () => {
             const actionButton = overlayContainerElement.querySelector('.thy-notify-topRight a[thyAction]') as HTMLElement;
 
             actionButton.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(actionSpy).toHaveBeenCalled();
@@ -464,6 +520,7 @@ describe('ThyNotify', () => {
                 actions: [{ text: 'Action', onClick: () => {} }]
             };
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement.click();
             tick();
@@ -515,6 +572,7 @@ describe('ThyNotify with provider', () => {
         beforeEach(fakeAsync(() => {
             fixture = TestBed.createComponent(ThyNotifyBasicComponent);
             componentInstance = fixture.debugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             btnElement = fixture.nativeElement.querySelector('.open-btn');
         }));
@@ -524,6 +582,7 @@ describe('ThyNotify with provider', () => {
                 title: 'ngx tethys notify'
             };
             btnElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 

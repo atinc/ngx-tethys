@@ -1,7 +1,7 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { registerLocaleData } from '@angular/common';
 import zh from '@angular/common/locales/zh';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, inject, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -44,16 +44,21 @@ describe('ThyWeekPickerComponent', () => {
 
     describe('general api testing', () => {
         it('should open by click and close by click at outside', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerContainer()).not.toBeNull();
 
             dispatchMouseEvent(queryFromOverlay('.cdk-overlay-backdrop'), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerContainer()).toBeNull();
         }));
@@ -63,17 +68,20 @@ describe('ThyWeekPickerComponent', () => {
             const date = new Date();
             fixtureInstance.thyValue = date;
             fixtureInstance.thyAllowClear = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.query(clearBtnSelector)).toBeFalsy();
 
             fixtureInstance.thyAllowClear = true;
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.thyValue).toBe(date);
             expect(debugElement.query(clearBtnSelector)).toBeDefined();
 
             const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
             debugElement.query(clearBtnSelector).nativeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.thyValue).toBeNull();
             expect(thyOnChange).toHaveBeenCalledWith(null);
@@ -86,30 +94,38 @@ describe('ThyWeekPickerComponent', () => {
             fixtureInstance.thyValue = new Date();
 
             fixtureInstance.thyDisabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.query(By.css('thy-picker .thy-input-disabled'))).toBeDefined();
 
             fixtureInstance.thyDisabled = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.query(By.css('.thy-picker .thy-input-disabled'))).toBeNull();
         }));
 
         it('should support thyPlaceholder', () => {
             const featureKey = (fixtureInstance.thyPlaceholder = 'TEST_PLACEHOLDER');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getPickerTrigger().getAttribute('placeholder')).toBe(featureKey);
         });
 
         it('should has active class', fakeAsync(() => {
             fixtureInstance.thyValue = new Date();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
 
@@ -128,15 +144,20 @@ describe('ThyWeekPickerComponent', () => {
 
         it('should support thyDateChange', fakeAsync(() => {
             const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const week = queryFromOverlay(`tbody.thy-calendar-tbody td.thy-calendar-cell`);
             dispatchMouseEvent(week, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyDateChange).toHaveBeenCalled();
         }));
@@ -170,7 +191,6 @@ describe('ThyWeekPickerComponent', () => {
             [thyPlaceholder]="thyPlaceholder"
             (thyDateChange)="thyDateChange($event)"></thy-week-picker>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDatePickerModule, FormsModule]
 })
 class TestWeekPickerComponent {

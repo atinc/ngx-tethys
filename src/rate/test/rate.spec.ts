@@ -1,6 +1,6 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, DebugElement, TemplateRef, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, TemplateRef, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -15,7 +15,6 @@ import { ThyRateTemplateExampleComponent } from '../examples/template/template.c
     template: `
         <thy-rate [(ngModel)]="value" (ngModelChange)="modelChange($event)" (thyItemHoverChange)="hoverChange($event)"></thy-rate>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyRateModule, FormsModule]
 })
 class RateBasicTestComponent {
@@ -52,8 +51,10 @@ describe('Rate basic component', () => {
 
     it('should get correct class when ngModel value change', fakeAsync(() => {
         testRateBasicComponent.value = 2;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const rateItems = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-rate-star');
         rateItems.forEach((rate, ind) => {
@@ -67,12 +68,16 @@ describe('Rate basic component', () => {
 
     it('should get correct class when click sub items', fakeAsync(() => {
         testRateBasicComponent.value = 0;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         fixture.nativeElement.firstElementChild.firstElementChild.children[3].querySelector('.thy-rate-item-all').click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         flush();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testRateBasicComponent.value).toBe(4);
         expect(testRateBasicComponent.modelChange).toHaveBeenCalledTimes(1);
@@ -88,14 +93,17 @@ describe('Rate basic component', () => {
 
     it('should get correct class when hover sub items', fakeAsync(() => {
         testRateBasicComponent.value = 0;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(
             fixture.nativeElement.firstElementChild.firstElementChild.children[0].classList.contains(`thy-rate-star--zero`)
         ).toBeTruthy();
 
         dispatchFakeEvent(fixture.nativeElement.firstElementChild.firstElementChild.children[3].children[1], 'mouseover', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testRateBasicComponent.hoverChange).toHaveBeenCalledWith(4);
         expect(testRateBasicComponent.hoverChange).toHaveBeenCalledTimes(1);
@@ -104,6 +112,7 @@ describe('Rate basic component', () => {
         ).toBeTruthy();
 
         dispatchFakeEvent(fixture.nativeElement.firstElementChild.firstElementChild.children[1].children[1], 'mouseleave', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(
             fixture.nativeElement.firstElementChild.firstElementChild.children[1].classList.contains(`thy-rate-star--zero`)
@@ -115,7 +124,6 @@ describe('Rate basic component', () => {
 @Component({
     selector: 'thy-rate-count-test',
     template: ` <thy-rate [(ngModel)]="value" [thyCount]="count"></thy-rate> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyRateModule, FormsModule]
 })
 class RateCountTestComponent {
@@ -151,8 +159,10 @@ describe('Rate count component', () => {
 
     it('should create rate sub items', fakeAsync(() => {
         testRateCountComponent.count = 3;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const rateItems = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-rate-star');
         expect(rateItems.length).toEqual(3);
@@ -163,7 +173,6 @@ describe('Rate count component', () => {
 @Component({
     selector: 'thy-rate-half-test',
     template: ` <thy-rate [(ngModel)]="value" [thyAllowHalf]="allowHalf" (thyItemHoverChange)="hoverChange($event)"></thy-rate> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyRateModule, FormsModule]
 })
 class RateHalfTestComponent {
@@ -201,8 +210,10 @@ describe('Rate half component', () => {
     it('should rate half select work', fakeAsync(() => {
         testRateHalfComponent.value = 3.5;
         testRateHalfComponent.allowHalf = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const rateItems = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-rate-star');
         const currentIndex = Math.ceil(testRateHalfComponent.value - 1);
@@ -218,14 +229,18 @@ describe('Rate half component', () => {
     }));
 
     it('should half to hover current left item not work', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testRateHalfComponent.value = 1.5;
         testRateHalfComponent.allowHalf = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const content = fixture.nativeElement.firstElementChild.firstElementChild.children[1];
         dispatchFakeEvent(content, 'mouseover', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testRateHalfComponent.hoverChange).toHaveBeenCalledTimes(0);
         expect(content.classList.contains(`thy-rate-star--half`)).toBeTruthy();
@@ -236,7 +251,6 @@ describe('Rate half component', () => {
 @Component({
     selector: 'thy-rate-clear-test',
     template: ` <thy-rate [(ngModel)]="value" [thyAllowClear]="allowClear" (ngModelChange)="modelChange($event)"></thy-rate> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyRateModule, FormsModule]
 })
 class RateClearTestComponent {
@@ -274,23 +288,30 @@ describe('Rate clear component', () => {
     it('should allow clear work', fakeAsync(() => {
         testRateClearComponent.value = 0;
         testRateClearComponent.allowClear = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testRateClearComponent.value).toBe(0);
 
         fixture.nativeElement.firstElementChild.firstElementChild.children[3].querySelector('.thy-rate-item-all').click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         flush();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testRateClearComponent.value).toBe(4);
         expect(testRateClearComponent.modelChange).toHaveBeenCalledTimes(1);
 
         testRateClearComponent.allowClear = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         fixture.nativeElement.firstElementChild.firstElementChild.children[3].querySelector('.thy-rate-item-all').click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         flush();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testRateClearComponent.value).toBe(0);
         expect(testRateClearComponent.modelChange).toHaveBeenCalledTimes(2);
@@ -306,7 +327,6 @@ describe('Rate clear component', () => {
             (ngModelChange)="modelChange($event)"
             (thyItemHoverChange)="hoverChange($event)"></thy-rate>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyRateModule, FormsModule]
 })
 class RateDisabledTestComponent {
@@ -344,27 +364,33 @@ describe('Rate disabled component', () => {
 
     it('should disable work', fakeAsync(() => {
         testRateDisabledComponent.disabled = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testRateDisabledComponent.value).toBe(1);
         fixture.nativeElement.firstElementChild.firstElementChild.children[4].querySelector('.thy-rate-item-all').click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         flush();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testRateDisabledComponent.value).toBe(1);
         expect(testRateDisabledComponent.modelChange).toHaveBeenCalledTimes(0);
 
         expect(rateDisabledElement.getAttribute('tabindex')).toBe('-1');
         testRateDisabledComponent.disabled = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(rateDisabledElement.getAttribute('tabindex')).toBe('0');
     }));
 
     it('should disable to hover item not work', fakeAsync(() => {
         testRateDisabledComponent.disabled = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testRateDisabledComponent.value).toBe(1);
         const content = fixture.nativeElement.firstElementChild.firstElementChild.children[4];
         dispatchFakeEvent(content, 'mouseover', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testRateDisabledComponent.hoverChange).toHaveBeenCalledTimes(0);
         expect(content.classList.contains(`thy-rate-star--zero`)).toBeTruthy();
@@ -375,7 +401,6 @@ describe('Rate disabled component', () => {
 @Component({
     selector: 'thy-rate-tooltip-test',
     template: ` <thy-rate [(ngModel)]="value" [thyTooltips]="tooltips" (ngModelChange)="modelChange($event)"></thy-rate> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyRateModule, FormsModule]
 })
 class RateTooltipTestComponent {
@@ -423,8 +448,10 @@ describe('Rate tooltip component', () => {
     });
 
     it('should get correct text when tooltip work', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const rateItems = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-rate-star');
@@ -435,13 +462,16 @@ describe('Rate tooltip component', () => {
             const expectedTooltip = testRateTooltipComponent.tooltips[index];
 
             dispatchMouseEvent(starElement, 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(200);
             expect(overlayContainerElement.textContent).toContain(expectedTooltip);
 
             dispatchMouseEvent(starElement, 'mouseleave');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
     }));
@@ -458,7 +488,6 @@ describe('Rate tooltip component', () => {
         <ng-template #icon4>欲</ng-template>
         <ng-template #icon5>赞</ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyRateModule, FormsModule]
 })
 class RateTemplateTestComponent {
@@ -510,8 +539,10 @@ describe('Rate template component', () => {
     it('should set thy-icon mode to template component', fakeAsync(() => {
         testRateTemplateComponent.value = 3;
         testRateTemplateComponent.iconsTemplate = templatesComponent.icon;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const rateItems = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-icon');
         rateItems.forEach(rate => {
@@ -522,10 +553,13 @@ describe('Rate template component', () => {
     it('should set thy-icon array mode to template component', fakeAsync(() => {
         testRateTemplateComponent.value = 0;
         testRateTemplateComponent.iconsTemplate = templatesComponent.icons;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dispatchFakeEvent(fixture.nativeElement.firstElementChild.firstElementChild.children[2].children[1], 'mouseover', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testRateTemplateComponent.hoverChange).toHaveBeenCalledWith(3);
         expect(testRateTemplateComponent.hoverChange).toHaveBeenCalledTimes(1);
@@ -536,6 +570,7 @@ describe('Rate template component', () => {
         ).toBeTruthy();
 
         dispatchFakeEvent(fixture.nativeElement.firstElementChild.firstElementChild.children[1].children[1], 'mouseleave', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(
             fixture.nativeElement.firstElementChild.firstElementChild.children[1].children[0].children[0].classList.contains(
@@ -545,16 +580,20 @@ describe('Rate template component', () => {
     }));
 
     it('should set single template mode to component', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testRateTemplateComponent.iconsTemplate = testRateTemplateComponent.icon5();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const content = fixture.nativeElement.firstElementChild.firstElementChild.children[3];
         expect(content.querySelector('.thy-rate-item-all').outerText).toContain('赞');
     }));
 
     it('should set template array mode to component', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testRateTemplateComponent.value = 0;
         testRateTemplateComponent.iconsTemplate = [
@@ -564,16 +603,21 @@ describe('Rate template component', () => {
             testRateTemplateComponent.icon4(),
             testRateTemplateComponent.icon5()
         ];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const rateItems = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-rate-star');
         const texts = ['随', '心', '所', '欲', '赞'];
         rateItems.forEach((rate, ind) => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchFakeEvent(rate.children[0], 'mouseover', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(rate.children[0].innerHTML).toContain(texts[ind]);
         });

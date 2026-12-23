@@ -3,7 +3,7 @@ import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import zh from '@angular/common/locales/zh';
-import { Component, DebugElement, ElementRef, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ElementRef, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideTethys, withGlobalConfig } from 'ngx-tethys';
@@ -57,11 +57,13 @@ describe('ThyPickerComponent', () => {
     it('should allow input', fakeAsync(() => {
         const inputChange = spyOn(fixtureInstance, 'onInputChange');
         fixtureInstance.thyReadonly = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixtureInstance.thyPicker().readonlyState).toBe(false);
         const setValue = '2023-11-02 12:00';
         getPickerInputElement().value = setValue;
         getPickerInputElement().dispatchEvent(new Event('input'));
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         flush();
         expect(inputChange).toHaveBeenCalled();
@@ -72,6 +74,7 @@ describe('ThyPickerComponent', () => {
         const valueChange = spyOn(fixtureInstance, 'onValueChange');
         const initValue = new TinyDate(new Date());
         fixtureInstance.thyValue = initValue;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dispatchKeyboardEvent(getPickerInputElement(), 'keydown', ENTER);
         flush();
@@ -85,6 +88,7 @@ describe('ThyPickerComponent', () => {
     }));
 
     it('should update display value when thyFormat change', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dispatchKeyboardEvent(getPickerInputElement(), 'keydown', ENTER);
         flush();
@@ -97,8 +101,10 @@ describe('ThyPickerComponent', () => {
 
         // [thyFormat]="dateValue | thyDatePickerFormat"
         fixtureInstance.thyFormat = '2023-11-02';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         flush();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(getPickerInputElement().value).toBe('2023-11-02');
     }));
@@ -107,9 +113,11 @@ describe('ThyPickerComponent', () => {
         const valueChange = spyOn(fixtureInstance, 'onValueChange');
         getPickerInputElement().value = '';
         getPickerInputElement().dispatchEvent(new Event('input'));
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         flush();
         dispatchKeyboardEvent(getPickerInputElement(), 'keydown', ENTER);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         flush();
         expect(valueChange).toHaveBeenCalled();
@@ -117,6 +125,7 @@ describe('ThyPickerComponent', () => {
     }));
 
     it('should enable flexiblePosition by default', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(fixtureInstance.thyPicker().flexiblePositionEnabled()).toBe(true);
@@ -157,6 +166,7 @@ describe('ThyPickerComponent flexiblePosition config', () => {
         TestBed.compileComponents();
         fixture = TestBed.createComponent(ThyTestPickerComponent);
         fixtureInstance = fixture.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     }));
 
@@ -178,7 +188,6 @@ describe('ThyPickerComponent flexiblePosition config', () => {
             (inputChange)="onInputChange($event)">
         </thy-picker>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [OverlayModule, ThyPicker, ThyIcon]
 })
 class ThyTestPickerComponent {

@@ -1,6 +1,6 @@
 import { ThyFullscreen, ThyFullscreenModule, ThyFullscreenComponent, ThyFullscreenLaunchDirective } from 'ngx-tethys/fullscreen';
 import { fakeAsync, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { Component, DebugElement, ApplicationRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ApplicationRef, ChangeDetectorRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { dispatchFakeEvent, dispatchKeyboardEvent } from 'ngx-tethys/testing';
 import { ESCAPE, SHIFT, SPACE } from 'ngx-tethys/util';
@@ -36,6 +36,7 @@ describe('ThyFullscreen', () => {
         fixture = TestBed.createComponent(ThyDemoFullscreenComponent);
         testComponent = fixture.debugElement.componentInstance;
         fullscreenComponent = fixture.debugElement.query(By.directive(ThyFullscreenComponent));
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -65,6 +66,7 @@ describe('ThyFullscreen', () => {
 
     it('should call fullscreen change when keydown at emulated mode', () => {
         testComponent.mode = 'emulated';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const buttonEle = fixture.debugElement.query(By.css('.fullscreen-button')).nativeElement;
         const spy = spyOn(fixture.componentInstance, 'changeFullscreen');
@@ -73,6 +75,7 @@ describe('ThyFullscreen', () => {
         expect(spy).toHaveBeenCalledTimes(1);
         expect(fullscreenComponent.query(By.css('.thy-fullscreen-active.test-fullscreen'))).toBeTruthy();
         expect(fullscreenComponent.query(By.css('.thy-fullscreen.test-fullscreen'))).toBeTruthy();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(spy).toHaveBeenCalledTimes(1);
         // ESC退出
@@ -92,7 +95,6 @@ describe('ThyFullscreen', () => {
             </div>
         </thy-fullscreen>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFullscreenComponent, ThyFullscreenLaunchDirective]
 })
 class ThyDemoFullscreenComponent {
@@ -124,6 +126,7 @@ describe('Container ThyFullscreen', () => {
         testComponent = fixture.debugElement.componentInstance;
         fullscreenComponent = fixture.debugElement.query(By.directive(ThyFullscreenComponent));
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -144,6 +147,7 @@ describe('Container ThyFullscreen', () => {
         // 第一次点击打开
         dispatchFakeEvent(buttonEle, 'click');
         expect(spy).toHaveBeenCalledTimes(1);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         // 第二次点击关闭
         dispatchFakeEvent(buttonEle, 'click');
@@ -152,11 +156,13 @@ describe('Container ThyFullscreen', () => {
 
     it('should call container fullscreen change when keydown at emulated mode', () => {
         testComponent.mode = 'emulated';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const buttonEle = fixture.debugElement.query(By.css('.fullscreen-container-button')).nativeElement;
         const spy = spyOn(fixture.componentInstance, 'changeFullscreen');
         // 第一次点击打开
         dispatchFakeEvent(buttonEle, 'click');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(spy).toHaveBeenCalledTimes(1);
         const fullscreenElement: HTMLElement = fullscreenComponent.nativeElement;
@@ -182,6 +188,7 @@ describe('`thy-fulscreen` with dynamic launch button', () => {
 
     beforeEach(() => {
         fixture = TestBed.createComponent(ThyContainerFullscreenDynamicLaunchComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -189,6 +196,7 @@ describe('`thy-fulscreen` with dynamic launch button', () => {
         expect(fixture.debugElement.query(By.css('.fullscreen-button'))).toBe(null);
 
         fixture.componentInstance.fullscreenLaunchShown = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const fullscreenLaunchButton = fixture.debugElement.query(By.css('.fullscreen-button'));
@@ -212,7 +220,6 @@ describe('`thy-fulscreen` with dynamic launch button', () => {
             </div>
         </thy-fullscreen>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFullscreenModule]
 })
 class ThyContainerFullscreenTestComponent {
@@ -232,7 +239,6 @@ class ThyContainerFullscreenTestComponent {
             </div>
         </thy-fullscreen>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFullscreenModule]
 })
 class ThyContainerFullscreenDynamicLaunchComponent {

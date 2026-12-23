@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -52,6 +52,7 @@ describe('ThyDot', () => {
     }
 
     it('should have default class when all attribute is none', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(dotComponent.nativeElement.classList.contains(COMPONENT_CLASS_NAME)).toBe(true);
         expect(dotComponent.nativeElement.classList.contains(`dot-color-${DEFAULT_COLOR_NAME}`)).toBe(true);
@@ -69,6 +70,7 @@ describe('ThyDot', () => {
         basicTestComponent.thyShape = randomShape;
         basicTestComponent.thySize = randomSize;
         basicTestComponent.thyAppearance = randomAppearance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(dotComponent.nativeElement.classList.contains(COMPONENT_CLASS_NAME)).toBe(true);
         expect(dotComponent.nativeElement.classList.contains(`dot-color-${randomColor}`)).toBe(true);
@@ -79,6 +81,7 @@ describe('ThyDot', () => {
 
     it('should have correct class when deprecated thyTheme is set', () => {
         basicTestComponent.thyTheme = 'outline';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(dotComponent.nativeElement.classList.contains('dot-theme-outline')).toBe(true);
     });
@@ -86,6 +89,7 @@ describe('ThyDot', () => {
     it('should prefer thyAppearance over deprecated thyTheme', () => {
         basicTestComponent.thyAppearance = 'fill';
         basicTestComponent.thyTheme = 'outline';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(dotComponent.nativeElement.classList.contains('dot-theme-fill')).toBe(true);
         expect(dotComponent.nativeElement.classList.contains('dot-theme-outline')).toBe(false);
@@ -93,6 +97,7 @@ describe('ThyDot', () => {
     it('should have color style when use custom color', () => {
         const randomColor = getRandomColor();
         basicTestComponent.thyColor = randomColor;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(dotComponent.nativeElement.classList.contains(COMPONENT_CLASS_NAME)).toBe(true);
         expect(dotComponent.nativeElement.style.borderColor).toBeDefined();
@@ -101,11 +106,13 @@ describe('ThyDot', () => {
     it('should remove inline border color when switch from custom color to theme color', () => {
         const randomColor = getRandomColor();
         basicTestComponent.thyColor = randomColor;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(dotComponent.nativeElement.style.borderColor).toBeTruthy();
 
         basicTestComponent.thyColor = 'primary';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(dotComponent.nativeElement.style.borderColor).toBe('');
@@ -115,8 +122,15 @@ describe('ThyDot', () => {
 
 @Component({
     selector: 'thy-demo-dot-basic',
-    template: ` <span thy-dot [thyColor]="thyColor" [thySize]="thySize" [thyAppearance]="thyAppearance" [thyTheme]="thyTheme" [thyShape]="thyShape"></span> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `
+        <span
+            thy-dot
+            [thyColor]="thyColor"
+            [thySize]="thySize"
+            [thyAppearance]="thyAppearance"
+            [thyTheme]="thyTheme"
+            [thyShape]="thyShape"></span>
+    `,
     imports: [ThyDot]
 })
 class ThyDemoDotComponent {

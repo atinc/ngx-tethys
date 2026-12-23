@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyResult } from 'ngx-tethys/result';
@@ -24,24 +24,28 @@ describe('ThyResult', () => {
     });
 
     it('should has custom icon ', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const customIconElement = thyResultComponent.nativeElement.querySelector('.result-icon .custom-icon');
         expect(customIconElement).toBeTruthy();
     });
 
     it('should has extra content', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const extraElement = thyResultComponent.nativeElement.querySelector('.thy-result-extra');
         expect(extraElement).toBeTruthy();
     });
 
     it('should has custom title ', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const customTitleElement = thyResultComponent.nativeElement.querySelector('.thy-result-title .custom-title');
         expect(customTitleElement).toBeTruthy();
     });
 
     it('should has custom subtitle ', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const customSubtitleElement = thyResultComponent.nativeElement.querySelector('.thy-result-subtitle .custom-subtitle');
         expect(customSubtitleElement).toBeTruthy();
@@ -67,7 +71,6 @@ describe('ThyResult', () => {
             </ng-template>
         </thy-result>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyResult]
 })
 class ThyResultDemoComponent {}

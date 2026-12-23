@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyButtonModule } from 'ngx-tethys/button';
@@ -17,7 +17,6 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
             </a>
         </thy-dropdown-menu>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDropdownModule, ThyButtonModule]
 })
 class DropdownActiveBasicTestComponent {
@@ -34,6 +33,7 @@ describe('dropdown-active', () => {
         TestBed.configureTestingModule({ providers: [provideNoopAnimations()] });
         TestBed.compileComponents();
         fixture = TestBed.createComponent(DropdownActiveBasicTestComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -49,6 +49,7 @@ describe('dropdown-active', () => {
         const wrapperElement = fixture.debugElement.query(By.css('#wrapper-active'));
         dropdown.show();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
 
@@ -57,6 +58,7 @@ describe('dropdown-active', () => {
 
         dropdown.hide();
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
 
@@ -69,6 +71,7 @@ describe('dropdown-active', () => {
         fixture.componentInstance.activeClass = ['active1', 'active2'];
         dropdown.show();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(200);
         expect(btnElement.classList.contains('active1')).toBeTruthy();
@@ -78,6 +81,7 @@ describe('dropdown-active', () => {
 
         dropdown.hide();
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
 

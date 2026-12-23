@@ -1,5 +1,5 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { Component, OnInit, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ThyCardModule, ThyCard, ThyCardContent, ThyCardHeader } from 'ngx-tethys/card';
 
@@ -11,7 +11,6 @@ import { ThyCardModule, ThyCard, ThyCardContent, ThyCardHeader } from 'ngx-tethy
             <thy-card-content>This is content</thy-card-content>
         </thy-card>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyCardModule]
 })
 class CardBasicComponent implements OnInit {
@@ -30,7 +29,6 @@ class CardBasicComponent implements OnInit {
             <thy-card-content>This is content</thy-card-content>
         </thy-card>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyCardModule]
 })
 class CardDividedComponent implements OnInit {
@@ -47,7 +45,6 @@ class CardDividedComponent implements OnInit {
             <thy-card-content>This is content</thy-card-content>
         </thy-card>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyCardModule]
 })
 class CardBorderedComponent implements OnInit {
@@ -64,7 +61,6 @@ class CardBorderedComponent implements OnInit {
             <thy-card-content [thyScroll]="isScroll">This is content</thy-card-content>
         </thy-card>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyCardModule]
 })
 class CardContentScrollComponent {
@@ -83,6 +79,7 @@ describe('thy-card', () => {
 
         beforeEach(() => {
             basicFixture = TestBed.createComponent(CardBasicComponent);
+            basicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             basicFixture.detectChanges();
             cardBasicDebugElement = basicFixture.debugElement.query(By.directive(ThyCard));
         });
@@ -105,6 +102,7 @@ describe('thy-card', () => {
         it('should set size', () => {
             ['lg', 'sm'].forEach(size => {
                 basicFixture.componentInstance.size = size as 'lg' | 'sm';
+                basicFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 basicFixture.detectChanges();
                 const cardElement: HTMLElement = cardBasicDebugElement.nativeElement;
                 expect(cardElement.classList.contains('thy-card')).toBe(true);
@@ -119,6 +117,7 @@ describe('thy-card', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(CardDividedComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             cardDebugElement = fixture.debugElement.query(By.directive(ThyCard));
         });
@@ -137,11 +136,13 @@ describe('thy-card', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(CardBorderedComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             cardDebugElement = fixture.debugElement.query(By.directive(ThyCard));
         });
 
         it('should get correct bordered thy-card--bordered class', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture).toBeTruthy();
             expect(cardDebugElement).toBeTruthy();
@@ -156,6 +157,7 @@ describe('thy-card', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(CardBasicComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             cardHeaderElement = fixture.debugElement.query(By.directive(ThyCardHeader)).nativeElement;
         });
@@ -171,14 +173,17 @@ describe('thy-card', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(CardContentScrollComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             cardContentElement = fixture.debugElement.query(By.directive(ThyCardContent)).nativeElement;
         });
 
         it('should set card content scroll success', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(cardContentElement.classList.contains('thy-card-content--scroll')).toBeFalsy();
             fixture.debugElement.componentInstance.isScroll = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(cardContentElement.classList.contains(`thy-card-content--scroll`)).toBeTruthy();
         });

@@ -1,4 +1,4 @@
-import { Component, DebugElement, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyWatermarkDirective } from 'ngx-tethys/watermark';
@@ -13,7 +13,6 @@ import { ThyWatermarkDirective } from 'ngx-tethys/watermark';
             [thyWatermark]="watermarkContent"
             [thyDisabled]="isDisabled"></div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyWatermarkDirective]
 })
 class ThyTestWatermarkBasicComponent implements OnInit {
@@ -37,6 +36,7 @@ describe('WatermarkDirective', () => {
 
         fixture = TestBed.createComponent(ThyTestWatermarkBasicComponent);
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent = fixture.debugElement.componentInstance;
         divDebugElement = fixture.debugElement.query(By.css('#demo-card'));
@@ -50,6 +50,7 @@ describe('WatermarkDirective', () => {
 
     it('should remove watermark when thyDisabled is true', () => {
         testComponent.isDisabled = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const panelElement = document.querySelector(`._vm`);
         expect(panelElement).toBeFalsy();
@@ -57,6 +58,7 @@ describe('WatermarkDirective', () => {
 
     it('should refresh watermark when watermarkContent has been modified', () => {
         testComponent.watermarkContent = 'PingCode';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const panelElement = document.querySelector(`._vm`);
         expect(panelElement).toBeTruthy();
@@ -68,6 +70,7 @@ describe('WatermarkDirective', () => {
         const panelElement = document.querySelector(`._vm`);
         panelElement.setAttribute('style', 'top: 1');
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const DEFAULT_WATERMARK_CONFIG = {

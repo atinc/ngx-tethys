@@ -1,5 +1,5 @@
 import { dispatchMouseEvent } from 'ngx-tethys/testing';
-import { Component, OnInit, viewChild, DOCUMENT, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, viewChild, DOCUMENT, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -57,6 +57,7 @@ describe('ThyTreeComponent', () => {
             fixture = TestBed.createComponent(TestBasicTreeComponent);
             multipleFixture = TestBed.createComponent(TestMultipleTreeComponent);
             component = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             treeInstance = fixture.debugElement.componentInstance;
             treeComponent = fixture.debugElement.componentInstance.tree();
@@ -79,9 +80,11 @@ describe('ThyTreeComponent', () => {
 
         it('test set icons correctly', () => {
             treeInstance.options.treeIcons = { expand: 'minus-square', collapse: 'plus-square' };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeElement.querySelector(expandIconSelector)!.classList).toContain('thy-icon-minus-square');
             (treeElement.querySelector(expandIconSelector) as HTMLElement).click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeElement.querySelector(expandIconSelector)!.classList).toContain('thy-icon-plus-square');
         });
@@ -95,6 +98,7 @@ describe('ThyTreeComponent', () => {
             const disabledElement = treeElement.querySelector(`.disabled`)!;
             expect(disabledElement.innerHTML).toContain('设计部(禁用)');
             (disabledElement as HTMLElement).click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(disabledElement.classList).not.toContain('active');
         });
@@ -103,6 +107,7 @@ describe('ThyTreeComponent', () => {
             const disabledElement = treeElement.querySelector(`.disabled`);
             expect(treeComponent.getExpandedNodes().length).toEqual(1);
             (disabledElement as HTMLElement).click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.getExpandedNodes().length).toEqual(2);
         });
@@ -111,6 +116,7 @@ describe('ThyTreeComponent', () => {
             expect(treeComponent.getExpandedNodes().length).toEqual(1);
             treeComponent.expandAllNodes();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const expandNodeCount = treeComponent.getExpandedNodes().length;
             expect(treeComponent.getExpandedNodes().length).toEqual(expandNodeCount);
@@ -122,6 +128,7 @@ describe('ThyTreeComponent', () => {
             treeComponent.selectTreeNode(node);
             // change tree nodes
             treeInstance.addNode();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.getSelectedNodes().length).toEqual(1);
             expect(treeComponent.getSelectedNodes()[0].key).toEqual(node.key);
@@ -134,12 +141,14 @@ describe('ThyTreeComponent', () => {
         it(`test public getExpandedNodes`, () => {
             expect(treeComponent.getExpandedNodes().length).toEqual(1);
             (treeElement.querySelector(expandIconSelector) as HTMLElement).click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.getExpandedNodes().length).toEqual(0);
         });
 
         it(`test public function 'getSelectedNodes()`, () => {
             treeComponent.selectTreeNode(treeComponent.treeNodes[1]);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.getSelectedNodes().length).toEqual(1);
             expect(treeComponent.getSelectedNode()!.title).toEqual('未分配部门');
@@ -149,6 +158,7 @@ describe('ThyTreeComponent', () => {
             const checkNodes = Array.from(treeElement.querySelectorAll('.thy-tree-node-check')) as HTMLElement[];
             checkNodes[4].click();
             checkNodes[5].click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.getCheckedNodes().length).toEqual(3);
         });
@@ -159,10 +169,12 @@ describe('ThyTreeComponent', () => {
                 title: '新增部门'
             });
             treeComponent.addTreeNode({ key: 'child0001', title: '未分配部门Child' }, treeComponent.treeNodes[1]);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.treeNodes.length).toEqual(3);
             expect(treeComponent.treeNodes[1].children[0].title).toEqual('未分配部门Child');
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             treeComponent.addTreeNode(
                 {
@@ -172,6 +184,7 @@ describe('ThyTreeComponent', () => {
                 undefined,
                 0
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.treeNodes.length).toEqual(4);
             expect(treeComponent.treeNodes[0].title).toEqual('新增部门2');
@@ -185,10 +198,12 @@ describe('ThyTreeComponent', () => {
         it(`test tree checked state`, () => {
             const checkNodes = Array.from(treeElement.querySelectorAll('.thy-tree-node-check')) as HTMLElement[];
             checkNodes[1].click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.getCheckedNodes().length).toEqual(8);
             expect(treeElement.querySelectorAll('.form-check-indeterminate').length).toEqual(2);
             treeComponent.treeNodes[0].children[0].children[0].children[0].setChecked(false, true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeElement.querySelectorAll('.form-check-indeterminate').length).toEqual(3);
             expect(treeComponent.getCheckedNodes().length).toEqual(5);
@@ -197,15 +212,18 @@ describe('ThyTreeComponent', () => {
         it(`test tree disabled checked state`, () => {
             const checkNodes = Array.from(treeElement.querySelectorAll('.thy-tree-node-check')) as HTMLElement[];
             checkNodes[9].click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.getCheckedNodes().length).toEqual(5);
             expect(treeElement.querySelectorAll('.form-check-indeterminate').length).toEqual(2);
             checkNodes[9].click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.getCheckedNodes().length).toEqual(1);
             expect(treeElement.querySelectorAll('.form-check-indeterminate').length).toEqual(2);
 
             checkNodes[10].click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.getCheckedNodes().length).toEqual(1);
         });
@@ -215,9 +233,11 @@ describe('ThyTreeComponent', () => {
             fixture.componentInstance.options.checkStateResolve = () => {
                 checkStateResolveSpy();
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const checkNodes = Array.from(treeElement.querySelectorAll('.thy-tree-node-check')) as HTMLInputElement[];
             checkNodes[1].click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.getCheckedNodes().length).toEqual(8);
             expect(checkStateResolveSpy).toHaveBeenCalled();
@@ -228,6 +248,7 @@ describe('ThyTreeComponent', () => {
             const clickSpy = spyOn(treeInstance, 'onEvent');
             const targetNode = treeElement.querySelectorAll('.thy-tree-node-wrapper')[1] as HTMLElement;
             targetNode.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(targetNode.classList).toContain('active');
             expect(clickSpy).toHaveBeenCalledTimes(1);
@@ -239,16 +260,19 @@ describe('ThyTreeComponent', () => {
                 checkStateResolveSpy();
             };
             treeInstance.options.clickBehavior = 'selectCheckbox';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.getCheckedNodes().length).toEqual(1);
             const targetNode = treeElement.querySelectorAll('.thy-tree-node-wrapper')[1] as HTMLElement;
             targetNode.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(targetNode.classList).not.toContain('active');
             expect(treeComponent.getCheckedNodes().length).toEqual(8);
             expect(checkStateResolveSpy).toHaveBeenCalledTimes(1);
 
             targetNode.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(targetNode.classList).not.toContain('active');
             expect(treeComponent.getCheckedNodes().length).toEqual(1);
@@ -259,6 +283,7 @@ describe('ThyTreeComponent', () => {
             const clickSpy = spyOn(treeInstance, 'onEvent');
             const targetNode = treeElement.querySelectorAll('.thy-tree-node-wrapper')[1] as HTMLElement;
             targetNode.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(clickSpy).toHaveBeenCalledTimes(1);
         }));
@@ -267,6 +292,7 @@ describe('ThyTreeComponent', () => {
             const expandSpy = spyOn(treeInstance, 'onEvent');
             const targetNode = treeElement.querySelectorAll(expandSelector)[0] as HTMLElement;
             targetNode.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(expandSpy).toHaveBeenCalledTimes(1);
         }));
@@ -275,6 +301,7 @@ describe('ThyTreeComponent', () => {
             const dbclickSpy = spyOn(treeInstance, 'onDbClickEvent');
             const targetNode = treeElement.querySelectorAll(treeNodeContentSelector)[0] as HTMLElement;
             targetNode.dispatchEvent(new MouseEvent('dblclick'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(dbclickSpy).toHaveBeenCalledTimes(1);
         }));
@@ -283,6 +310,7 @@ describe('ThyTreeComponent', () => {
             const checkChangeSpy = spyOn(treeInstance, 'onEvent');
             const targetNode = treeElement.querySelectorAll('.thy-tree-node-check')[0] as HTMLElement;
             targetNode.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(checkChangeSpy).toHaveBeenCalledTimes(1);
         }));
@@ -319,6 +347,7 @@ describe('ThyTreeComponent', () => {
             const selectionModelSpy = spyOn<any>(treeComponent, `instanceSelectionModel`);
 
             treeInstance.options.multiple = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(selectionModelSpy).toHaveBeenCalledTimes(1);
@@ -326,6 +355,7 @@ describe('ThyTreeComponent', () => {
             const treeTypeSpy = spyOn<any>(treeComponent, 'setTreeType');
 
             treeInstance.treeType = 'default';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(treeTypeSpy).toHaveBeenCalledTimes(1);
@@ -335,6 +365,7 @@ describe('ThyTreeComponent', () => {
             const onChangesData = JSON.parse(JSON.stringify(treeNodes));
             onChangesData.pop();
             treeInstance.selectedKeys = ['000000000000000000000000', '111111111111111111111111'];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(treeNodesSpy).toHaveBeenCalledTimes(1);
@@ -353,6 +384,7 @@ describe('ThyTreeComponent', () => {
             rootNodes[0].setKey('setKey');
             rootNodes[0].setTitle('设置名称');
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(treeComponent.treeNodes[0].key).toEqual('setKey');
@@ -364,20 +396,24 @@ describe('ThyTreeComponent', () => {
             const rootNodes = treeComponent.treeNodes;
             rootNodes[0].syncNodeCheckState();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(getRootNodesSpy).toHaveBeenCalled();
         }));
 
         it('should toggleTreeNode is be called when type is multiple', fakeAsync(() => {
+            multipleFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             multipleFixture.detectChanges();
             tick(100);
+            multipleFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             multipleFixture.detectChanges();
             const multipleElement = multipleFixture.debugElement.query(By.directive(ThyTree)).nativeElement;
             const multipleTree = multipleFixture.debugElement.componentInstance.tree();
             const selectionModelSpy = spyOn(multipleTree.selectionModel, 'toggle');
             const nodeElement = multipleElement.querySelector('.thy-tree-node-wrapper') as HTMLElement;
             nodeElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(selectionModelSpy).toHaveBeenCalled();
@@ -395,6 +431,7 @@ describe('ThyTreeComponent', () => {
                 member_count: 3
             };
             treeComponent.addTreeNode(tmpTreeNode);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const updateTreeNodesCount = treeElement.querySelectorAll(treeNodeSelector).length;
             expect(updateTreeNodesCount).toEqual(13);
@@ -405,6 +442,7 @@ describe('ThyTreeComponent', () => {
             expect(treeCount).toEqual(12);
             const node = treeComponent.treeNodes[0];
             treeComponent.deleteTreeNode(node);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const updateTreeNodesCount = treeElement.querySelectorAll(treeNodeSelector).length;
             expect(updateTreeNodesCount).toEqual(1);
@@ -426,6 +464,7 @@ describe('ThyTreeComponent', () => {
 
         it('test tree node nodeIconStyle', () => {
             component.size = null;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent.itemSize()).toEqual(44);
         });
@@ -437,6 +476,7 @@ describe('ThyTreeComponent', () => {
 
         it('test should successful set thyExpandedKeys ', fakeAsync(() => {
             component.expandedKeys = ['111111111111111111111111', '5d4e5b365fadf30311c3d889'];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(treeComponent?.flattenTreeNodes()?.find(item => item.key === '111111111111111111111111')?.isExpanded).toEqual(true);
             expect(treeComponent?.flattenTreeNodes()?.find(item => item.key === '5d4e5b365fadf30311c3d889')?.isExpanded).toEqual(true);
@@ -444,6 +484,7 @@ describe('ThyTreeComponent', () => {
 
         it('test should successful set thyExpandAll ', fakeAsync(() => {
             component.expandAll = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             treeComponent.flattenTreeNodes().forEach(item => {
                 expect(item.isExpanded).toEqual(true);
@@ -460,6 +501,7 @@ describe('ThyTreeComponent', () => {
             configureThyTreeTestingModule();
             fixture = TestBed.createComponent(TestAsyncTreeComponent);
             component = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             treeElement = fixture.debugElement.query(By.directive(ThyTree)).nativeElement;
         }));
@@ -476,9 +518,11 @@ describe('ThyTreeComponent', () => {
             const nodeElement = treeElement.querySelectorAll(treeNodeSelector)[0] as HTMLElement;
             const expandElement = nodeElement.querySelector(expandSelector) as HTMLElement;
             expandElement.click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(nodeElement.querySelector(loadingSelector)).toBeTruthy();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(nodeElement.querySelector(loadingSelector)).toBeNull();
             expect(treeElement.querySelectorAll(treeNodeSelector).length).toEqual(12);
@@ -495,8 +539,10 @@ describe('ThyTreeComponent', () => {
             configureThyTreeTestingModule();
             fixture = TestBed.createComponent(TestVirtualScrollingTreeComponent);
             component = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             treeElement = fixture.debugElement.query(By.directive(ThyTree)).nativeElement;
         }));
@@ -506,6 +552,7 @@ describe('ThyTreeComponent', () => {
         });
 
         it('should scrolling tree nodes', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const nodeElements = treeElement.querySelectorAll(treeNodeSelector);
             const firstNodeElementText = nodeElements[0].textContent;
@@ -517,12 +564,14 @@ describe('ThyTreeComponent', () => {
         }));
 
         it('should successful set node class', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const nodeElements = treeElement.querySelectorAll('.node-test');
             expect(nodeElements.length).toEqual(1);
 
             component.setNodeItemClass('node-test2', 0);
             tick(200);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const nodeElements2 = treeElement.querySelectorAll('.node-test2');
             expect(nodeElements2.length).toEqual(1);
@@ -583,6 +632,7 @@ describe('ThyTreeComponent', () => {
             configureThyTreeTestingModule();
             fixture = TestBed.createComponent(TestHasCheckedTreeComponent);
             component = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             treeInstance = fixture.debugElement.componentInstance;
             treeComponent = fixture.debugElement.componentInstance.tree();
@@ -599,6 +649,7 @@ describe('ThyTreeComponent', () => {
         });
 
         it('parent node should has checked', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const productAGroupCheckbox = treeElement.querySelectorAll('.thy-tree-node-check')[2];
             expect(treeComponent.getCheckedNodes().length).toEqual(2);
@@ -823,7 +874,6 @@ describe('ThyTreeComponent', () => {
             </ng-template>
         </thy-tree>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTree, ThyFlexibleText, ThyIcon]
 })
 class TestBasicTreeComponent {
@@ -888,7 +938,6 @@ class TestBasicTreeComponent {
             </thy-tree>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTree, ThyIcon, ThyFlexibleText, FormsModule]
 })
 class TestMultipleTreeComponent {
@@ -910,7 +959,6 @@ class TestMultipleTreeComponent {
             (thyOnExpandChange)="onExpandChange($event)">
         </thy-tree>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTree, FormsModule]
 })
 class TestAsyncTreeComponent {
@@ -956,7 +1004,6 @@ class TestAsyncTreeComponent {
             </thy-tree>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTree, FormsModule]
 })
 class TestVirtualScrollingTreeComponent implements OnInit {
@@ -1068,7 +1115,6 @@ class TestVirtualScrollingTreeComponent implements OnInit {
             </ng-template>
         </thy-tree>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTree, ThyIcon, ThyFlexibleText, FormsModule]
 })
 class TestHasCheckedTreeComponent {
@@ -1104,9 +1150,11 @@ class TestHasCheckedTreeComponent {
 
 function startDragging(fixture: ComponentFixture<any>, element: Element, x?: number, y?: number) {
     dispatchMouseEvent(element, 'mousedown', x, y);
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
     fixture.detectChanges();
 
     dispatchMouseEvent(document, 'mousemove', x, y);
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
     fixture.detectChanges();
 }
 
@@ -1124,9 +1172,11 @@ function dargNode(fixture: ComponentFixture<any>, startNode: HTMLElement, target
     }
 
     dispatchMouseEvent(targetNode, 'mousemove', targetClientRect.left, targetClientY);
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
     fixture.detectChanges();
 
     dispatchMouseEvent(targetNode, 'mouseup', targetClientRect.left, targetClientY);
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
     fixture.detectChanges();
 
     tick();

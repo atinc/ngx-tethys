@@ -1,4 +1,4 @@
-import { Component, OnChanges, SimpleChanges, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnChanges, SimpleChanges, input, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ThySharedModule } from 'ngx-tethys/shared';
 
@@ -9,7 +9,6 @@ import { ThySharedModule } from 'ngx-tethys/shared';
 
         <ng-template #counter let-count="count">Count: {{ count }}</ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyViewOutletTemplateTestComponent {
@@ -19,7 +18,6 @@ class ThyViewOutletTemplateTestComponent {
 @Component({
     selector: 'thy-shared-view-outlet-content',
     template: `Count: {{ count }}`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyViewOutletContentTestComponent {
@@ -29,7 +27,6 @@ class ThyViewOutletContentTestComponent {
 @Component({
     selector: 'thy-shared-view-outlet-component-test',
     template: `<ng-container *thyViewOutlet="contentComponent; context: context"></ng-container>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyViewOutletComponentTestComponent {
@@ -41,7 +38,6 @@ let contentMultiTestChanges!: SimpleChanges;
 @Component({
     selector: 'thy-shared-view-outlet-content-multi',
     template: `Count: {{ count() }}, Name: {{ innerName }}, Called: {{ nameSetInvokeCount }}, Input Name: {{ inputName() }}`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyViewOutletContentMultiTestComponent implements OnChanges {
@@ -67,7 +63,6 @@ class ThyViewOutletContentMultiTestComponent implements OnChanges {
     selector: 'thy-shared-view-outlet-component-multi-test',
     template: `<ng-container
         *thyViewOutlet="contentComponent; context: { count: count, name: name, inputName: inputName }"></ng-container>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule]
 })
 class ThyViewOutletComponentMultiTestComponent {
@@ -90,6 +85,7 @@ describe('thy-view-outlet', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyViewOutletTemplateTestComponent);
             fixtureInstance = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -101,6 +97,7 @@ describe('thy-view-outlet', () => {
         it('should update context for template outlet', () => {
             const element = fixture.debugElement.nativeElement as HTMLElement;
             fixtureInstance.count = 10;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(element.textContent).toEqual('Count: 10');
         });
@@ -118,6 +115,7 @@ describe('thy-view-outlet', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyViewOutletComponentTestComponent);
             fixtureInstance = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -129,6 +127,7 @@ describe('thy-view-outlet', () => {
         it('should update context for component outlet', () => {
             const element = fixture.debugElement.nativeElement as HTMLElement;
             fixtureInstance.context = { count: 10 };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(element.textContent).toContain('Count: 10');
         });
@@ -136,6 +135,7 @@ describe('thy-view-outlet', () => {
         it('should update context when current context and previous context are the same object', () => {
             const element = fixture.debugElement.nativeElement as HTMLElement;
             fixtureInstance.context = { ...fixtureInstance.context };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(element.textContent).toContain('Count: 1');
         });
@@ -153,6 +153,7 @@ describe('thy-view-outlet', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyViewOutletComponentMultiTestComponent);
             fixtureInstance = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -166,11 +167,13 @@ describe('thy-view-outlet', () => {
         it('should update context that changed', () => {
             const element = fixture.debugElement.nativeElement as HTMLElement;
             fixtureInstance.count = 10;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(element.textContent).toContain('Count: 10');
             expect(element.textContent).toContain('Name: peter');
             expect(element.textContent).toContain('Called: 1');
             fixtureInstance.name = 'lily';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(element.textContent).toContain('Name: lily');
             expect(element.textContent).toContain('Called: 2');
@@ -183,6 +186,7 @@ describe('thy-view-outlet', () => {
             expect(beforeChanges.inputName.previousValue).toEqual(undefined);
             expect(beforeChanges.inputName.currentValue).toEqual(undefined);
             expect(beforeChanges.inputName.isFirstChange()).toEqual(true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(element.textContent).toContain('Input Name: peter');
             const afterChanges = contentMultiTestChanges;

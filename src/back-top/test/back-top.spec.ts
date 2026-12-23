@@ -1,4 +1,4 @@
-import { Component, DebugElement, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
@@ -53,6 +53,7 @@ describe('Component:thy-back-top', () => {
         it(`should not show when scroll is below ${defaultVisibilityHeight}`, fakeAsync(() => {
             componentObject.scrollTo(window, defaultVisibilityHeight - 1);
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(componentObject.backTopButton() === null).toBe(true);
         }));
@@ -60,6 +61,7 @@ describe('Component:thy-back-top', () => {
         it(`should not show when scroll is at ${defaultVisibilityHeight}`, fakeAsync(() => {
             componentObject.scrollTo(window, defaultVisibilityHeight);
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(componentObject.backTopButton() === null).toBe(true);
@@ -69,6 +71,7 @@ describe('Component:thy-back-top', () => {
             beforeEach(fakeAsync(() => {
                 componentObject.scrollTo(window, defaultVisibilityHeight + 1);
                 tick();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             }));
 
@@ -94,12 +97,14 @@ describe('Component:thy-back-top', () => {
 
         beforeEach(() => {
             fixture.componentInstance.visibilityHeight = customVisibilityHeight;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it(`should not show when scroll is below ${customVisibilityHeight}`, fakeAsync(() => {
             componentObject.scrollTo(window, customVisibilityHeight - 1);
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(componentObject.backTopButton() === null).toBe(true);
@@ -108,6 +113,7 @@ describe('Component:thy-back-top', () => {
         it(`should not show when scroll is at ${customVisibilityHeight}`, fakeAsync(() => {
             componentObject.scrollTo(window, customVisibilityHeight);
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(componentObject.backTopButton() === null).toBe(true);
@@ -117,6 +123,7 @@ describe('Component:thy-back-top', () => {
             beforeEach(fakeAsync(() => {
                 componentObject.scrollTo(window, customVisibilityHeight + 1);
                 tick();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             }));
 
@@ -130,6 +137,7 @@ describe('Component:thy-back-top', () => {
         beforeEach(fakeAsync(() => {
             componentObject.scrollTo(window, defaultVisibilityHeight + 1);
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }));
 
@@ -153,10 +161,12 @@ describe('Component:thy-back-top', () => {
                 });
                 componentObject.scrollTo(window, defaultVisibilityHeight + 1);
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(visibleChangeSpy).toHaveBeenCalledWith(true);
                 componentObject.scrollTo(window, defaultVisibilityHeight - 1);
                 tick(100);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(visibleChangeSpy).toHaveBeenCalledWith(false);
             }));
@@ -168,12 +178,14 @@ describe('Component:thy-back-top', () => {
         beforeEach(fakeAsync(() => {
             fakeTarget = debugElement.query(By.css('#fakeTarget')).nativeElement;
             fixture.componentInstance.setTarget(fakeTarget);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }));
 
         it('window scroll does not show the button', fakeAsync(() => {
             componentObject.scrollTo(window, defaultVisibilityHeight + 1);
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(componentObject.backTopButton() === null).toBe(true);
@@ -184,6 +196,7 @@ describe('Component:thy-back-top', () => {
 
             componentObject.scrollTo(fakeTarget, defaultVisibilityHeight + 1);
             tick(throttleTime + 1);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(componentObject.backTopButton() === null).toBe(false);
@@ -191,12 +204,14 @@ describe('Component:thy-back-top', () => {
 
         it('element (use string id) scroll shows the button', fakeAsync(() => {
             fixture.componentInstance.container = '#fakeTarget';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const throttleTime = 50;
 
             componentObject.scrollTo(fakeTarget, defaultVisibilityHeight + 1);
             tick(throttleTime + 1);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(componentObject.backTopButton() === null).toBe(false);
@@ -209,6 +224,7 @@ describe('Component:thy-back-top', () => {
 
             componentObject.scrollTo(window, defaultVisibilityHeight + 1);
             tick();
+            fixtureTemplate.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureTemplate.detectChanges();
             expect(fixtureTemplate.debugElement.query(By.css('.this-is-my-template')) === null).toBe(false);
         }));
@@ -220,7 +236,6 @@ describe('Component:thy-back-top', () => {
         <thy-back-top [thyContainer]="container" [thyVisibilityHeight]="visibilityHeight"></thy-back-top>
         <div id="fakeTarget"></div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyBackTopModule]
 })
 class TestBackTopComponent {
@@ -241,7 +256,6 @@ class TestBackTopComponent {
             </ng-template>
         </thy-back-top>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyBackTopModule]
 })
 class TestBackTopTemplateComponent {

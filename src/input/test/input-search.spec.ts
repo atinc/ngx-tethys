@@ -1,5 +1,5 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DebugElement, viewChild } from '@angular/core';
+import { Component, DebugElement, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -25,7 +25,6 @@ import { ThyInputSearch, ThyInputSearchIconPosition, ThyInputSearchShape, ThyInp
             [thySize]="thySize"
             [thyIconPosition]="iconPosition"></thy-input-search>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyInputSearch, FormsModule]
 })
 class TestInputSearchBasicComponent {
@@ -68,6 +67,7 @@ describe('input search', () => {
     });
 
     it('should create thy-input-search', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(debugSearchElement.componentInstance).toBeTruthy();
         expect(debugInputElement.componentInstance).toBeTruthy();
@@ -83,6 +83,7 @@ describe('input search', () => {
 
     it('should set after icon', fakeAsync(() => {
         basicTestComponent.iconPosition = 'after';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.querySelector('.input-prepend')).toBeFalsy();
         const appendElement = searchElement.querySelector('.input-append');
@@ -91,8 +92,10 @@ describe('input search', () => {
         expect(appendElement?.querySelector('.thy-icon-search')).toBeTruthy();
 
         basicTestComponent.searchText = 'New Text';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(appendElement?.querySelector('.thy-icon-search')).toBeFalsy();
         expect(appendElement?.querySelector('.thy-icon-close')).toBeTruthy();
@@ -101,30 +104,36 @@ describe('input search', () => {
 
     it('should trigger ngModel change', fakeAsync(() => {
         const modelChangeSpy = spyOn(basicTestComponent, 'modelChange');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(modelChangeSpy).not.toHaveBeenCalled();
         debugInputElement.nativeElement.value = 'new value';
         dispatchEvent(debugInputElement.nativeElement, new Event('input'));
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         expect(modelChangeSpy).toHaveBeenCalled();
     }));
 
     it('should set shape', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.classList.contains('thy-input-search-ellipse')).toBe(false);
 
         basicTestComponent.thyShape = 'ellipse';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.classList.contains('thy-input-search-ellipse')).toBe(true);
 
         basicTestComponent.thyShape = 'rectangle';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.classList.contains('thy-input-search-ellipse')).toBe(false);
     });
 
     it('should map deprecated thyTheme ellipse to shape and fill', () => {
         basicTestComponent.thyTheme = 'ellipse';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.classList.contains('thy-input-search-ellipse')).toBe(true);
         expect(searchElement.classList.contains('form-control-fill')).toBe(true);
@@ -132,12 +141,14 @@ describe('input search', () => {
 
     it('should map deprecated thyTheme transparent to ghost', () => {
         basicTestComponent.thyTheme = 'transparent';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.classList.contains('form-control-ghost')).toBe(true);
         expect(searchElement.classList.contains('thy-input-search-ellipse')).toBe(false);
     });
 
     it('should use outline appearance by default', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.classList.contains('form-control-subtle')).toBe(false);
         expect(searchElement.classList.contains('form-control-ghost')).toBe(false);
@@ -146,6 +157,7 @@ describe('input search', () => {
 
     it('should add form-control-subtle when thyAppearance is subtle', () => {
         basicTestComponent.thyAppearance = 'subtle';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.classList.contains('form-control-subtle')).toBe(true);
         expect(searchElement.classList.contains('form-control-ghost')).toBe(false);
@@ -154,6 +166,7 @@ describe('input search', () => {
 
     it('should add form-control-fill when thyAppearance is fill', () => {
         basicTestComponent.thyAppearance = 'fill';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.classList.contains('form-control-fill')).toBe(true);
         expect(searchElement.classList.contains('form-control-subtle')).toBe(false);
@@ -163,6 +176,7 @@ describe('input search', () => {
 
     it('should add ghost classes when thyAppearance is ghost', () => {
         basicTestComponent.thyAppearance = 'ghost';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.classList.contains('form-control-ghost')).toBe(true);
         expect(searchElement.classList.contains('form-control-subtle')).toBe(false);
@@ -172,6 +186,7 @@ describe('input search', () => {
     it('should prefer thyAppearance over deprecated thyTheme transparent', () => {
         basicTestComponent.thyTheme = 'transparent';
         basicTestComponent.thyAppearance = 'subtle';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.classList.contains('form-control-subtle')).toBe(true);
         expect(searchElement.classList.contains('form-control-ghost')).toBe(false);
@@ -180,6 +195,7 @@ describe('input search', () => {
     it('should prefer thyShape over deprecated thyTheme ellipse', () => {
         basicTestComponent.thyTheme = 'ellipse';
         basicTestComponent.thyShape = 'rectangle';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.classList.contains('thy-input-search-ellipse')).toBe(false);
         expect(searchElement.classList.contains('form-control-fill')).toBe(true);
@@ -187,8 +203,10 @@ describe('input search', () => {
 
     it('thyClear EventEmitter', fakeAsync(() => {
         basicTestComponent.searchText = 'New Text';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const closeIcon = debugSearchElement.nativeElement.querySelector('.input-append');
@@ -200,43 +218,53 @@ describe('input search', () => {
         });
 
         closeIcon.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(afterClearSpy).toHaveBeenCalled();
     }));
 
     it('after clear input should focus', fakeAsync(() => {
         basicTestComponent.searchText = 'New Text';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const closeIcon = debugSearchElement.nativeElement.querySelector('.input-append');
         closeIcon.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const inputEle = debugSearchElement.nativeElement.querySelector('input');
         expect(inputEle === document.activeElement).toBeTruthy();
     }));
 
     it('focus and blur', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.classList.contains('form-control-active')).toBe(true);
 
         const debugInputInstance = fixture.debugElement.query(By.directive(ThyInputSearch)).componentInstance;
         debugInputInstance.focused.set(false);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.classList.contains('form-control-active')).toBe(false);
     }));
 
     it('disabled and dont support clear when disabled', fakeAsync(() => {
         basicTestComponent.disabled = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(debugSearchElement.componentInstance.disabled()).toBe(true);
         expect(searchElement.classList.contains('disabled')).toBe(true);
 
         basicTestComponent.searchText = 'New Text';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(searchElement.querySelector('.close')).toBeFalsy();
         expect(searchElement.classList.contains('thy-input-search-before-with-clear')).toBe(false);
@@ -247,38 +275,47 @@ describe('input search', () => {
         });
         const prependIcon = searchElement.querySelector('.input-prepend')!;
         dispatchMouseEvent(prependIcon, 'click');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(afterClearSpy).not.toHaveBeenCalled();
     }));
 
     it('thySize', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(debugSearchElement.nativeElement.children[1].classList.contains('form-control-sm')).toBe(true);
         basicTestComponent.thySize = 'lg';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(debugSearchElement.nativeElement.children[1].classList.contains('form-control-lg')).toBe(true);
         basicTestComponent.thySize = undefined;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(debugSearchElement.nativeElement.children[1].classList.contains('form-control-md')).toBe(true);
     });
 
     it('should call blur methods when blur', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const touchSpy = spyOn<any>(fixture.componentInstance.inputSearchComponent(), 'onTouchedFn');
         const trigger = fixture.debugElement.query(By.css('.input-search-control')).nativeElement;
         dispatchFakeEvent(trigger, 'blur');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(touchSpy).toHaveBeenCalled();
     }));
 
     it('should be focused when focus', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dispatchFakeEvent(searchElement, 'focus');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixture.componentInstance.inputSearchComponent().focused()).toBe(true);
     }));
 
     it('should call blur and call __onBlurValidation when input blur', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const onBlurValidationSpy = spyOn(
@@ -289,12 +326,14 @@ describe('input search', () => {
         dispatchFakeEvent(fixture.componentInstance.inputSearchComponent().inputElement()?.nativeElement, 'focus');
 
         dispatchFakeEvent(fixture.componentInstance.inputSearchComponent().inputElement()?.nativeElement, 'blur');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(onBlurValidationSpy).toHaveBeenCalledTimes(1);
     }));
 
     it('should call blur and not call __onBlurValidation when input-search blur and auto focus input', fakeAsync(() => {
         fixture.componentInstance.searchFocus = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const onBlurValidationSpy = spyOn(
@@ -309,6 +348,7 @@ describe('input search', () => {
 
         const inputSearchTrigger = fixture.debugElement.query(By.css('.thy-input-search')).nativeElement;
         dispatchFakeEvent(inputSearchTrigger, 'focus');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(inputAutoFocusSpy).toHaveBeenCalled();
 

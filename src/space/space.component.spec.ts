@@ -1,6 +1,6 @@
 import { ThyButtonModule } from 'ngx-tethys/button';
 import { ThySpace, ThySpaceModule } from 'ngx-tethys/space';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -15,7 +15,6 @@ import { By } from '@angular/platform-browser';
             }
         </thy-space>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyButtonModule, ThySpaceModule]
 })
 class TestBasicComponent {
@@ -32,7 +31,6 @@ class TestBasicComponent {
             <button *thySpaceItem thyButton="info">Button2</button>
         </thy-space>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyButtonModule, ThySpaceModule]
 })
 class TestSizeComponent {
@@ -59,6 +57,7 @@ describe('space', () => {
 
             fixture = TestBed.createComponent(TestBasicComponent);
             spaceDebugElement = fixture.debugElement.query(By.directive(ThySpace));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -81,6 +80,7 @@ describe('space', () => {
 
         it('should dynamic add space item success', () => {
             fixture.componentInstance.dynamicShow = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const element: HTMLElement = spaceDebugElement.nativeElement;
             const items = element.querySelectorAll('.thy-space-item');
@@ -91,6 +91,7 @@ describe('space', () => {
         it('should set algin success', () => {
             ['start', 'end', 'center', 'baseline'].forEach(align => {
                 fixture.componentInstance.align = align;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const element: HTMLElement = spaceDebugElement.nativeElement;
                 expect(element.classList.contains(`align-items-${align}`)).toBeTruthy();
@@ -99,6 +100,7 @@ describe('space', () => {
 
         it('should set thyVertical success', () => {
             fixture.componentInstance.vertical = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const element: HTMLElement = spaceDebugElement.nativeElement;
             expect(element.classList.contains(`thy-space-vertical`)).toBeTruthy();
@@ -115,6 +117,7 @@ describe('space', () => {
 
             fixture = TestBed.createComponent(TestSizeComponent);
             spaceDebugElement = fixture.debugElement.query(By.directive(ThySpace));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -151,6 +154,7 @@ describe('space', () => {
             ];
             sizes.forEach(size => {
                 fixture.componentInstance.size = size.value;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const element: HTMLElement = spaceDebugElement.nativeElement;
                 assertSpaceSize(element, size.space);
@@ -159,6 +163,7 @@ describe('space', () => {
 
         it('should set custom size 60px success', () => {
             fixture.componentInstance.size = 60;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const element: HTMLElement = spaceDebugElement.nativeElement;
             assertSpaceSize(element, 60);
@@ -166,6 +171,7 @@ describe('space', () => {
 
         it('should use default size md when size is invalid', () => {
             fixture.componentInstance.size = 'md-invalid';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const element: HTMLElement = spaceDebugElement.nativeElement;
             assertSpaceSize(element, 16);

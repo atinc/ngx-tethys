@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { Component, viewChild, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, viewChild, ChangeDetectionStrategy, input, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
 import { Field, FormField, ValidationError } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
@@ -26,13 +26,7 @@ import { SafeAny } from 'ngx-tethys/types';
 
 @Component({
     selector: 'thy-test-dynamic-member-field',
-    template: `
-        <input
-            class="test-member-field"
-            [formField]="field()"
-            [id]="fieldSchema().key"
-            [attr.data-testid]="'member-field'" />
-    `,
+    template: ` <input class="test-member-field" [formField]="field()" [id]="fieldSchema().key" [attr.data-testid]="'member-field'" /> `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormField]
 })
@@ -73,7 +67,6 @@ class TestOverrideInputFieldComponent {
             <button id="reset" type="reset">Reset</button>
         </thy-dynamic-form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDynamicForm, ThyButton]
 })
 class TestDynamicFormComponent {
@@ -131,12 +124,14 @@ describe('dynamic-form', () => {
         fixture = TestBed.createComponent(TestDynamicFormComponent);
         testComponent = fixture.componentInstance;
         testComponent.fields = fields;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         formElement = fixture.debugElement.query(By.css('form')).nativeElement;
     }
 
     function setValue(value: ThyDynamicFormValue) {
         testComponent.value = value;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     }
 
@@ -161,6 +156,7 @@ describe('dynamic-form', () => {
         testComponent.fieldValueChanges.length = 0;
 
         testComponent.dynamicForm().getField('name')().value.set('Ada');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.value).toEqual({ name: 'Ada' });
@@ -175,6 +171,7 @@ describe('dynamic-form', () => {
         ]);
         tick();
         testComponent.dynamicForm().getField('project')().value.set('project-a1');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         testComponent.onFieldValueChange = event => {
@@ -185,6 +182,7 @@ describe('dynamic-form', () => {
         };
 
         testComponent.dynamicForm().getField('organization')().value.set('organization-b');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.value).toEqual({ organization: 'organization-b', project: null });
@@ -209,6 +207,7 @@ describe('dynamic-form', () => {
 
         testComponent.dynamicForm().getField('organization')().value.set('organization-a');
         testComponent.dynamicForm().reset();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.dynamicForm().fieldTree().value()).toEqual({ organization: null });
@@ -217,6 +216,7 @@ describe('dynamic-form', () => {
     it('should not emit the initial status and should emit only when status changes after a field update', fakeAsync(() => {
         setFields([{ key: 'name', kind: 'input', props: { required: true } }]);
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.statusChanges).toEqual([]);
@@ -224,12 +224,14 @@ describe('dynamic-form', () => {
         const input = formElement.querySelector('input')!;
         input.value = '';
         dispatchFakeEvent(input, 'input');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         expect(testComponent.statusChanges).toEqual([]);
 
         input.value = 'Ada';
         dispatchFakeEvent(input, 'input');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         expect(testComponent.statusChanges.at(-1)).toEqual({
@@ -255,6 +257,7 @@ describe('dynamic-form', () => {
             }
         ]);
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.dynamicForm().getField('code')().pending()).toBe(true);
@@ -262,6 +265,7 @@ describe('dynamic-form', () => {
 
         resolveValidation?.(null);
         flushMicrotasks();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.dynamicForm().getField('code')().pending()).toBe(false);
@@ -289,6 +293,7 @@ describe('dynamic-form', () => {
         setValue({ name: '' });
 
         fixture.debugElement.query(By.css('#submit')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.submits).toEqual([]);
@@ -324,16 +329,19 @@ describe('dynamic-form', () => {
         expect(testComponent.dynamicForm().getField('tags')().invalid()).toBe(true);
 
         fixture.debugElement.query(By.css('#submit')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.submits).toEqual([]);
         expect(formElement.querySelector('.invalid-feedback')?.textContent).toBe('请至少选择一项');
 
         testComponent.dynamicForm().getField('tags')().value.set(['a']);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testComponent.dynamicForm().getField('tags')().invalid()).toBe(false);
 
         fixture.debugElement.query(By.css('#submit')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testComponent.submits).toEqual([{ tags: ['a'] }]);
     });
@@ -343,6 +351,7 @@ describe('dynamic-form', () => {
         setValue({ name: 'Ada' });
 
         fixture.debugElement.query(By.css('#submit')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.submits).toEqual([{ name: 'Ada' }]);
@@ -352,6 +361,7 @@ describe('dynamic-form', () => {
         setFields([{ key: 'name', kind: 'input', props: { required: true } }]);
         setValue({ name: '' });
         fixture.debugElement.query(By.css('#submit')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const loader = TestBed.inject(ThyFormValidatorLoader);
         const message = formElement.querySelector('.invalid-feedback')?.textContent?.trim();
@@ -365,6 +375,7 @@ describe('dynamic-form', () => {
         input.value = 'a';
         dispatchFakeEvent(input, 'input');
         dispatchFakeEvent(input, 'blur');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const loader = TestBed.inject(ThyFormValidatorLoader);
         const message = formElement.querySelector('.invalid-feedback')?.textContent?.trim();
@@ -381,8 +392,10 @@ describe('dynamic-form', () => {
         ]);
         setValue({ name: '' });
         fixture.debugElement.query(By.css('#submit')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const loader = TestBed.inject(ThyFormValidatorLoader);
         expect(formElement.querySelector('.invalid-feedback')?.textContent?.trim()).toBe(loader.getErrorMessage('name', 'required'));
@@ -408,11 +421,14 @@ describe('dynamic-form', () => {
         input.value = 'no';
         dispatchFakeEvent(input, 'input');
         dispatchFakeEvent(input, 'blur');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         fixture.debugElement.query(By.css('#submit')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formElement.textContent).toContain('必须输入 ok');
         expect(formElement.querySelector('input')?.classList.contains('is-invalid')).toBe(true);
@@ -462,8 +478,10 @@ describe('dynamic-form', () => {
         input.value = 'no';
         dispatchFakeEvent(input, 'input');
         dispatchFakeEvent(input, 'blur');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formElement.textContent).toContain('必须输入 ok');
         expect(formElement.querySelector('input')?.classList.contains('is-invalid')).toBe(true);
@@ -487,6 +505,7 @@ describe('dynamic-form', () => {
         setValue({ code: 'wrong', expectedCode: 'ok' });
         tick();
         flushMicrotasks();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const errors = testComponent.dynamicForm().getField('code')().errors();
@@ -513,6 +532,7 @@ describe('dynamic-form', () => {
         tick();
         validationResolvers.shift()?.(null);
         flushMicrotasks();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.dynamicForm().status().valid).toBe(true);
@@ -521,6 +541,7 @@ describe('dynamic-form', () => {
         const input = formElement.querySelector('input')!;
         input.value = 'still-available';
         dispatchFakeEvent(input, 'input');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
 
@@ -529,6 +550,7 @@ describe('dynamic-form', () => {
 
         validationResolvers.shift()?.(null);
         flushMicrotasks();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.dynamicForm().getField('code')().pending()).toBe(false);
@@ -537,6 +559,7 @@ describe('dynamic-form', () => {
 
         input.value = 'reserved';
         dispatchFakeEvent(input, 'input');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
 
@@ -544,6 +567,7 @@ describe('dynamic-form', () => {
 
         validationResolvers.shift()?.({ kind: 'unavailable', message: '该值已被占用' });
         flushMicrotasks();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.dynamicForm().status().invalid).toBe(true);
@@ -566,6 +590,7 @@ describe('dynamic-form', () => {
             }
         ]);
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.dynamicForm().getField('organization')().disabled()).toBe(true);
@@ -573,8 +598,10 @@ describe('dynamic-form', () => {
         expect(updatedSelect.querySelector('.form-control-custom')?.classList.contains('disabled')).toBe(true);
 
         testComponent.fields = [{ key: 'organization', kind: 'select', props: { options } }];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.dynamicForm().getField('organization')().disabled()).toBe(false);
@@ -595,6 +622,7 @@ describe('dynamic-form', () => {
                 props: { options: [{ value: 'project-a', label: 'Project A' }] }
             }
         ];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(select.thyOptions()).toEqual([{ value: 'project-a', label: 'Project A' }]);
@@ -622,8 +650,10 @@ describe('dynamic-form', () => {
         const nameField = testComponent.dynamicForm().getField('name');
 
         testComponent.fields = [{ key: 'name', kind: 'input', props: { label: '名称', required: true, disabled: true, readonly: true } }];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.dynamicForm().fieldTree).toBe(fieldTree);
@@ -637,8 +667,10 @@ describe('dynamic-form', () => {
         expect(input.readOnly).toBe(true);
 
         testComponent.fields = [{ key: 'name', kind: 'input', props: { label: '名称' } }];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(nameField().required()).toBe(false);
@@ -665,6 +697,7 @@ describe('dynamic-form', () => {
         const input = formElement.querySelector('input')!;
         input.value = 'Ada';
         dispatchFakeEvent(input, 'input');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         setValue({ name: 'Ada' });
         expect(input.value).toBe('Ada');
@@ -676,6 +709,7 @@ describe('dynamic-form', () => {
         const input = formElement.querySelector('input')!;
         input.value = 'Ada';
         dispatchFakeEvent(input, 'input');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testComponent.dynamicForm().getField('name')().value()).toBe('Ada');
     });
@@ -685,10 +719,12 @@ describe('dynamic-form', () => {
         const input = formElement.querySelector('input')!;
         input.value = 'Ada';
         dispatchFakeEvent(input, 'input');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testComponent.dynamicForm().getField('name')().value()).toBe('');
 
         tick(300);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testComponent.dynamicForm().getField('name')().value()).toBe('Ada');
     }));
@@ -698,11 +734,13 @@ describe('dynamic-form', () => {
         const input = formElement.querySelector('input')!;
         input.value = 'a';
         dispatchFakeEvent(input, 'input');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testComponent.dynamicForm().getField('name')().value()).toBe('');
         expect(formElement.querySelector('.invalid-feedback')).toBeFalsy();
 
         dispatchFakeEvent(input, 'blur');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testComponent.dynamicForm().getField('name')().value()).toBe('a');
         expect(formElement.querySelector('.invalid-feedback')).toBeTruthy();
@@ -714,6 +752,7 @@ describe('dynamic-form', () => {
             { key: 'bio', kind: 'textarea' }
         ]);
         testComponent.size = 'sm';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formElement.querySelector('input')?.classList.contains('form-control-sm')).toBe(true);
         expect(formElement.querySelector('textarea')?.classList.contains('form-control-sm')).toBe(true);
@@ -763,6 +802,7 @@ describe('dynamic-form', () => {
         expect(formElement.querySelector('thy-form-group')?.classList.contains('row')).toBe(true);
 
         testComponent.layout = 'vertical';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(host.classList.contains('thy-form-vertical')).toBe(true);
         expect(host.classList.contains('thy-form-horizontal')).toBe(false);
@@ -771,6 +811,7 @@ describe('dynamic-form', () => {
         expect(formElement.querySelector('.col-form-label')).toBeFalsy();
 
         testComponent.layout = 'inline';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(host.classList.contains('thy-dynamic-form-inline')).toBe(true);
         expect(host.classList.contains('thy-form-inline')).toBe(false);
@@ -811,6 +852,7 @@ describe('dynamic-form', () => {
         expect(groups[1].nativeElement.classList.contains('radio-group-layout-flex')).toBe(false);
 
         testComponent.layout = 'inline';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(groups[0].componentInstance.thyInline()).toBe(true);
         expect(groups[1].componentInstance.thyInline()).toBe(false);
@@ -877,13 +919,16 @@ describe('dynamic-form', () => {
         ]);
         setValue({ name: 'Lin', title: '工程师', bio: 'hi', role: 'dev', tags: ['a'] });
         testComponent.dynamicForm().getField('title')().value.set('');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         fixture.debugElement.query(By.css('#submit')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formElement.querySelector('.invalid-feedback')?.textContent).toContain('请填写职称');
 
         testComponent.valueChanges.length = 0;
         testComponent.dynamicForm().reset();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const form = testComponent.dynamicForm().fieldTree;
@@ -909,11 +954,13 @@ describe('dynamic-form', () => {
         ]);
         setValue({ name: 'Lin', title: '' });
         fixture.debugElement.query(By.css('#submit')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formElement.querySelector('.invalid-feedback')).toBeTruthy();
 
         testComponent.valueChanges.length = 0;
         fixture.debugElement.query(By.css('#reset')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.dynamicForm().fieldTree().value()).toEqual({ name: 'Ada', title: '' });
@@ -941,12 +988,14 @@ describe('dynamic-form', () => {
             }
         ]);
         fixture.debugElement.query(By.css('#submit')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formElement.querySelectorAll('.invalid-feedback').length).toBeGreaterThan(0);
         expect(testComponent.dynamicForm().getField('contact')().touched()).toBe(true);
         expect(testComponent.dynamicForm().getField('subscribe')().touched()).toBe(true);
 
         fixture.debugElement.query(By.css('#reset')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.dynamicForm().getField('contact')().touched()).toBe(false);
@@ -963,11 +1012,13 @@ describe('dynamic-form', () => {
         input.value = 'a';
         dispatchFakeEvent(input, 'input');
         dispatchFakeEvent(input, 'blur');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formElement.querySelector('.invalid-feedback')).toBeTruthy();
 
         testComponent.dynamicForm().getField('title')().value.set('工程师');
         testComponent.dynamicForm().reset();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const form = testComponent.dynamicForm().fieldTree;
@@ -1029,6 +1080,7 @@ describe('dynamic-form', () => {
             { key: 'availability', kind: 'dateRange', props: { disabled: true } }
         ]);
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(fixture.debugElement.query(By.directive(ThyCheckbox)).componentInstance._disabled).toBe(true);
@@ -1127,6 +1179,7 @@ describe('dynamic-form', () => {
             }
         ]);
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(testComponent.value).toEqual({ availability: { begin, end } });
@@ -1164,6 +1217,7 @@ describe('dynamic-form', () => {
         expect(host.style.getPropertyValue('--thy-dynamic-form-label-width').trim()).toBe('120px');
 
         testComponent.labelWidth = '160px';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(host.style.getPropertyValue('--thy-dynamic-form-label-width').trim()).toBe('160px');
     });
@@ -1174,11 +1228,13 @@ describe('dynamic-form', () => {
         expect(formElement.querySelector('#reset')).toBeTruthy();
 
         testComponent.layout = 'inline';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formElement.querySelector('#submit')).toBeTruthy();
         expect(formElement.querySelector('#reset')).toBeTruthy();
 
         testComponent.layout = 'vertical';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formElement.querySelector('#submit')).toBeTruthy();
         expect(formElement.querySelector('#reset')).toBeTruthy();
@@ -1223,6 +1279,7 @@ describe('dynamic-form custom field types via DI', () => {
                 props: { required: true, multiple: true }
             }
         ];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         formElement = fixture.debugElement.query(By.css('form')).nativeElement;
 
@@ -1230,11 +1287,13 @@ describe('dynamic-form custom field types via DI', () => {
         expect(testComponent.dynamicForm().getField('owners')().invalid()).toBe(true);
 
         fixture.debugElement.query(By.css('#submit')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testComponent.submits).toEqual([]);
         expect(formElement.querySelector('.invalid-feedback')?.textContent).toBe('请至少选择一人');
 
         testComponent.dynamicForm().getField('owners')().value.set(['alice']);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testComponent.dynamicForm().getField('owners')().invalid()).toBe(false);
     });
@@ -1243,8 +1302,10 @@ describe('dynamic-form custom field types via DI', () => {
         fixture = TestBed.createComponent(TestDynamicFormComponent);
         testComponent = fixture.componentInstance;
         testComponent.fields = [{ key: 'owner', kind: 'member', defaultValue: '', props: { label: 'Owner' } }];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         formElement = fixture.debugElement.query(By.css('form')).nativeElement;
 
@@ -1254,6 +1315,7 @@ describe('dynamic-form custom field types via DI', () => {
         const input = formElement.querySelector('.test-member-field') as HTMLInputElement;
         input.value = 'alice';
         dispatchFakeEvent(input, 'input');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         expect(testComponent.value.owner).toBe('alice');
@@ -1263,6 +1325,7 @@ describe('dynamic-form custom field types via DI', () => {
         fixture = TestBed.createComponent(TestDynamicFormComponent);
         testComponent = fixture.componentInstance;
         testComponent.fields = [{ key: 'name', kind: 'input', defaultValue: 'Ada' }];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         formElement = fixture.debugElement.query(By.css('form')).nativeElement;
 
@@ -1274,6 +1337,7 @@ describe('dynamic-form custom field types via DI', () => {
         fixture = TestBed.createComponent(TestDynamicFormComponent);
         testComponent = fixture.componentInstance;
         testComponent.fields = [{ key: 'owner', kind: 'member', defaultValue: 'from-schema' }];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testComponent.value).toEqual({ owner: 'from-schema' });
     });
@@ -1288,9 +1352,11 @@ describe('dynamic-form standalone', () => {
         const fixture = TestBed.createComponent(TestDynamicFormComponent);
         fixture.componentInstance.fields = [{ key: 'name', kind: 'input', props: { required: true } }];
         fixture.componentInstance.value = { name: '' };
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         fixture.debugElement.query(By.css('#submit')).nativeElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixture.nativeElement.querySelector('.invalid-feedback')?.textContent).toBeTruthy();
     }));

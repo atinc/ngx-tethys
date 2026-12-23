@@ -1,5 +1,5 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, DebugElement, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, signal, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyActionModule, ThyActions } from 'ngx-tethys/action';
@@ -16,7 +16,6 @@ import { injectDefaultSvgIconSet } from 'ngx-tethys/testing';
             }
         </thy-actions>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyActionModule]
 })
 class ThyActionsTestBasicComponent {
@@ -38,6 +37,7 @@ describe('thy-actions', () => {
     beforeEach(() => {
         injectDefaultSvgIconSet();
         fixture = TestBed.createComponent(ThyActionsTestBasicComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         actionsDebugElement = fixture.debugElement.query(By.directive(ThyActions));
     });
@@ -97,6 +97,7 @@ describe('thy-actions', () => {
         ];
         sizes.forEach(size => {
             fixture.componentInstance.size.set(size.value);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const actions: NodeListOf<HTMLElement> = element.querySelectorAll('.thy-action');
             assertActionsExpected(actions, `${size.space}px`, `size: ${size.value} expected space is ${size.space}`);
@@ -107,6 +108,7 @@ describe('thy-actions', () => {
         const element: HTMLElement = actionsDebugElement.nativeElement;
         expect(element.querySelectorAll('.thy-action').length).toEqual(2);
         fixture.componentInstance.dynamicAdded.set(true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const actions: NodeListOf<HTMLElement> = element.querySelectorAll('.thy-action');
         expect(actions.length).toEqual(3);

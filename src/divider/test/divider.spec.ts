@@ -1,7 +1,7 @@
 import { FormsModule } from '@angular/forms';
 import { ThySelectModule } from 'ngx-tethys/select';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { ThyDividerModule, ThyDividerAppearance, ThyDividerStyle, ThyDividerTextDirection } from 'ngx-tethys/divider';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 
@@ -23,7 +23,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             </ng-template>
         </ng-container>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDividerModule, FormsModule, ThySelectModule]
 })
 class ThyTestDividerComponent {
@@ -62,6 +61,7 @@ describe('ThyDividerComponent', () => {
 
     describe('default thy-divider', () => {
         it('should show the thy-divider default', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const dividerContainer = fixture.nativeElement.querySelector('.thy-divider.thy-divider-horizontal.thy-divider-solid');
@@ -72,6 +72,7 @@ describe('ThyDividerComponent', () => {
     describe('test thyVertical as true', () => {
         it('should exist .thy-divider.thy-divider-vertical', () => {
             componentInstance.isVertical = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const dividerContainer = fixture.nativeElement.querySelector('.thy-divider.thy-divider-vertical');
@@ -82,6 +83,7 @@ describe('ThyDividerComponent', () => {
     describe("test thyStyle as 'dashed'", () => {
         it('should exist .thy-divider.thy-divider-dashed', () => {
             componentInstance.styleMode = 'dashed';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const dividerContainer = fixture.nativeElement.querySelector('.thy-divider.thy-divider-dashed');
@@ -92,6 +94,7 @@ describe('ThyDividerComponent', () => {
     describe("test thyAppearance as 'dashed'", () => {
         it('should exist .thy-divider.thy-divider-dashed', () => {
             componentInstance.appearance = 'dashed';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const dividerContainer = fixture.nativeElement.querySelector('.thy-divider.thy-divider-dashed');
@@ -101,6 +104,7 @@ describe('ThyDividerComponent', () => {
         it('should prefer thyAppearance over deprecated thyStyle', () => {
             componentInstance.appearance = 'solid';
             componentInstance.styleMode = 'dashed';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const dividerContainer = fixture.nativeElement.querySelector('.thy-divider.thy-divider-solid');
@@ -110,6 +114,7 @@ describe('ThyDividerComponent', () => {
 
     describe('test thyText as text', () => {
         it('should exist .thy-divider-inner-text', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const innerText = fixture.nativeElement.querySelector('.thy-divider .thy-divider-inner-text');
@@ -120,6 +125,7 @@ describe('ThyDividerComponent', () => {
     describe('test thyText as template', () => {
         it('should exist .thy-divider-inner-template', () => {
             componentInstance.textContent = null;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const innerTemplate = fixture.nativeElement.querySelector('.thy-divider .thy-divider-inner-template');
@@ -129,17 +135,20 @@ describe('ThyDividerComponent', () => {
 
     describe('test thyTextDirection change', () => {
         it('should show direction class change', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const centerContent = fixture.nativeElement.querySelector('.thy-divider.thy-divider-with-content-center');
             expect(centerContent).toBeTruthy();
 
             componentInstance.directionMode = 'left';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const leftContent = fixture.nativeElement.querySelector('.thy-divider.thy-divider-with-content-left');
             expect(leftContent).toBeTruthy();
 
             componentInstance.directionMode = 'right';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const rightContent = fixture.nativeElement.querySelector('.thy-divider.thy-divider-with-content-right');
             expect(rightContent).toBeTruthy();
@@ -148,6 +157,7 @@ describe('ThyDividerComponent', () => {
 
     describe('light color', () => {
         it('should set thy-divider-light by thyColor', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const centerContent: HTMLElement = fixture.nativeElement.querySelector('.thy-divider');
@@ -155,12 +165,14 @@ describe('ThyDividerComponent', () => {
             expect(centerContent.classList.contains('thy-divider-light')).toBeFalsy();
 
             componentInstance.color = 'light';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(centerContent.classList.contains('thy-divider-light')).toBeTruthy();
         });
     });
 
     it('should set color', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const centerContent: HTMLElement = fixture.nativeElement.querySelector('.thy-divider');
@@ -170,6 +182,7 @@ describe('ThyDividerComponent', () => {
 
         ['primary', 'danger', 'warning', 'success', 'light', 'default'].forEach(color => {
             componentInstance.color = color;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(centerContent.classList.contains(`thy-divider-${color}`)).toBeTruthy();
         });

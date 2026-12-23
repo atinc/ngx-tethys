@@ -1,11 +1,5 @@
-import {
-    ThyFormModule,
-    ThyFormValidatorConfig,
-    ThyFormGroup,
-    ThyFormGroupLabelDirective,
-    ThyFormLayout
-} from 'ngx-tethys/form';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { ThyFormModule, ThyFormValidatorConfig, ThyFormGroup, ThyFormGroupLabelDirective, ThyFormLayout } from 'ngx-tethys/form';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, waitForAsync, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ThyButtonModule } from 'ngx-tethys/button';
@@ -35,7 +29,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             </thy-form-group-footer>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFormModule, FormsModule, ThyButtonModule]
 })
 export class TestFormWithGroupComponent {
@@ -82,6 +75,7 @@ describe('form-group basic', () => {
     beforeEach(() => {
         injectDefaultSvgIconSet();
         fixture = TestBed.createComponent(TestFormWithGroupComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent = fixture.componentInstance;
         formGroupDebugElements = fixture.debugElement.queryAll(By.directive(ThyFormGroup));
@@ -133,8 +127,10 @@ describe('form-group basic', () => {
     });
 
     it('should get correct tips icon', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent.tipsMode = 'label';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const displayNameFormGroup = getFormGroup(1);
@@ -155,6 +151,7 @@ describe('form-group basic', () => {
 
     it('should get correct feedback icon for "date"', () => {
         testComponent.feedbackIcon = 'date';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const displayNameFormGroup = getFormGroup(1);
         const feedbackElement: HTMLElement = displayNameFormGroup.element.querySelector('.form-control-feedback');
@@ -166,6 +163,7 @@ describe('form-group basic', () => {
     it('should clear label padding top succuss', () => {
         testComponent.labelText = 'Display Name';
         testComponent.labelPaddingTopClear = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const displayNameFormGroup = getFormGroup(1);
         const labelElement: HTMLElement = displayNameFormGroup.element.querySelector('.form-label');
@@ -175,6 +173,7 @@ describe('form-group basic', () => {
 
     it('should get correct class when row is fill', () => {
         testComponent.rowFill = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const displayNameFormGroup = getFormGroup(1);
         expect(displayNameFormGroup.element.classList.contains('row-fill')).toBe(true);
@@ -194,7 +193,6 @@ describe('form-group basic', () => {
             </thy-form-group-footer>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFormModule, FormsModule, ThyButtonModule]
 })
 export class TestFormGroupVerticalComponent {
@@ -221,6 +219,7 @@ describe('form-group in vertical', () => {
 
         injectDefaultSvgIconSet();
         fixture = TestBed.createComponent(TestFormGroupVerticalComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent = fixture.componentInstance;
         formGroupDebugElement = fixture.debugElement.query(By.directive(ThyFormGroup));
@@ -251,7 +250,6 @@ describe('form-group in vertical', () => {
             </thy-form-group>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFormModule, FormsModule]
 })
 export class TestFormGroupLayoutSyncComponent {
@@ -276,6 +274,7 @@ describe('form-group layout sync', () => {
         injectDefaultSvgIconSet();
         fixture = TestBed.createComponent(TestFormGroupLayoutSyncComponent);
         testComponent = fixture.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         formGroupElement = fixture.debugElement.query(By.directive(ThyFormGroup)).nativeElement as HTMLElement;
     });
@@ -288,6 +287,7 @@ describe('form-group layout sync', () => {
 
     it('should update grid classes when thyLayout changes from horizontal to vertical', () => {
         testComponent.layout = 'vertical';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(formGroupElement.classList.contains('row')).toBe(false);
@@ -297,8 +297,10 @@ describe('form-group layout sync', () => {
 
     it('should update grid classes when thyLayout changes from vertical back to horizontal', () => {
         testComponent.layout = 'vertical';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent.layout = 'horizontal';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(formGroupElement.classList.contains('row')).toBe(true);
@@ -316,7 +318,6 @@ describe('form-group layout sync', () => {
             </thy-form-group>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFormModule, FormsModule, ThyButtonModule]
 })
 export class TestFormGroupTranslateKeyComponent {
@@ -356,6 +357,7 @@ describe('form-group for TranslateKey', () => {
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestFormGroupTranslateKeyComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent = fixture.componentInstance;
         formGroupDebugElement = fixture.debugElement.query(By.directive(ThyFormGroup));
@@ -372,6 +374,7 @@ describe('form-group for TranslateKey', () => {
 
     it('should clear label text when translateKey is empty', () => {
         testComponent.labelTextTranslateKey = '';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(testComponent).toBeTruthy();
         expect(formGroupDebugElement).toBeTruthy();
@@ -392,7 +395,6 @@ describe('form-group for TranslateKey', () => {
                 [thyLabelRequired]="labelRequired"></label>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFormModule, FormsModule, ThyButtonModule]
 })
 export class TestFormGroupLabelBasicComponent {
@@ -429,6 +431,7 @@ describe('form-group for TranslateKey', () => {
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestFormGroupLabelBasicComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent = fixture.componentInstance;
         formGroupLabelDebugElement = fixture.debugElement.query(By.directive(ThyFormGroupLabelDirective));
@@ -444,6 +447,7 @@ describe('form-group for TranslateKey', () => {
     it('should get correct label text for translateKey', () => {
         expect(formGroupLabelDebugElement).toBeTruthy();
         testComponent.translateKey = 'common.USER_NAME';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formGroupLabelDirective.labelText).toEqual(TRANSLATE_KEYS[testComponent.translateKey]);
     });
@@ -451,6 +455,7 @@ describe('form-group for TranslateKey', () => {
     it('should get correct label required class', () => {
         expect(formGroupLabelDebugElement).toBeTruthy();
         testComponent.labelRequired = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(formGroupLabelDebugElement.nativeElement.classList.contains('label-required')).toBeTruthy();
     });

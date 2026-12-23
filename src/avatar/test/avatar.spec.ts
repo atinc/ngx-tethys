@@ -1,5 +1,5 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { DomSanitizer, By } from '@angular/platform-browser';
 import { Observable, Subscriber } from 'rxjs';
 import { ThyAvatarModule, ThyAvatarService, ThyAvatarFetchPriority, ThyAvatarLoading } from 'ngx-tethys/avatar';
@@ -39,7 +39,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             }
         }
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyAvatarModule]
 })
 class ThyTestAvatarComponent {
@@ -103,6 +102,7 @@ describe('ThyAvatarComponent', () => {
     describe('default avatarName', () => {
         beforeEach(() => {
             componentInstance.useSuite = 1;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -116,6 +116,7 @@ describe('ThyAvatarComponent', () => {
         beforeEach(() => {
             componentInstance.useSuite = 1;
             componentInstance.rewriteNameTransform();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -133,6 +134,7 @@ describe('ThyAvatarComponent', () => {
         });
 
         it('the avatar should be 36px size which is the default size When thySize is empty', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const avatarContainer = fixture.debugElement.query(By.css('.thy-avatar-36'));
@@ -147,6 +149,7 @@ describe('ThyAvatarComponent', () => {
 
         it('the avatar should be 24px size When input xs string', () => {
             componentInstance.size = 'xs';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const avatarContainer = fixture.debugElement.query(By.css('.thy-avatar-24'));
@@ -155,6 +158,7 @@ describe('ThyAvatarComponent', () => {
 
         it('the avatar should be 68px size When input number 68', () => {
             componentInstance.size = 68;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const avatarContainer = fixture.debugElement.query(By.css('.thy-avatar-68'));
@@ -164,6 +168,7 @@ describe('ThyAvatarComponent', () => {
         describe('The avatar size should get the adjacent value from [16, 22, 24, 28, 32, 36, 48, 68, 110, 160]', () => {
             it('the avatar should be 16px size When input number less than 16', () => {
                 componentInstance.size = 0;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const avatarContainer = fixture.debugElement.query(By.css('.thy-avatar-16'));
@@ -171,6 +176,7 @@ describe('ThyAvatarComponent', () => {
             });
             it('the larger value should displayed When thySize is between the two values', () => {
                 componentInstance.size = 58;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const avatarContainer = fixture.debugElement.query(By.css('.thy-avatar-68'));
@@ -179,6 +185,7 @@ describe('ThyAvatarComponent', () => {
 
             it('the avatar should be 160px size When input number large than 160', () => {
                 componentInstance.size = 200;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const avatarContainer = fixture.debugElement.query(By.css('.thy-avatar-160'));
@@ -193,6 +200,7 @@ describe('ThyAvatarComponent', () => {
         });
 
         it('has .thy-avatar-disabled element when thyDisabled is true', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const avatarContainer = fixture.nativeElement.querySelector('.thy-avatar');
             expect(avatarContainer.querySelector('.thy-avatar-disabled')).not.toBeNull();
@@ -205,6 +213,7 @@ describe('ThyAvatarComponent', () => {
         });
 
         it('has .remove-link element when thyRemovable is true', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const avatarContainer = fixture.nativeElement.querySelector('.thy-avatar');
             expect(avatarContainer.querySelector('.remove-link')).not.toBeNull();
@@ -212,6 +221,7 @@ describe('ThyAvatarComponent', () => {
 
         it('should dispatch event when thyRemove work', () => {
             dispatchFakeEvent(fixture.nativeElement, 'mouseover', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const avatarContainer = fixture.nativeElement.querySelector('.thy-avatar');
             dispatchFakeEvent(avatarContainer, 'mouseover', true);
@@ -220,6 +230,7 @@ describe('ThyAvatarComponent', () => {
             expect(closeIcon).toBeTruthy();
             const removeSpy = spyOn(fixture.componentInstance, 'remove');
             dispatchFakeEvent(closeIcon, 'click', true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(removeSpy).toHaveBeenCalledTimes(1);
         });
@@ -231,8 +242,10 @@ describe('ThyAvatarComponent', () => {
         });
 
         it('should name span instead of img, and emit thyError', (done: DoneFn) => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.componentInstance.errorEmit$.subscribe(() => {
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const avatarContainer = fixture.nativeElement.querySelector('.thy-avatar');
                 expect(avatarContainer.querySelector('img')).toBeFalsy();
@@ -249,6 +262,7 @@ describe('ThyAvatarComponent', () => {
         });
 
         it('should set and remove `loading` and `fetchpriority` attributes when those are changed', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const avatarContainer = fixture.nativeElement.querySelector('.thy-avatar');
@@ -259,6 +273,7 @@ describe('ThyAvatarComponent', () => {
 
             componentInstance.loading = 'lazy';
             componentInstance.fetchPriority = 'auto';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(image.getAttribute('loading')).toEqual('lazy');

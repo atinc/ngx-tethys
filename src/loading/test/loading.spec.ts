@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyLoading, ThyLoadingModule } from 'ngx-tethys/loading';
@@ -11,7 +11,6 @@ import { ThyLoading, ThyLoadingModule } from 'ngx-tethys/loading';
         }
         <thy-loading [thyDone]="loadingDone" [thyIsMask]="isMask" [thyTips]="tips" [thySimple]="simple"></thy-loading>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyLoadingModule]
 })
 export class TestLoadingComponent {
@@ -24,7 +23,6 @@ export class TestLoadingComponent {
 @Component({
     selector: `test-loading-simple-attribute`,
     template: `<thy-loading thySimple></thy-loading><thy-loading thySimple="true"></thy-loading>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyLoading]
 })
 export class TestLoadingSimpleAttributeComponent {}
@@ -32,7 +30,6 @@ export class TestLoadingSimpleAttributeComponent {}
 @Component({
     selector: `test-loading-deprecated-tip`,
     template: `<thy-loading [thyDone]="false" [thyTip]="tip"></thy-loading>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyLoadingModule]
 })
 export class TestLoadingDeprecatedTipComponent {
@@ -61,6 +58,7 @@ describe('test loading', () => {
 
     it('thyDone', () => {
         testComponent.loadingDone = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(loadingElement.classList).toContain('thy-loading');
         expect(loadingElement.classList).not.toContain('thy-loading-done');
@@ -69,6 +67,7 @@ describe('test loading', () => {
         expect(loadingElement.querySelector('.thy-spot')).toBeTruthy();
 
         testComponent.loadingDone = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(loadingElement.classList).toContain('thy-loading-done');
         expect(loadingElement.querySelector('.thy-loading-indicator')).toBeFalsy();
@@ -79,35 +78,42 @@ describe('test loading', () => {
     it('thyIsMask', () => {
         testComponent.isMask = false;
         testComponent.loadingDone = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(loadingElement.classList.contains('thy-loading-mask')).toBe(false);
 
         testComponent.isMask = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(loadingElement.classList.contains('thy-loading-mask')).toBe(true);
         expect(loadingElement.querySelector('.thy-loading-container')).toBeTruthy();
 
         testComponent.loadingDone = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(loadingElement.classList.contains('thy-loading-mask')).toBe(false);
         expect(loadingElement.classList.contains('thy-loading-done')).toBe(true);
     });
 
     it('thySimple', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(loadingElement.classList).not.toContain('thy-loading-simple');
 
         testComponent.simple = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(loadingElement.classList).toContain('thy-loading-simple');
 
         testComponent.simple = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(loadingElement.classList).not.toContain('thy-loading-simple');
     });
 
     it('should enable simple mode when thySimple or thySimple="true"', () => {
         const simpleFixture = TestBed.createComponent(TestLoadingSimpleAttributeComponent);
+        simpleFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         simpleFixture.detectChanges();
         const loadings = simpleFixture.debugElement.queryAll(By.directive(ThyLoading));
         expect(loadings.length).toBe(2);
@@ -115,15 +121,18 @@ describe('test loading', () => {
     });
 
     it('thyTips', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(loadingElement.textContent).toEqual('');
         testComponent.tips = 'custom loading tip';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(loadingElement.textContent).toEqual('custom loading tip');
     });
 
     it('should still work with deprecated thyTip', () => {
         const deprecatedFixture = TestBed.createComponent(TestLoadingDeprecatedTipComponent);
+        deprecatedFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         deprecatedFixture.detectChanges();
         const deprecatedLoading = deprecatedFixture.debugElement.query(By.directive(ThyLoading));
         expect(deprecatedLoading.nativeElement.textContent).toEqual('custom loading tip');
@@ -131,6 +140,7 @@ describe('test loading', () => {
 
     it('should show the indicator when no loading input is set', () => {
         const defaultFixture = TestBed.createComponent(TestLoadingDefaultComponent);
+        defaultFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         defaultFixture.detectChanges();
         const loadingElement = defaultFixture.debugElement.query(By.directive(ThyLoading)).nativeElement as HTMLElement;
         expect(loadingElement.classList).not.toContain('thy-loading-done');
@@ -141,12 +151,14 @@ describe('test loading', () => {
         const stateFixture = TestBed.createComponent(TestLoadingStateComponent);
         const stateComponent = stateFixture.componentInstance;
         stateComponent.loading = false;
+        stateFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         stateFixture.detectChanges();
         const loadingElement = stateFixture.debugElement.query(By.directive(ThyLoading)).nativeElement as HTMLElement;
         expect(loadingElement.classList).toContain('thy-loading-done');
         expect(loadingElement.querySelector('.thy-loading-indicator')).toBeFalsy();
 
         stateComponent.loading = true;
+        stateFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         stateFixture.detectChanges();
         expect(loadingElement.classList).not.toContain('thy-loading-done');
         expect(loadingElement.querySelector('.thy-loading-indicator')).toBeTruthy();
@@ -157,6 +169,7 @@ describe('test loading', () => {
         const bothComponent = bothFixture.componentInstance;
         bothComponent.loading = false;
         bothComponent.done = false;
+        bothFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         bothFixture.detectChanges();
         const loadingElement = bothFixture.debugElement.query(By.directive(ThyLoading)).nativeElement as HTMLElement;
         expect(loadingElement.classList).not.toContain('thy-loading-done');
@@ -164,6 +177,7 @@ describe('test loading', () => {
 
         bothComponent.loading = true;
         bothComponent.done = true;
+        bothFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         bothFixture.detectChanges();
         expect(loadingElement.classList).toContain('thy-loading-done');
         expect(loadingElement.querySelector('.thy-loading-indicator')).toBeFalsy();
@@ -173,7 +187,6 @@ describe('test loading', () => {
 @Component({
     selector: 'test-loading-default',
     template: `<thy-loading></thy-loading>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyLoading]
 })
 class TestLoadingDefaultComponent {}
@@ -181,7 +194,6 @@ class TestLoadingDefaultComponent {}
 @Component({
     selector: 'test-loading-state',
     template: `<thy-loading [thyLoading]="loading"></thy-loading>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyLoading]
 })
 class TestLoadingStateComponent {
@@ -191,7 +203,6 @@ class TestLoadingStateComponent {
 @Component({
     selector: 'test-loading-both',
     template: `<thy-loading [thyLoading]="loading" [thyDone]="done"></thy-loading>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyLoading]
 })
 class TestLoadingBothComponent {

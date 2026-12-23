@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed, ComponentFixture, tick, discardPeriodicTasks } from '@angular/core/testing';
 import { ThyBreadcrumbModule, ThyBreadcrumbItem } from 'ngx-tethys/breadcrumb';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideHttpClient, withXhr } from '@angular/common/http';
@@ -12,7 +12,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             <ng-template #item let-value>{{ value }}</ng-template>
         </thy-breadcrumb>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyBreadcrumbModule]
 })
 class ThyDemoBreadcrumbWithItemsComponent {
@@ -36,12 +35,14 @@ describe('ThyBreadcrumb With Items', () => {
 
     beforeEach(() => {
         fixture = TestBed.createComponent(ThyDemoBreadcrumbWithItemsComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
     it(`should ellipsis when items length less than or equal maxCount`, () => {
         const breadcrumbs = ['一级', '二级', '三级', '四级'];
         fixture.componentInstance.breadcrumbs = breadcrumbs;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const breadcrumbItems = fixture.debugElement.queryAll(By.directive(ThyBreadcrumbItem));
@@ -53,6 +54,7 @@ describe('ThyBreadcrumb With Items', () => {
 
     it(`should not ellipsis when thyMaxCount is 0`, () => {
         fixture.componentInstance.maxCount = 0;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const breadcrumbItems = fixture.debugElement.queryAll(By.directive(ThyBreadcrumbItem));
         expect(breadcrumbItems.length).toBe(fixture.componentInstance.breadcrumbs.length);
@@ -60,14 +62,17 @@ describe('ThyBreadcrumb With Items', () => {
 
     it(`should ellipsis correctly`, fakeAsync(() => {
         const breadcrumbItems = fixture.debugElement.queryAll(By.directive(ThyBreadcrumbItem));
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(breadcrumbItems.length).toBe(fixture.componentInstance.maxCount);
         const ellipsisAction: HTMLElement = breadcrumbItems[1].query(By.css('.ellipsis-action')).nativeElement;
         expect(ellipsisAction).toBeTruthy();
 
         ellipsisAction.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const dropdown = document.querySelector('thy-dropdown-menu');
         const dropdownItems = dropdown.querySelectorAll('.dropdown-menu-item');
@@ -78,6 +83,7 @@ describe('ThyBreadcrumb With Items', () => {
 
     it(`should expandable worked`, () => {
         fixture.componentInstance.expandable = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const breadcrumbItems = fixture.debugElement.queryAll(By.directive(ThyBreadcrumbItem));
         const ellipsisAction: HTMLElement = breadcrumbItems[1].query(By.css('.ellipsis-action')).nativeElement;

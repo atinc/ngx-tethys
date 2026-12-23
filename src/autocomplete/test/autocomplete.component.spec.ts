@@ -10,7 +10,7 @@ import { keycodes } from 'ngx-tethys/util';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { Platform } from '@angular/cdk/platform';
 
-import { Component, DebugElement, viewChild, viewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, viewChild, viewChildren, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, inject, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -44,7 +44,6 @@ import { ThyFormControlAppearance } from 'ngx-tethys/core';
             </thy-autocomplete>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyOptionModule, ThyInputModule, ThyAutocompleteModule]
 })
 class BasicSelectComponent {
@@ -86,7 +85,6 @@ class BasicSelectComponent {
             </thy-autocomplete>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyOptionModule, ThyAutocompleteModule]
 })
 class AppearanceAutocompleteComponent {
@@ -114,7 +112,6 @@ class AppearanceAutocompleteComponent {
             </thy-autocomplete>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyInputModule, ThyOptionModule, ThyAutocompleteModule]
 })
 class InputSearchSelectComponent {
@@ -165,6 +162,7 @@ describe('ThyAutocomplete', () => {
 
             beforeEach(fakeAsync(() => {
                 fixture = TestBed.createComponent(BasicSelectComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
                 trigger = fixture.debugElement.query(By.css('input')).nativeElement;
@@ -181,6 +179,7 @@ describe('ThyAutocomplete', () => {
             it('should open the panel when trigger focused', fakeAsync(() => {
                 expect(fixture.componentInstance.autocomplete().isOpened).toBe(false);
                 dispatchFakeEvent(trigger, 'focusin');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 expect(fixture.componentInstance.autocomplete().isOpened).toBe(true);
@@ -192,6 +191,7 @@ describe('ThyAutocomplete', () => {
             it('should open the panel when type char in trigger input', fakeAsync(() => {
                 expect(fixture.componentInstance.autocomplete().isOpened).toBe(false);
                 typeInElement('aa', trigger as HTMLInputElement);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 expect(fixture.componentInstance.autocomplete().isOpened).toBe(true);
@@ -202,6 +202,7 @@ describe('ThyAutocomplete', () => {
 
             it('should emit opened event when the panel opened', fakeAsync(() => {
                 dispatchFakeEvent(trigger, 'focusin');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 expect(fixture.componentInstance.openedSpy).toHaveBeenCalled();
@@ -209,17 +210,20 @@ describe('ThyAutocomplete', () => {
 
             it('should onKeydown be called when focusin and keydown', fakeAsync(() => {
                 dispatchFakeEvent(trigger, 'focusin');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
 
                 const keydownSpy = spyOn(fixture.componentInstance.autocompleteDirective(), 'onKeydown');
                 dispatchKeyboardEvent(trigger, 'keydown', keycodes.DOWN_ARROW);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 expect(keydownSpy).toHaveBeenCalled();
 
                 const clickOutsideSpy = spyOn<any>(fixture.componentInstance.autocompleteDirective(), 'setValueAndClose');
                 dispatchFakeEvent(document, 'click', false);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 expect(clickOutsideSpy).toHaveBeenCalled();
@@ -227,10 +231,12 @@ describe('ThyAutocomplete', () => {
 
             it('should get correct activeItem  when keydown DOWN_ARROW and ENTER', fakeAsync(() => {
                 dispatchFakeEvent(trigger, 'focusin');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
 
                 fixture.componentInstance.autocompleteDirective()['autocompleteRef'].updatePosition();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
 
@@ -239,6 +245,7 @@ describe('ThyAutocomplete', () => {
                 expect(activeItem).toBeFalsy();
 
                 dispatchKeyboardEvent(trigger, 'keydown', keycodes.DOWN_ARROW);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 const newActiveItem = autocompleteDirective.thyAutocomplete()?.keyManager?.activeItem;
@@ -247,6 +254,7 @@ describe('ThyAutocomplete', () => {
                 const selectViaInteractionSpy = spyOn<any>(autocompleteDirective.activeOption(), 'selectViaInteraction');
                 const resetActiveItemSpy = spyOn<any>(autocompleteDirective, 'resetActiveItem');
                 dispatchKeyboardEvent(trigger, 'keydown', keycodes.ENTER);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 expect(selectViaInteractionSpy).toHaveBeenCalled();
@@ -255,10 +263,12 @@ describe('ThyAutocomplete', () => {
 
             it('should get highlight activeItem  when thyAutoActiveFirstOption is true', fakeAsync(() => {
                 fixture.componentInstance.autoActiveFirstOption = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
 
                 dispatchFakeEvent(trigger, 'focusin');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
 
@@ -267,6 +277,7 @@ describe('ThyAutocomplete', () => {
                 expect(activeItem).toBeTruthy();
 
                 dispatchKeyboardEvent(trigger, 'keydown', keycodes.DOWN_ARROW);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 const newActiveItem = autocompleteDirective.thyAutocomplete()?.keyManager?.activeItem;
@@ -276,6 +287,7 @@ describe('ThyAutocomplete', () => {
             it('should openPanel be called when keydown DOWN_ARROW not focusin', fakeAsync(() => {
                 const openPanelSpy = spyOn(fixture.componentInstance.autocompleteDirective(), 'openPanel');
                 dispatchKeyboardEvent(trigger, 'keydown', keycodes.DOWN_ARROW);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 expect(openPanelSpy).toHaveBeenCalled();
@@ -283,12 +295,14 @@ describe('ThyAutocomplete', () => {
 
             it('should openPanel when keydown DOWN_ARROW not focusin', fakeAsync(() => {
                 dispatchKeyboardEvent(trigger, 'keydown', keycodes.DOWN_ARROW);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 expect(fixture.componentInstance.autocompleteDirective().panelOpened).toBe(true);
 
                 const resetActiveItemSpy = spyOn<any>(fixture.componentInstance.autocompleteDirective(), 'resetActiveItem');
                 dispatchKeyboardEvent(trigger, 'keydown', keycodes.ESCAPE);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 expect(resetActiveItemSpy).toHaveBeenCalled();
@@ -296,14 +310,17 @@ describe('ThyAutocomplete', () => {
 
             it('should select correct option when keydown focusin and UP_ARROW', fakeAsync(() => {
                 dispatchFakeEvent(trigger, 'focusin');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
 
                 dispatchKeyboardEvent(trigger, 'keydown', keycodes.UP_ARROW);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
 
                 dispatchKeyboardEvent(trigger, 'keydown', keycodes.ENTER);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
 
@@ -312,10 +329,12 @@ describe('ThyAutocomplete', () => {
 
             it('should close the panel when option is clicked', fakeAsync(() => {
                 dispatchFakeEvent(trigger, 'focusin');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 const option = overlayContainerElement.querySelector('thy-option-render') as HTMLElement;
                 option.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 expect(fixture.componentInstance.autocomplete().isOpened).toBe(false);
@@ -328,11 +347,13 @@ describe('ThyAutocomplete', () => {
                     closedSpy();
                 });
                 dispatchFakeEvent(trigger, 'focusin');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 expect(closedSpy).not.toHaveBeenCalled();
                 const option = overlayContainerElement.querySelector('thy-option-render') as HTMLElement;
                 option.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 expect(closedSpy).toHaveBeenCalled();
@@ -345,6 +366,7 @@ describe('ThyAutocomplete', () => {
 
             beforeEach(fakeAsync(() => {
                 fixture = TestBed.createComponent(AppearanceAutocompleteComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
                 trigger = fixture.debugElement.query(By.css('input')).nativeElement;
@@ -357,6 +379,7 @@ describe('ThyAutocomplete', () => {
 
             it('should add form-control-subtle when thyAppearance is subtle', () => {
                 fixture.componentInstance.appearance = 'subtle';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(trigger.classList.contains('form-control-subtle')).toBe(true);
                 expect(trigger.classList.contains('form-control-ghost')).toBe(false);
@@ -364,6 +387,7 @@ describe('ThyAutocomplete', () => {
 
             it('should add form-control-ghost when thyAppearance is ghost', () => {
                 fixture.componentInstance.appearance = 'ghost';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(trigger.classList.contains('form-control-ghost')).toBe(true);
                 expect(trigger.classList.contains('form-control-subtle')).toBe(false);
@@ -371,6 +395,7 @@ describe('ThyAutocomplete', () => {
 
             it('should use outline appearance when thyAppearance is undefined', () => {
                 fixture.componentInstance.appearance = undefined;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(trigger.classList.contains('form-control-subtle')).toBe(false);
                 expect(trigger.classList.contains('form-control-ghost')).toBe(false);
@@ -384,6 +409,7 @@ describe('ThyAutocomplete', () => {
             beforeEach(fakeAsync(() => {
                 fixture = TestBed.createComponent(InputSearchSelectComponent);
                 debugSearchElement = fixture.debugElement.query(By.directive(ThyInputSearch));
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
             }));
@@ -398,24 +424,29 @@ describe('ThyAutocomplete', () => {
 
             it('should close the panel when option is clicked', fakeAsync(() => {
                 dispatchFakeEvent(debugSearchElement.nativeElement, 'focusin');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 const option = overlayContainerElement.querySelector('thy-option-render') as HTMLElement;
                 option.click();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 expect(fixture.componentInstance.autocomplete().isOpened).toBe(false);
                 expect(debugSearchElement.nativeElement.querySelector('input').value).toEqual('Steak');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
             }));
 
             it('should disable autocomplete open', fakeAsync(() => {
                 fixture.componentInstance.isFocusOpen = false;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
 
                 dispatchFakeEvent(debugSearchElement.nativeElement, 'focusin');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 expect(overlayContainerElement.querySelector('.thy-autocomplete-container')).toBeNull();

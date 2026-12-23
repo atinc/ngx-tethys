@@ -1,7 +1,7 @@
 import { ThyPopover } from 'ngx-tethys/popover';
 import { dispatchFakeEvent, dispatchKeyboardEvent } from 'ngx-tethys/testing';
 import { ENTER } from 'ngx-tethys/util';
-import { Component, DebugElement, ElementRef, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ElementRef, OnInit, TemplateRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, inject, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -19,7 +19,6 @@ import { ThyInputDirective } from 'ngx-tethys/input';
             <textarea [(ngModel)]="value" thyInput [thyMention]="mentions" [thyPopoverConfig]="popoverConfig"></textarea>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyMentionDirective, ThyInputDirective]
 })
 class ThyTestMentionBasicComponent implements OnInit {
@@ -63,7 +62,6 @@ class ThyTestMentionBasicComponent implements OnInit {
             </ng-template>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyMentionDirective, ThySelectionList, ThySelectOptionGroup, ThyListOption, ThyInputDirective]
 })
 class ThyTestMentionSuggestionsTemplateComponent implements OnInit {
@@ -104,7 +102,6 @@ class ThyTestMentionSuggestionsTemplateComponent implements OnInit {
                 [(ngModel)]="value" />
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ThyMentionDirective, ThyInputDirective]
 })
 class ThyTestInputMentionComponent implements OnInit {
@@ -131,7 +128,6 @@ class ThyTestInputMentionComponent implements OnInit {
             <p class="example-text" #exampleText contenteditable="true" [thyMention]="mentions">&#64;t</p>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyMentionDirective, ThyInputDirective]
 })
 class ThyTestContenteditableMentionComponent implements OnInit {
@@ -163,6 +159,7 @@ describe('MentionDirective', () => {
         });
         TestBed.compileComponents();
         fixture = TestBed.createComponent(ThyTestMentionBasicComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         inputDebugElement = fixture.debugElement.query(By.css('textarea'));
         inputElement = inputDebugElement.nativeElement;
@@ -183,6 +180,7 @@ describe('MentionDirective', () => {
 
     it('should open suggestions popover success', () => {
         mentionDirective['openSuggestions']({ query: { term: 'test1', start: 0, end: 1 }, mention: mentionDirective.mentions()[0] });
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const panelElement = document.querySelector('.mention-popover-panel');
         expect(panelElement).toBeTruthy();
@@ -193,6 +191,7 @@ describe('MentionDirective', () => {
 
     it('should limit effect', () => {
         mentionDirective['openSuggestions']({ query: { term: 'test', start: 0, end: 1 }, mention: mentionDirective.mentions()[0] });
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const suggestionsElement = document.querySelectorAll('thy-mention-suggestions .thy-list-option');
         expect(suggestionsElement.length).toEqual(2);
@@ -203,6 +202,7 @@ describe('MentionDirective', () => {
         inputElement.setSelectionRange(2, 2);
         // @ts-ignore
         mentionDirective['lookup'](null);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const panelElement = document.querySelector('.mention-popover-panel')!;
         expect(fixture.componentInstance.value).toEqual('@t');
@@ -224,6 +224,7 @@ describe('MentionSuggestionsTemplateDirective', () => {
         });
         TestBed.compileComponents();
         fixture = TestBed.createComponent(ThyTestMentionSuggestionsTemplateComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         inputDebugElement = fixture.debugElement.query(By.css('textarea'));
         mentionDirective = inputDebugElement.injector.get<ThyMentionDirective>(ThyMentionDirective);
@@ -244,6 +245,7 @@ describe('MentionSuggestionsTemplateDirective', () => {
     it('should open group suggestions-template popover and show group', () => {
         // @ts-ignore
         mentionDirective['lookup'](null);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const panelElement = document.querySelector('.mention-suggestions-template-popover-panel');
         expect(panelElement).toBeTruthy();
@@ -269,6 +271,7 @@ describe('TestMentionInput', () => {
         });
         TestBed.compileComponents();
         fixture = TestBed.createComponent(ThyTestInputMentionComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         inputDebugElement = fixture.debugElement.query(By.css('input'));
         inputElement = inputDebugElement.nativeElement;
@@ -277,6 +280,7 @@ describe('TestMentionInput', () => {
 
     it('should input @ open suggestions and delete @ close suggestions', fakeAsync(() => {
         fixture.componentInstance.value = '';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         inputElement.value = '@';
         dispatchFakeEvent(inputElement, 'input', true);
@@ -284,12 +288,14 @@ describe('TestMentionInput', () => {
         inputElement.value = '';
         dispatchFakeEvent(inputElement, 'input', true);
         tick(1000);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixture.componentInstance.mentionDirective.isOpened).toBeFalsy();
     }));
 
     it('should click open suggestions before input @', () => {
         inputElement.value = '@';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dispatchFakeEvent(inputElement, 'click', true);
         expect(fixture.componentInstance.mentionDirective.isOpened).toBeTruthy();
@@ -309,6 +315,7 @@ describe('TestContenteditableMention', () => {
         });
         TestBed.compileComponents();
         fixture = TestBed.createComponent(ThyTestContenteditableMentionComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         textDebugElement = fixture.debugElement.query(By.directive(ThyMentionDirective));
         textElement = textDebugElement.nativeElement;
@@ -317,6 +324,7 @@ describe('TestContenteditableMention', () => {
 
     it('should click open suggestions before input @', () => {
         textElement.innerText = '@';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dispatchFakeEvent(textElement, 'click', true);
         // @ts-ignore
@@ -327,6 +335,7 @@ describe('TestContenteditableMention', () => {
         dispatchFakeEvent(textElement, 'click', true);
         // @ts-ignore
         mentionDirective['lookup'](null);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const panelElement = document.querySelector('.thy-mention-suggestions');
         expect(textElement.innerText).toEqual('@t');

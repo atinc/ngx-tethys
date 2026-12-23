@@ -1,4 +1,4 @@
-import { Component, DebugElement, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, signal, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyPage } from 'ngx-tethys/table';
@@ -13,7 +13,13 @@ import { SelectionModel } from '@angular/cdk/collections';
 @Component({
     selector: 'thy-native-table-test',
     template: `
-        <thy-native-table #nativeTable [thyData]="data" [thyAppearance]="theme" [thyTheme]="deprecatedTheme" [thySize]="size" [thyEmptyOptions]="emptyOptions">
+        <thy-native-table
+            #nativeTable
+            [thyData]="data"
+            [thyAppearance]="theme"
+            [thyTheme]="deprecatedTheme"
+            [thySize]="size"
+            [thyEmptyOptions]="emptyOptions">
             <thead>
                 <tr>
                     <th thyWidth="50px">Id</th>
@@ -40,7 +46,6 @@ import { SelectionModel } from '@angular/cdk/collections';
             </tbody>
         </thy-native-table>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyNativeTableModule, FormsModule]
 })
 class ThyNativeTableTestComponent {
@@ -106,6 +111,7 @@ describe('ThyNativeTable: basic', () => {
     });
 
     it('should have correct class', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('thy-native-table')).toBe(true);
         expect(table.classList.contains('native-table-default')).toBe(true);
@@ -122,6 +128,7 @@ describe('ThyNativeTable: basic', () => {
         }
     });
     it('thyWidth of th is correct', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const cols = tableComponent.nativeElement.querySelectorAll('colgroup col');
         expect(cols[0].offsetWidth).toEqual(50);
@@ -130,12 +137,14 @@ describe('ThyNativeTable: basic', () => {
 
     it('should have correct class when thyAppearance is bordered', () => {
         testComponent.theme = 'bordered';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('native-table-bordered')).toBe(true);
     });
 
     it('should have correct class when thyAppearance is boxed', () => {
         testComponent.theme = 'boxed';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('native-table-boxed')).toBe(true);
     });
@@ -143,12 +152,14 @@ describe('ThyNativeTable: basic', () => {
     it('should have correct class when deprecated thyTheme is bordered', () => {
         testComponent.theme = '';
         testComponent.deprecatedTheme = 'bordered';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('native-table-bordered')).toBe(true);
     });
 
     it('should have correct class when thySize is md', () => {
         testComponent.size = '';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('native-table-md')).toBe(true);
     });
@@ -156,13 +167,16 @@ describe('ThyNativeTable: basic', () => {
     it('should have correct class for sizes', () => {
         ['xs', 'sm', 'md', 'lg', 'default', 'xlg'].forEach(size => {
             testComponent.size = size;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(table.classList.contains(`native-table-${size}`)).toBe(true);
         });
     });
     it('should have thy-empty component when data is []', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent.data = [];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const defaultEmptyComponent = tableComponent.nativeElement.querySelector('thy-empty');
         expect(defaultEmptyComponent).toBeTruthy();
@@ -170,6 +184,7 @@ describe('ThyNativeTable: basic', () => {
 
     it('should display emptyOptions msg when data is [] and has thyEmptyOptions', () => {
         testComponent.data = [];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const empty = tableComponent.nativeElement.querySelector('.thy-empty-text');
         expect(empty.innerText).toBe(testComponent.emptyOptions.message);
@@ -208,7 +223,6 @@ describe('ThyNativeTable: basic', () => {
             </tbody>
         </thy-native-table>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyNativeTableModule, FormsModule]
 })
 class ThyNativeTableCheckboxTestComponent {
@@ -253,6 +267,7 @@ describe('ThyNativeTable: checkbox', () => {
     });
 
     it('should display checkbox', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const checkboxTh = tableComponent.nativeElement.querySelectorAll('tr th[thyheadercell="checkbox"]');
         const checkboxTd = tableComponent.nativeElement.querySelectorAll('tr td[thycell="checkbox"]');
@@ -261,23 +276,29 @@ describe('ThyNativeTable: checkbox', () => {
     });
 
     it('should call thyCheckedChange of th[thyheadercell="checkbox"] when click checkbox', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const checkboxTh = tableComponent.nativeElement.querySelector('tr th[thyheadercell="checkbox"] label input');
         const checkboxThSpy = spyOn(testComponent, 'onCheckedAllChange');
         checkboxTh.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         flush();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(checkboxThSpy).toHaveBeenCalled();
     }));
 
     it('should call thyCheckedChange of td[thycell="checkbox"] when click checkbox', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const checkboxTd = tableComponent.nativeElement.querySelector('tr td[thycell="checkbox"] label input');
         const checkboxTdSpy = spyOn(testComponent, 'onCheckedRowChange');
         checkboxTd.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         flush();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(checkboxTdSpy).toHaveBeenCalled();
     }));
@@ -317,7 +338,6 @@ describe('ThyNativeTable: checkbox', () => {
             }
         </tbody>
     </thy-native-table> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyNativeTableModule, FormsModule]
 })
 class ThyNativeTableFixedTestComponent {
@@ -352,6 +372,7 @@ describe('ThyNativeTable: fixed', () => {
     });
 
     it('should have fixed left column', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const fixedLeftTh = tableComponent.nativeElement.querySelectorAll('th[thyfixedleft]');
         expect(fixedLeftTh.length).toBe(2);
@@ -368,6 +389,7 @@ describe('ThyNativeTable: fixed', () => {
         });
     });
     it('should have fixed right column', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const fixedRight = tableComponent.nativeElement.querySelectorAll('th[thyfixedright]');
         expect(fixedRight.length).toBe(1);

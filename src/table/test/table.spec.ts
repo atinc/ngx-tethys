@@ -1,6 +1,6 @@
 import { ThySwitch } from 'ngx-tethys/switch';
 import { createFakeEvent, dispatchFakeEvent, dispatchMouseEvent } from 'ngx-tethys/testing';
-import { ApplicationRef, Component, DebugElement, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ApplicationRef, Component, DebugElement, TemplateRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -81,7 +81,6 @@ import { SafeAny } from 'ngx-tethys/types';
         </thy-table>
         <ng-template #total let-total>共{{ total }}条</ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTable, ThyTableColumnComponent]
 })
 class ThyDemoDefaultTableComponent {
@@ -234,6 +233,7 @@ describe('ThyTable: basic', () => {
     });
 
     it('should have correct class', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('table')).toBe(true);
         expect(table.classList.contains('table-default')).toBe(true);
@@ -253,42 +253,49 @@ describe('ThyTable: basic', () => {
 
     it('should display emptyOptions msg when model is [] and has thyEmptyOptions', () => {
         testComponent.model = [];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const empty = tableComponent.nativeElement.querySelector('.thy-empty-text');
         expect(empty.innerText).toBe(testComponent.emptyOptions.message);
     });
 
     it('should th "姓名" when thyTitle is "姓名"', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const headColumnItem = rows[0].querySelectorAll('th');
         expect(headColumnItem[1].innerText.trim()).toEqual('姓名');
     });
 
     it('should td "张三" when row name is "张三"', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const firstRowColumnItem = rows[1].querySelectorAll('td');
         expect(firstRowColumnItem[1].innerText.trim()).toEqual('张三');
     });
 
     it('should td "" when column not set thyDefaultText and row age is ""', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const firstRowColumnItem = rows[1].querySelectorAll('td');
         expect(firstRowColumnItem[2].innerText.trim()).toEqual('');
     });
 
     it('should th have correct class when column head set thyHeaderClassName is header-class-name', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const firstRowColumnItem = rows[0].querySelectorAll('th');
         expect(firstRowColumnItem[2].classList.contains('header-class-name')).toBe(true);
     });
 
     it('should td is "这是一条测试数据" when column thyDefaultText is "-" and row item is "这是一条测试数据"', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const secondRowColumnItem = rows[2].querySelectorAll('td');
         expect(secondRowColumnItem[3].innerText.trim()).toEqual('这是一条测试数据');
     });
 
     it('should text is "-" when column thyDefaultText is "-" and row item is ""', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const secondRowColumnItem = rows[1].querySelectorAll('td');
         const defaultElement = secondRowColumnItem[3].querySelector('.text-desc');
@@ -296,12 +303,14 @@ describe('ThyTable: basic', () => {
     });
 
     it('have checkbox when column set thyType checkbox', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const inputElement = rows[1].querySelector('input');
         expect(inputElement.type).toEqual('checkbox');
     });
 
     it('should have thy-switch when thyType is switch', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const switchComponent = rows[1].querySelector('thy-switch');
         expect(switchComponent).toBeTruthy();
@@ -322,18 +331,21 @@ describe('ThyTable: basic', () => {
 
     it('should have correct class when isRowSelect is true', () => {
         testComponent.isRowSelect = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('table-hover')).toBe(true);
     });
 
     it('should have correct class when thyDraggable is true', () => {
         testComponent.isDraggable = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('table-draggable')).toBe(true);
     });
 
     it('should have correct class when thyAppearance is bordered', () => {
         testComponent.theme = 'bordered';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('table')).toBe(true);
         expect(table.classList.contains('table-bordered')).toBe(true);
@@ -341,6 +353,7 @@ describe('ThyTable: basic', () => {
 
     it('should have correct class when thyAppearance is boxed', () => {
         testComponent.theme = 'boxed';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableComponent.nativeElement.classList.contains('thy-table')).toBe(true);
         expect(tableComponent.nativeElement.classList.contains('thy-table-boxed')).toBe(true);
@@ -351,6 +364,7 @@ describe('ThyTable: basic', () => {
     it('should have correct class when deprecated thyTheme is bordered', () => {
         testComponent.theme = '';
         testComponent.deprecatedTheme = 'bordered';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('table')).toBe(true);
         expect(table.classList.contains('table-bordered')).toBe(true);
@@ -358,6 +372,7 @@ describe('ThyTable: basic', () => {
 
     it('should have correct class when thySize is md', () => {
         testComponent.size = '';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('table')).toBe(true);
         expect(table.classList.contains('table-md')).toBe(true);
@@ -366,6 +381,7 @@ describe('ThyTable: basic', () => {
     it('should have correct class for sizes', () => {
         ['xs', 'sm', 'md', 'lg', 'default', 'xlg'].forEach(size => {
             testComponent.size = size;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(table.classList.contains('table')).toBe(true);
             expect(table.classList.contains(`table-${size}`)).toBe(true);
@@ -374,6 +390,7 @@ describe('ThyTable: basic', () => {
 
     it('should have correct class when className is class-name', () => {
         testComponent.tableClassName = 'class-name';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('class-name')).toBe(true);
     });
@@ -381,6 +398,7 @@ describe('ThyTable: basic', () => {
     it('should have correct class when className is class-name, thySize is sm', () => {
         testComponent.tableClassName = 'class-name';
         testComponent.size = 'sm';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('class-name')).toBe(true);
         expect(table.classList.contains('table')).toBe(true);
@@ -388,6 +406,7 @@ describe('ThyTable: basic', () => {
     });
 
     it('should set column as operational', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const rows: HTMLElement[] = tableComponent.nativeElement.querySelectorAll('tr');
         rows.forEach((row, index) => {
@@ -400,6 +419,7 @@ describe('ThyTable: basic', () => {
     });
 
     it('should set column as secondary', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const rows: HTMLElement[] = tableComponent.nativeElement.querySelectorAll('tr');
         rows.forEach((row, index) => {
@@ -413,6 +433,7 @@ describe('ThyTable: basic', () => {
 
     it('should have thy-empty component when model is []', () => {
         testComponent.model = [];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const defaultEmptyComponent = tableComponent.nativeElement.querySelector('thy-empty');
         expect(defaultEmptyComponent).toBeTruthy();
@@ -420,6 +441,7 @@ describe('ThyTable: basic', () => {
 
     it('should have thy-table-skeleton component when isLoadingDone is false', () => {
         testComponent.isLoadingDone = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const skeletonElement = tableComponent.nativeElement.querySelector('thy-table-skeleton');
         expect(skeletonElement).toBeTruthy();
@@ -431,6 +453,7 @@ describe('ThyTable: basic', () => {
             size: 8,
             total: 6
         };
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const paginationComponent = tableComponent.nativeElement.querySelector('thy-pagination');
         expect(paginationComponent === null).toBe(true);
@@ -442,6 +465,7 @@ describe('ThyTable: basic', () => {
             size: 3,
             total: 6
         };
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const paginationComponent = tableComponent.nativeElement.querySelector('thy-pagination');
         const items = paginationComponent.querySelectorAll('li');
@@ -456,6 +480,7 @@ describe('ThyTable: basic', () => {
             total: 30
         };
         testComponent.showTotal = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const paginationComponent = tableComponent.nativeElement.querySelector('thy-pagination');
         expect(paginationComponent).toBeTruthy();
@@ -468,6 +493,7 @@ describe('ThyTable: basic', () => {
             total: 50
         };
         testComponent.showTotal = tableComponent.totalTemplate;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const paginationComponent = tableComponent.nativeElement.querySelector('thy-pagination');
         expect(paginationComponent).toBeTruthy();
@@ -475,22 +501,26 @@ describe('ThyTable: basic', () => {
 
     it('should show <thead> when thyHeadless is false, and hidden <thead> when thyHeadless is true', () => {
         testComponent.headless = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.querySelector('thead')).toBeTruthy();
 
         testComponent.headless = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.querySelector('thead')).toBeFalsy();
     });
 
     it('should has correct class and when variant is group', () => {
         testComponent.variant = 'group';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('table-group')).toBe(true);
     });
 
     it('should has group element when variant is group', () => {
         testComponent.variant = 'group';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const groups = table.querySelector('.thy-table-group');
         expect(groups).toBeTruthy();
@@ -499,6 +529,7 @@ describe('ThyTable: basic', () => {
     it('should has correct class when deprecated thyMode is group', () => {
         testComponent.variant = '';
         testComponent.deprecatedMode = 'group';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('table-group')).toBe(true);
     });
@@ -506,17 +537,21 @@ describe('ThyTable: basic', () => {
     it('should prefer thyVariant over deprecated thyMode', () => {
         testComponent.variant = 'list';
         testComponent.deprecatedMode = 'group';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('table-group')).toBe(false);
     });
 
     it('should call thyOnRowClick when click tr', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         const rowClickSpy = spyOn(testComponent, 'onRowClick');
         const event = dispatchFakeEvent(rows[1], 'click', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(1000);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(rowClickSpy).toHaveBeenCalled();
         expect(rowClickSpy).toHaveBeenCalledWith({ event: event, row: testComponent.model[0] });
@@ -525,12 +560,15 @@ describe('ThyTable: basic', () => {
     it('should call thyOnMultiSelectChange when click tr and thyWholeRowSelect is true', fakeAsync(() => {
         testComponent.isCheckbox = true;
         testComponent.isRowSelect = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         const multiSelectSpy = spyOn(testComponent, 'onMultiSelectChange');
         const event = dispatchFakeEvent(rows[1], 'click', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(1000);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(multiSelectSpy).toHaveBeenCalled();
         expect(multiSelectSpy).toHaveBeenCalledWith({ event: event, row: testComponent.model[0], rows: [testComponent.model[0]] });
@@ -538,13 +576,16 @@ describe('ThyTable: basic', () => {
 
     it('should call thyOnMultiSelectChange when click checkbox', fakeAsync(() => {
         testComponent.isCheckbox = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         const column = rows[1].querySelector('input');
         const multiSelectSpy = spyOn(testComponent, 'onMultiSelectChange');
         column.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(multiSelectSpy).toHaveBeenCalled();
     }));
@@ -552,18 +593,22 @@ describe('ThyTable: basic', () => {
     it('should call thyOnRadioSelectChange when click tr and thyWholeRowSelect is true', fakeAsync(() => {
         testComponent.isCheckbox = false;
         testComponent.isRowSelect = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         const multiSelectSpy = spyOn(testComponent, 'onRadioSelectChange');
         const event = dispatchFakeEvent(rows[1], 'click', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(1000);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(multiSelectSpy).toHaveBeenCalled();
         expect(multiSelectSpy).toHaveBeenCalledWith({ event: event, row: testComponent.model[0] });
     }));
 
     it('should call onPageChange when call table onPageChange', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const pageChangeSpy = spyOn(testComponent, 'onPageChange');
         const event = {
@@ -576,6 +621,7 @@ describe('ThyTable: basic', () => {
     });
 
     it('should call onPageIndexChange when call table onPageIndexChange', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const pageIndexChangeSpy = spyOn(testComponent, 'onPageIndexChange');
         const event = 1;
@@ -586,53 +632,66 @@ describe('ThyTable: basic', () => {
 
     it('should pageSizeChanger show correctly', () => {
         testComponent.showSizeChanger = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableComponent.nativeElement.querySelector('.thy-pagination .thy-pagination-size')).toBeFalsy();
 
         testComponent.showSizeChanger = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableComponent.nativeElement.querySelector('.thy-pagination .thy-pagination-size')).toBeTruthy();
     });
 
     it('should call onPageSizeChange when call table onPageSizeChange', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const pageSizeChangeSpy = spyOn(testComponent, 'onPageSizeChange');
         const paginationElement = tableComponent.nativeElement.querySelector('thy-select .form-control-custom');
         paginationElement.click();
         flush();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const index = 2;
         const el = document.querySelector('.thy-select-dropdown-options');
         (el.querySelectorAll('.thy-option-item')[index] as HTMLElement).click();
         flush();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(pageSizeChangeSpy).toHaveBeenCalledWith(testComponent.pagination.sizeOptions[index]);
     }));
 
     it('should call onSwitchChange when change switch', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const switchComponent: DebugElement = (tableComponent as DebugElement).query(By.directive(ThySwitch));
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         const switchChangeSpy = spyOn(testComponent, 'onSwitchChange');
         (switchComponent.componentInstance as ThySwitch).toggle({} as Event);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(1000);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(switchChangeSpy).toHaveBeenCalled();
     }));
 
     it('should call thyOnRowContextMenu when contextmenu', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const contextmenuSpy = spyOn(testComponent, 'onRowContextMenu');
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         const event = dispatchFakeEvent(rows[1], 'contextmenu');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(contextmenuSpy).toHaveBeenCalled();
         expect(contextmenuSpy).toHaveBeenCalledWith({ event: event, row: testComponent.model[0] });
@@ -640,14 +699,17 @@ describe('ThyTable: basic', () => {
 
     it('should add class thy-table-drag-preview when start drag', fakeAsync(() => {
         testComponent.isDraggable = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         const spy = spyOn(testComponent, 'onDraggableChange');
 
         dispatchMouseEvent(rows[1], 'mousedown', 0, 50);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         dispatchMouseEvent(rows[1], 'mousemove', 50, 50);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
         const previewTds = document.querySelector('.thy-table-drag-preview').querySelectorAll('td');
@@ -661,26 +723,31 @@ describe('ThyTable: basic', () => {
     }));
 
     it('should column header class updated when column `thyHeaderClassName` changing', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         let foundNodes = fixture.debugElement.nativeElement.getElementsByClassName(testComponent.columnHeaderClassName);
         expect(foundNodes.length).toEqual(2);
         testComponent.columnHeaderClassName = 'renamed-header-column-name';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         foundNodes = fixture.debugElement.nativeElement.getElementsByClassName(testComponent.columnHeaderClassName);
         expect(foundNodes.length).toEqual(2);
     });
 
     it('should set table min-width success', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const tableElement: HTMLTableElement = tableComponent.nativeElement.querySelector('table');
         expect(tableElement.style.getPropertyValue('min-width')).toEqual('500px');
         testComponent.tableMinWidth = null;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableElement.style.getPropertyPriority('minWidth')).toEqual('');
     });
 
     it('should set table layout is fixed', () => {
         testComponent.tableLayoutFixed = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const tableElement: HTMLTableElement = tableComponent.nativeElement.querySelector('table');
         expect(tableElement.classList).toContain('table-fixed');
@@ -689,6 +756,7 @@ describe('ThyTable: basic', () => {
     it('should table fixed header is worked', () => {
         testComponent.tableHeaderFixed = true;
         testComponent.tableHeight = 200;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableComponent.nativeElement.classList).toContain('thy-table-fixed-header');
         expect(tableComponent.nativeElement.style.height).toEqual('200px');
@@ -738,7 +806,6 @@ describe('ThyTable: basic', () => {
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTableModule]
 })
 class ThyDemoGroupTableComponent {
@@ -851,6 +918,7 @@ describe('ThyTable: group', () => {
         testComponent = fixture.debugElement.componentInstance;
         tableComponent = fixture.debugElement.query(By.directive(ThyTable));
         table = tableComponent.nativeElement.querySelector('table');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = table.querySelectorAll('tr');
     });
@@ -860,11 +928,13 @@ describe('ThyTable: group', () => {
     });
 
     it('should has correct class and when mode is group', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('table-group')).toBe(true);
     });
 
     it('should has group element when mode is group', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const groups = table.querySelector('.thy-table-group');
         expect(groups).toBeTruthy();
@@ -874,6 +944,7 @@ describe('ThyTable: group', () => {
         const deprecatedFixture = TestBed.createComponent(ThyDemoGroupTableComponent);
         deprecatedFixture.componentInstance.variant = '';
         deprecatedFixture.componentInstance.deprecatedMode = 'group';
+        deprecatedFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         deprecatedFixture.detectChanges();
         const deprecatedTable = deprecatedFixture.debugElement.query(By.directive(ThyTable)).nativeElement.querySelector('table');
         expect(deprecatedTable.classList.contains('table-group')).toBe(true);
@@ -881,6 +952,7 @@ describe('ThyTable: group', () => {
     });
 
     it('should set expand successfully', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableComponent.componentInstance.groups[0].expand).toBe(false);
         expect(tableComponent.componentInstance.groups[1].expand).toBe(true);
@@ -892,22 +964,26 @@ describe('ThyTable: group', () => {
         const trExpandElement = rows[1];
 
         dispatchFakeEvent(trExpandElement, 'click');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         expect(rows.length).toBe(9);
 
         dispatchFakeEvent(trExpandElement, 'click');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         expect(rows.length).toBe(6);
     }));
 
     it('should keep expand or collapse status', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableComponent.componentInstance.groups[0].expand).toBe(false);
 
         const trExpandElement = rows[1];
         dispatchFakeEvent(trExpandElement, 'click');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableComponent.componentInstance.groups[0].expand).toBe(true);
 
@@ -932,6 +1008,7 @@ describe('ThyTable: group', () => {
             }
         ];
 
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(buildGroupsSpy).toHaveBeenCalled();
         expect(tableComponent.componentInstance.groups[0].expand).toBe(true);
@@ -939,6 +1016,7 @@ describe('ThyTable: group', () => {
 
     it('should stop propagation on events dispatched on `.thy-sortable-item` rows', () => {
         testComponent.draggable = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const appRef = TestBed.inject(ApplicationRef);
         spyOn(appRef, 'tick');
@@ -952,20 +1030,24 @@ describe('ThyTable: group', () => {
 
     it('should have correct class when thyDraggable is true', () => {
         testComponent.draggable = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(table.classList.contains('table-draggable')).toBe(true);
     });
 
     it('should add class thy-table-drag-preview when group start drag', fakeAsync(() => {
         testComponent.draggable = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         const spy = spyOn(testComponent, 'thyOnDraggableChange');
 
         dispatchMouseEvent(rows[1], 'mousedown', 0, 50);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         dispatchMouseEvent(rows[1], 'mousemove', 50, 100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
         const previewTds = document.querySelector('.thy-table-drag-preview').querySelectorAll('td');
@@ -981,6 +1063,7 @@ describe('ThyTable: group', () => {
 
     it('should add class thy-table-drag-preview when children start drag', fakeAsync(() => {
         testComponent.draggable = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         const spy = spyOn(testComponent, 'thyOnDraggableChange');
@@ -990,9 +1073,11 @@ describe('ThyTable: group', () => {
         };
 
         dispatchMouseEvent(rows[3], 'mousedown', 0, 50);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         dispatchMouseEvent(rows[3], 'mousemove', offset.left, offset.top);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
         const previewTds = document.querySelector('.thy-table-drag-preview').querySelectorAll('td');
@@ -1059,7 +1144,6 @@ describe('ThyTable: group', () => {
         </thy-table>
         <ng-template #total let-total>共{{ total }}条</ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTableModule]
 })
 class ThyDemoEmptyTableComponent {
@@ -1126,6 +1210,7 @@ describe('ThyTable: empty', () => {
 
     it('should display custom empty template when model is [] and has empty', () => {
         testComponent.model = [];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const defaultEmptyComponent = tableComponent.nativeElement.querySelector('thy-empty');
         expect(defaultEmptyComponent).not.toBeTruthy();
@@ -1145,7 +1230,6 @@ describe('ThyTable: empty', () => {
             <thy-table-column thyTitle="Job" thyModelKey="job" [thyWidth]="'300px'" [thyFixed]="fixedRight"></thy-table-column>
         </thy-table>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTableModule]
 })
 class ThyDemoFixedTableComponent {
@@ -1177,9 +1261,11 @@ describe('ThyTable: fixed', () => {
 
     it('should be classes when fixed the left column', () => {
         tableComponent.componentInstance.hasFixed = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableComponent.query(By.css('.thy-table-fixed'))).toBeTruthy();
         testComponent.fixedLeft = 'left';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableComponent.query(By.css('.thy-table-fixed-column-left'))).toBeTruthy();
     });
@@ -1187,6 +1273,7 @@ describe('ThyTable: fixed', () => {
     it('should be right classes fixed the right column', () => {
         tableComponent.componentInstance.hasFixed = true;
         testComponent.fixedRight = 'right';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableComponent.query(By.css('.thy-table-fixed-column-right'))).toBeTruthy();
     });
@@ -1208,7 +1295,6 @@ describe('ThyTable: fixed', () => {
             <thy-table-column thyTitle="Address" thyModelKey="address"></thy-table-column>
         </thy-table>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTableModule]
 })
 class ThyDemoSortTableComponent {
@@ -1246,18 +1332,21 @@ describe('ThyTable: sort', () => {
     });
 
     it('should be hide sortable-icon when not sortable', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableComponent.query(By.css('.thy-table-column-sortable-icon'))).toBeFalsy();
     });
 
     it('should be show sortable-icon when sortable', () => {
         testComponent.sortable = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableComponent.query(By.css('.thy-table-column-sortable-icon'))).toBeTruthy();
     });
 
     it('should be have thy-table-column-sortable class in table column header when sortable', () => {
         testComponent.sortable = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const sortableColumnHeader = tableComponent.query(By.css('.thy-table-column-sortable'));
         expect(sortableColumnHeader).toBeTruthy();
@@ -1266,11 +1355,13 @@ describe('ThyTable: sort', () => {
 
     it(`should emit a sortChange event when sortable-column's header got clicked`, () => {
         testComponent.sortable = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const sortChangeSpy = spyOn(testComponent, 'onThyTableColumnSortChange');
         expect(sortChangeSpy).toHaveBeenCalledTimes(0);
         const sortableColumnHeader = tableComponent.query(By.css('.thy-table-column-sortable'));
         sortableColumnHeader.nativeElement.dispatchEvent(createFakeEvent('click'));
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const args = sortChangeSpy.calls.allArgs()[0][0];
@@ -1294,7 +1385,6 @@ describe('ThyTable: sort', () => {
             <thy-table-column thyTitle="名称" thyModelKey="name"></thy-table-column>
         </thy-table>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTable, ThyTableColumnComponent]
 })
 class ThyDemoRowTrackingTableComponent {
@@ -1321,6 +1411,7 @@ describe('ThyTable: row tracking', () => {
         const rowsBefore = new Map(getRows().map(row => [getText(row), row]));
         testComponent.model = [...testComponent.model].reverse();
         testComponent.groups = [...testComponent.groups];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const rowsAfter = getRows();
@@ -1339,12 +1430,14 @@ describe('ThyTable: row tracking', () => {
     });
 
     it('should move list rows with thyRowKey when model order changes', () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expectRowsMovedWithModel();
     });
 
     it('should move group children with thyRowKey when model order changes', () => {
         testComponent.variant = 'group';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expectRowsMovedWithModel();
     });
@@ -1352,8 +1445,10 @@ describe('ThyTable: row tracking', () => {
     it('should fall back to index when rows have no thyRowKey value', () => {
         const warnSpy = spyOn(console, 'warn');
         testComponent.model = testComponent.model.map(({ id, ...row }) => row);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent.model = [...testComponent.model].reverse();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(getRows().map(getText)).toEqual(['D', 'C', 'B', 'A']);
@@ -1362,8 +1457,10 @@ describe('ThyTable: row tracking', () => {
 
     it('should not duplicate group children when only thyModel changes', () => {
         testComponent.variant = 'group';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent.model = [...testComponent.model].reverse();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(getRows().map(getText)).toEqual(['D', 'C', 'B', 'A']);
@@ -1379,7 +1476,6 @@ describe('ThyTable: row tracking', () => {
             }
         </thy-table>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTableModule]
 })
 class ThyDemoSkeletonColumnsTableComponent {
@@ -1400,6 +1496,7 @@ describe('ThyTable: skeleton columns', () => {
             providers: [provideHttpClient(withXhr()), provideNoopAnimations()]
         });
         fixture = TestBed.createComponent(ThyDemoSkeletonColumnsTableComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -1419,6 +1516,7 @@ describe('ThyTable: skeleton columns', () => {
 
     it('should follow width and skeleton type changes', () => {
         const columns = skeletonColumns();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(skeletonColumns()).toBe(columns);
 
@@ -1428,6 +1526,7 @@ describe('ThyTable: skeleton columns', () => {
             { title: 'Assignee', width: '20%' }
         ];
         fixture.componentInstance.skeletonTypes = ['default', 'default', 'member'];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(skeletonColWidths()).toEqual(['30%', 'auto', '20%']);
@@ -1437,6 +1536,7 @@ describe('ThyTable: skeleton columns', () => {
     it('should follow width assigned in code until thyWidth changes', () => {
         const column: ThyTableColumnComponent = fixture.debugElement.query(By.directive(ThyTable)).componentInstance.columns[1];
         column.width = '120px';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(skeletonColWidths()).toEqual(['15%', '120px', '20%']);
 
@@ -1445,6 +1545,7 @@ describe('ThyTable: skeleton columns', () => {
             { title: 'Summary', width: '40%' },
             { title: 'Assignee', width: '20%' }
         ];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(column.width).toBe('40%');
         expect(skeletonColWidths()).toEqual(['15%', '40%', '20%']);

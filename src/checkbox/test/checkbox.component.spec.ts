@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -17,7 +17,6 @@ import { ThyCheckboxModule, ThyCheckbox } from 'ngx-tethys/checkbox';
         <label thyCheckbox [thyLabelText]="labelText" [(ngModel)]="model.checked2"></label>
         <label thyCheckbox thyLabelText="多选选项3" [thyDisabled]="isDisabled" [(ngModel)]="model.checked3"></label>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyCheckboxModule, FormsModule]
 })
 class CheckboxTestComponent {
@@ -60,57 +59,72 @@ describe('checkbox component', () => {
     });
 
     it('should select when click', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixture.componentInstance.model.checked1).toBe(false);
 
         fixture.nativeElement.children[1].click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixture.componentInstance.model.checked1).toBe(true);
     }));
 
     it('should have correct class when labelText has changed', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixture.nativeElement.children[2].children[0].classList.contains('form-check-no-label-text')).toBeTruthy();
 
         fixture.componentInstance.labelText = '多选选项2';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixture.nativeElement.children[2].children[0].classList.contains('form-check-no-label-text')).toBeFalsy();
         expect(fixture.nativeElement.children[3].children[0].getAttribute('tabindex')).toBe('0');
     }));
 
     it('should have correct class when isDisabled has changed', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixture.nativeElement.children[3].children[0].attributes.disabled).toBeFalsy();
 
         fixture.componentInstance.isDisabled = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixture.nativeElement.children[3].children[0].attributes.disabled).toBeTruthy();
         expect(fixture.nativeElement.children[3].children[0].getAttribute('tabindex')).toBe('-1');
     }));
 
     it('should have disabled class when isDisabled is true', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         fixture.componentInstance.isDisabled = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixture.nativeElement.children[3].classList.contains('disabled')).toBeTruthy();
         expect(window.getComputedStyle(fixture.nativeElement.children[3].children[0], null).getPropertyValue('cursor')).toEqual('default');
     }));
 
     it('should have correct class when it‘s indeterminate is true', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixture.nativeElement.children[0].children[0].classList.contains('form-check-indeterminate')).toBeTruthy();
 
         fixture.nativeElement.children[0].click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(fixture.nativeElement.children[0].children[0].classList.contains('form-check-indeterminate')).toBeFalsy();
     }));

@@ -1,7 +1,7 @@
 import { ThyIconModule } from 'ngx-tethys/icon';
 import { ThyListModule } from 'ngx-tethys/list';
 import { ThySelectModule } from 'ngx-tethys/select';
-import { Component, DebugElement, ViewEncapsulation, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ViewEncapsulation, signal, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -146,7 +146,6 @@ function buildDataList() {
         </thy-transfer>
     `,
     encapsulation: ViewEncapsulation.None,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTransferModule, ThyListModule, ThyIconModule, ThySelectModule]
 })
 class TestTransferComponent {
@@ -169,7 +168,6 @@ class TestTransferComponent {
             </ng-template>
         </thy-transfer>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTransferModule, ThyListModule, ThyIconModule, ThySelectModule]
 })
 class TestTransferCustomRenderComponent {
@@ -180,7 +178,6 @@ class TestTransferCustomRenderComponent {
 @Component({
     templateUrl: './transfer-template.html',
     encapsulation: ViewEncapsulation.None,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTransferModule, ThyListModule, ThyIconModule, ThySelectModule]
 })
 class TestTransferCustomRenderContentComponent {
@@ -219,6 +216,7 @@ describe('transfer', () => {
         instance = dl.componentInstance;
         pageObject = new TransferPageObject();
         transferComponent = fixture.componentInstance.comp()!;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -257,6 +255,7 @@ describe('transfer', () => {
 
     it('should be from left to right less than or equal thyRightMax', () => {
         instance.rightMax = RIGHTMAX;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const rightTitle = (pageObject.rightList.querySelector('.thy-transfer-list-header-title') as any).innerText;
         expect(rightTitle).toBe(`Target · ${RIGHTCOUNT} (上限${RIGHTMAX}个)`);
@@ -304,6 +303,7 @@ describe('transfer', () => {
 
         transfer(direction: 'left' | 'right', index: number): this {
             this.checkItem(direction === 'left' ? 'right' : 'left', index);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             return this;
         }
@@ -316,6 +316,7 @@ describe('transfer', () => {
                 (items[index] as HTMLElement).querySelector('a')!.click();
             }
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             return this;
         }
@@ -357,6 +358,7 @@ describe('transfer', () => {
             dl = fixture.debugElement;
             instance = dl.componentInstance;
             pageObject = new TransferPageObject();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -377,6 +379,7 @@ describe('transfer', () => {
         it('should remove item in right', () => {
             const items = pageObject.rightList.querySelectorAll('.thy-transfer-list-content-item');
             (items[0] as HTMLElement).click();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             pageObject.expectLeft(COUNT).expectRight(RIGHTCOUNT - 1);
         });
@@ -388,6 +391,7 @@ describe('transfer', () => {
         beforeEach(() => {
             pageObject = new TransferPageObject();
             rightListInstance = pageObject.rightListInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -429,6 +433,7 @@ describe('transfer', () => {
             });
 
             pageObject.dragOneItem();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(afterDraggableUpdateSpy).toHaveBeenCalled();
@@ -437,24 +442,29 @@ describe('transfer', () => {
 
         it('should keep correct order for rightDataSource after drag', () => {
             pageObject.dragOneItem();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(transferComponent.rightDataSource).toEqual(testData.rightDataSourceAfterDrag);
         });
 
         it('should keep correct order when add item after drag', () => {
             pageObject.dragOneItem();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             pageObject.transfer('right', 1);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(transferComponent.rightDataSource).toEqual(testData.rightDataSourceAfterAdd);
         });
 
         it('should keep correct order when delete item after drag', () => {
             pageObject.dragOneItem();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             pageObject.transfer('left', 2);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(transferComponent.rightDataSource).toEqual(testData.rightDataSourceAfterDeleteIndexTwo);
         });

@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyTimeDirection, ThyTimeline, ThyTimelineModule } from 'ngx-tethys/timeline';
@@ -16,7 +16,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             <thy-timeline-item [thyColor]="color">333</thy-timeline-item>
         </thy-timeline>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTimelineModule]
 })
 export class TestTimelineBasicComponent {
@@ -32,7 +31,6 @@ export class TestTimelineBasicComponent {
             <thy-timeline-item thyPosition="left">222</thy-timeline-item>
         </thy-timeline>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTimelineModule]
 })
 export class TestTimelineCustomPositionComponent {
@@ -49,7 +47,6 @@ export class TestTimelineCustomPositionComponent {
             </thy-timeline-item>
         </thy-timeline>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTimelineModule]
 })
 export class TestTimelineCustomDescriptionComponent {
@@ -66,7 +63,6 @@ export class TestTimelineCustomDescriptionComponent {
             </thy-timeline-item>
         </thy-timeline>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTimelineModule]
 })
 export class TestTimelineCustomHorizontalComponent {
@@ -81,7 +77,6 @@ export class TestTimelineCustomHorizontalComponent {
             }
         </thy-timeline>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTimelineModule]
 })
 export class TestTimelineCustomItemsComponent {
@@ -104,9 +99,11 @@ describe('timeline', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(TestTimelineBasicComponent);
             component = fixture.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             debugElement = fixture.debugElement.query(By.directive(ThyTimeline));
             items = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-timeline-item'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -118,27 +115,33 @@ describe('timeline', () => {
         });
 
         it('should dot work', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect((items[0].querySelector('.thy-timeline-item-dot') as HTMLDivElement).innerText).toBe('');
             expect((items[1].querySelector('.thy-timeline-item-dot') as HTMLDivElement).innerText).toBe('template');
         });
 
         it('should color work', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(items[0].querySelector('.thy-timeline-item-dot')!.classList).toContain('thy-timeline-item-dot-primary');
             component.color = 'success';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(items[0].querySelector('.thy-timeline-item-dot')!.classList).toContain('thy-timeline-item-dot-success');
             component.color = 'danger';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(items[0].querySelector('.thy-timeline-item-dot')!.classList).toContain('thy-timeline-item-dot-danger');
         });
 
         it('should reverse work', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(items[0].innerText).toEqual('111');
             expect(items[2].innerText).toEqual('333');
             component.reverse = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             items = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-timeline-item'));
             expect(items[0].classList).toContain('thy-timeline-item-reverse-first');
@@ -148,12 +151,14 @@ describe('timeline', () => {
         });
 
         it('should mode work', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(items[0].classList).toContain('thy-timeline-item-left');
             expect(items[1].classList).toContain('thy-timeline-item-left');
             expect(items[2].classList).toContain('thy-timeline-item-left');
 
             component.mode = 'right';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.nativeElement.classList).toContain('thy-timeline-right');
             items = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-timeline-item'));
@@ -162,6 +167,7 @@ describe('timeline', () => {
             expect(items[2].classList).toContain('thy-timeline-item-right');
 
             component.mode = 'center';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.nativeElement.classList).toContain('thy-timeline-center');
             items = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-timeline-item'));
@@ -181,6 +187,7 @@ describe('timeline', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(TestTimelineCustomPositionComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -203,6 +210,7 @@ describe('timeline', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(TestTimelineCustomDescriptionComponent);
             debugElement = fixture.debugElement.query(By.directive(ThyTimeline));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -223,6 +231,7 @@ describe('timeline', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(TestTimelineCustomHorizontalComponent);
             debugElement = fixture.debugElement.query(By.directive(ThyTimeline));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -241,15 +250,19 @@ describe('timeline', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(TestTimelineCustomItemsComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
         it('should get correct timeline item', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const items = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-timeline-item'));
             expect(items.length).toBe(4);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.componentInstance.timelineItems.push('节点5');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const newItems = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-timeline-item'));
             expect(newItems.length).toBe(5);

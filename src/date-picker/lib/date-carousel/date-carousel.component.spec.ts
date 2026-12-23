@@ -1,7 +1,7 @@
 import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import zh from '@angular/common/locales/zh';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -35,8 +35,10 @@ describe('TestDateCarouselComponent', () => {
 
     describe('date-carousel testing', () => {
         it('should build correct selectableData without advancedSelectedValue', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const selectableBtns = getSelectableBtns();
             expect(selectableBtns.length).toEqual(11);
@@ -47,14 +49,17 @@ describe('TestDateCarouselComponent', () => {
         }));
 
         it('should build correct selectableData with advancedSelectedValue', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.advancedSelectedValue = {
                 begin: new TinyDate('2022-04-01'),
                 dateGranularity: 'month',
                 end: new TinyDate('2022-06-10')
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const monthBtns = getMonthBtns();
             expect(monthBtns[0].classList.contains('active'));
@@ -65,14 +70,17 @@ describe('TestDateCarouselComponent', () => {
 
             flush();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.advancedSelectedValue = {
                 begin: new TinyDate('2022-04-01'),
                 dateGranularity: 'year',
                 end: new TinyDate('2023-06-10')
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const yearBtns = getYearBtns();
@@ -90,8 +98,10 @@ describe('TestDateCarouselComponent', () => {
                 dateGranularity: 'quarter',
                 end: new TinyDate('2022-06-10')
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const yearBtns = getYearBtns();
             const quarterBtns = getQuarterBtns();
@@ -101,8 +111,10 @@ describe('TestDateCarouselComponent', () => {
             expect(monthBtns[0].classList.contains('indeterminate'));
             expect(monthBtns[1].classList.contains('indeterminate'));
             expect(monthBtns[2].classList.contains('indeterminate'));
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(yearBtns[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.advancedSelectedValue.begin?.isSameDay(new TinyDate('2022-04-01').startOfYear())).toBeTruthy();
             expect(fixtureInstance.advancedSelectedValue.end?.isSameDay(new TinyDate('2022-04-01').endOfYear())).toBeTruthy();
@@ -116,11 +128,14 @@ describe('TestDateCarouselComponent', () => {
                 dateGranularity: 'quarter',
                 end: new TinyDate('2022-06-10')
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const yearBtns = getYearBtns();
             dispatchMouseEvent(yearBtns[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spy).toHaveBeenCalledWith({
                 begin: new TinyDate('2022-04-01').startOfYear(),
@@ -129,6 +144,7 @@ describe('TestDateCarouselComponent', () => {
             });
             flush();
             dispatchMouseEvent(yearBtns[0], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spy).toHaveBeenCalledWith({
                 begin: undefined,
@@ -139,8 +155,10 @@ describe('TestDateCarouselComponent', () => {
 
         it('should activeDate worked', fakeAsync(() => {
             fixtureInstance.activeDate = new TinyDate('2022-05-01');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const yearBtns = getYearBtns();
             const quarterBtns = getQuarterBtns();
@@ -157,20 +175,25 @@ describe('TestDateCarouselComponent', () => {
         }));
 
         it('should build pre and next year button worked', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const preAndNextYearBtn = nativeElement.querySelectorAll('.carousel-item-year button');
             dispatchMouseEvent(preAndNextYearBtn[0], 'click');
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const yearBtns = getYearBtns();
             expect((yearBtns[0] as HTMLElement).innerText).toEqual(`${new TinyDate().addYears(-1).getYear()}`);
             expect((yearBtns[1] as HTMLElement).innerText).toEqual(`${new TinyDate().addYears(0).getYear()}`);
             expect((yearBtns[2] as HTMLElement).innerText).toEqual(`${new TinyDate().addYears(1).getYear()}`);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(preAndNextYearBtn[1], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const newYearBtns = getYearBtns();
             expect((newYearBtns[0] as HTMLElement).innerText).toEqual(`${new TinyDate().getYear()}`);
@@ -179,20 +202,25 @@ describe('TestDateCarouselComponent', () => {
         }));
 
         it('should build pre and next quarter button worked', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const preAndNextQuarterBtn = nativeElement.querySelectorAll('.carousel-item-quarter button');
             dispatchMouseEvent(preAndNextQuarterBtn[0], 'click');
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const quarter = getQuarterBtns();
             expect((quarter[0] as HTMLElement).innerText.includes(`Q${new TinyDate().addQuarters(-2).getQuarter()}`)).toBeTruthy();
             expect((quarter[1] as HTMLElement).innerText.includes(`Q${new TinyDate().addQuarters(-1).getQuarter()}`)).toBeTruthy();
             expect((quarter[2] as HTMLElement).innerText.includes(`Q${new TinyDate().addQuarters(0).getQuarter()}`)).toBeTruthy();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(preAndNextQuarterBtn[1], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const newQuarterBtns = getQuarterBtns();
             expect((newQuarterBtns[0] as HTMLElement).innerText.includes(`Q${new TinyDate().addQuarters(0).getQuarter()}`)).toBeTruthy();
@@ -201,20 +229,25 @@ describe('TestDateCarouselComponent', () => {
         }));
 
         it('should build pre and next month button worked', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const preAndNextMonthBtn = nativeElement.querySelectorAll('.carousel-item-month button');
             dispatchMouseEvent(preAndNextMonthBtn[0], 'click');
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const month = getMonthBtns();
             expect((month[0] as HTMLElement).innerText.includes(`${new TinyDate().addMonths(-2).getMonth() + 1}月`)).toBeTruthy();
             expect((month[1] as HTMLElement).innerText.includes(`${new TinyDate().addMonths(-1).getMonth() + 1}月`)).toBeTruthy();
             expect((month[2] as HTMLElement).innerText.includes(`${new TinyDate().addMonths(0).getMonth() + 1}月`)).toBeTruthy();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(preAndNextMonthBtn[1], 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const newMonthBtns = getMonthBtns();
             expect((newMonthBtns[0] as HTMLElement).innerText.includes(`${new TinyDate().addMonths(0).getMonth() + 1}月`)).toBeTruthy();
@@ -228,33 +261,42 @@ describe('TestDateCarouselComponent', () => {
                 dateGranularity: 'quarter',
                 end: new TinyDate('2022-04-10')
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const quarterBtns = getQuarterBtns();
             expect(quarterBtns[0].classList.contains('active'));
             dispatchMouseEvent(quarterBtns[1], 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(quarterBtns[1].classList.contains('in-hover-range'));
             dispatchMouseEvent(quarterBtns[1], 'mouseleave');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(quarterBtns[1].classList.contains('in-hover-range')).toBeFalsy();
 
             flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.advancedSelectedValue = {
                 begin: new TinyDate('2022-04-01'),
                 dateGranularity: 'month',
                 end: new TinyDate('2022-06-10')
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const monthBtns = getMonthBtns();
             dispatchMouseEvent(monthBtns[1], 'mouseenter');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(monthBtns[1].classList.contains('out-range'));
             dispatchMouseEvent(monthBtns[1], 'mouseleave');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(monthBtns[1].classList.contains('out-range')).toBeFalsy();
         }));
@@ -286,7 +328,6 @@ describe('TestDateCarouselComponent', () => {
             (ngModelChange)="modelValueChange($event)"
             [(ngModel)]="advancedSelectedValue"></date-carousel>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, LibPackerModule]
 })
 class TestDateCarouselComponent {

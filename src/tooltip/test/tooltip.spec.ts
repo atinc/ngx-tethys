@@ -1,7 +1,7 @@
 import { FocusMonitor } from '@angular/cdk/a11y';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { Platform } from '@angular/cdk/platform';
-import { Component, DebugElement, ElementRef, ViewChild, inject as coreInject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ElementRef, ViewChild, inject as coreInject, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, flushMicrotasks, inject, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -26,7 +26,6 @@ const tooltipTemplateContext = { text: 'hello world' };
 
         <button #tooltipHost>Tooltip Host</button>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTooltipDirective]
 })
 class ThyDemoTooltipBasicComponent {
@@ -62,7 +61,6 @@ class ThyDemoTooltipBasicComponent {
         </button>
         <ng-template #world let-data>{{ data.text }}</ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTooltipDirective]
 })
 class ThyDemoTooltipTemplateComponent {
@@ -135,6 +133,7 @@ describe(`ThyTooltip`, () => {
         beforeEach(() => {
             platform.ANDROID = true;
             fixture = TestBed.createComponent(ThyDemoTooltipBasicComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             buttonDebugElement = fixture.debugElement.query(By.css('button'));
             buttonElement = buttonDebugElement.nativeElement;
@@ -143,12 +142,15 @@ describe(`ThyTooltip`, () => {
 
         it('should show the tooltip for tap', fakeAsync(() => {
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertTooltipInstance(tooltipDirective, false);
             dispatchTouchEvent(buttonElement, 'touchstart');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500); // tap time
             dispatchTouchEvent(buttonElement, 'touchend');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
             expect(getTooltipVisible()).toBe(true);
@@ -157,9 +159,11 @@ describe(`ThyTooltip`, () => {
 
         it('should show the tooltip for long press', fakeAsync(() => {
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertTooltipInstance(tooltipDirective, false);
             dispatchTouchEvent(buttonElement, 'touchstart');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(600); // default long press time is 500
             expect(getTooltipVisible()).toBe(true);
@@ -168,29 +172,35 @@ describe(`ThyTooltip`, () => {
 
         it('should not prevent the default action on touchstart', () => {
             const event = dispatchTouchEvent(buttonElement, 'touchstart');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(event.defaultPrevented).toBe(false);
         });
 
         it('should close on touchend with a delay', fakeAsync(() => {
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchTouchEvent(buttonElement, 'touchstart');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500); // Finish the animation.
             assertTooltipInstance(tooltipDirective, true);
             expect(getTooltipVisible()).toBe(true);
 
             dispatchTouchEvent(buttonElement, 'touchend');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(1000); // 2/3 through the delay
             assertTooltipInstance(tooltipDirective, true);
             expect(getTooltipVisible()).toBe(true);
 
             tick(500); // Finish the delay.
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500); // Finish the exit animation.
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
 
@@ -203,20 +213,24 @@ describe(`ThyTooltip`, () => {
 
         it('should close on touchmove', fakeAsync(() => {
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchTouchEvent(buttonElement, 'touchstart');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
             assertTooltipInstance(tooltipDirective, false);
             expect(getTooltipVisible()).toBe(false);
 
             dispatchTouchEvent(buttonElement, 'touchmove');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100); // touch moving
             assertTooltipInstance(tooltipDirective, false);
             expect(getTooltipVisible()).toBe(false);
 
             dispatchTouchEvent(buttonElement, 'touchend');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(100);
             assertTooltipInstance(tooltipDirective, false);
@@ -238,6 +252,7 @@ describe(`ThyTooltip`, () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyDemoTooltipBasicComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             basicTestComponent = fixture.debugElement.componentInstance;
 
@@ -249,6 +264,7 @@ describe(`ThyTooltip`, () => {
 
         it('should show and hide the tooltip', fakeAsync(() => {
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertTooltipInstance(tooltipDirective, false);
             // fake mouseenter event
@@ -260,6 +276,7 @@ describe(`ThyTooltip`, () => {
             expect(getTooltipVisible()).toBe(true);
             expect(overlayContainerElement.textContent).toEqual('');
             expect(tooltipDirective['tooltipRef']['overlayRef']['_scrollStrategy']['_scrollSubscription']).toBeTruthy();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             // wait till animation has finished
@@ -276,6 +293,7 @@ describe(`ThyTooltip`, () => {
             expect(getTooltipVisible()).toBe(true);
 
             tick(tooltipHideDelay);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTooltipVisible()).toBe(false);
             expect(tooltipDirective['tooltipRef']['overlayRef']['_scrollStrategy']['_scrollSubscription']).toBe(null);
@@ -284,6 +302,7 @@ describe(`ThyTooltip`, () => {
             const tooltipElementAfterHide = overlayContainerElement.querySelector(`.${TOOLTIP_CLASS}`) as HTMLElement;
             if (tooltipElementAfterHide) {
                 dispatchTransitionEndEvent(tooltipElementAfterHide, 'opacity');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             }
             // On animation complete, should expect that the tooltip has been detached.
@@ -295,6 +314,7 @@ describe(`ThyTooltip`, () => {
             assertTooltipInstance(tooltipDirective, false);
 
             basicTestComponent.showDelay = 0;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(getTooltipVisible()).toBe(false);
@@ -302,6 +322,7 @@ describe(`ThyTooltip`, () => {
             dispatchMouseEvent(buttonElement, 'mouseenter');
             tick(0);
             expect(getTooltipVisible()).toBe(true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.textContent).toContain(initialTooltipMessage);
         }));
@@ -314,6 +335,7 @@ describe(`ThyTooltip`, () => {
             basicTestComponent.showDelay = 477;
             basicTestComponent.hideDelay = 688;
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tooltipDirective.show();
             tick();
@@ -323,6 +345,7 @@ describe(`ThyTooltip`, () => {
             expect(getTooltipVisible()).toBe(true);
 
             tooltipDirective.hide();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
 
@@ -339,10 +362,12 @@ describe(`ThyTooltip`, () => {
             originElement.style.right = '20px';
 
             basicTestComponent.placement = 'left';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(tooltipDirective.placement).toBe('left');
             tooltipDirective.show(0);
             tick(0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(200);
 
@@ -355,26 +380,31 @@ describe(`ThyTooltip`, () => {
             assertTooltipInstance(tooltipDirective, false);
 
             basicTestComponent.message = undefined;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tooltipDirective.show(0);
             assertTooltipInstance(tooltipDirective, false);
 
             basicTestComponent.message = null;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tooltipDirective.show(0);
             assertTooltipInstance(tooltipDirective, false);
 
             basicTestComponent.message = '';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tooltipDirective.show(0);
             assertTooltipInstance(tooltipDirective, false);
 
             basicTestComponent.message = '   ';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tooltipDirective.show(0);
             assertTooltipInstance(tooltipDirective, false);
 
             basicTestComponent.message = 'new message';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tooltipDirective.show(0);
             assertTooltipInstance(tooltipDirective, true);
@@ -383,6 +413,7 @@ describe(`ThyTooltip`, () => {
         it('should not show if disabled', fakeAsync(() => {
             // Test that disabling the tooltip will not set the tooltip visible
             basicTestComponent.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tooltipDirective.show(0);
             tick(0);
@@ -391,6 +422,7 @@ describe(`ThyTooltip`, () => {
             // Test to make sure setting disabled to false will show the tooltip
             // Sanity check to make sure everything was correct before (detectChanges, tick)
             basicTestComponent.disabled = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tooltipDirective.show(0);
             tick(0);
@@ -400,12 +432,14 @@ describe(`ThyTooltip`, () => {
         it('should hide if disabled while tooltip is visible', fakeAsync(() => {
             // Display the tooltip with a timeout before hiding.
             tooltipDirective.show(0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(0);
             expect(getTooltipVisible()).toBe(true);
 
             // Set tooltip to be disabled and verify that the tooltip hides.
             basicTestComponent.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(0);
             expect(getTooltipVisible()).toBe(false);
@@ -419,6 +453,7 @@ describe(`ThyTooltip`, () => {
             tooltipDirective.show(tooltipDelay);
             expect(tooltipDirective['tooltipRef'].isTooltipVisible()).toBe(false);
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.textContent).toContain('');
             tooltipDirective.hide();
@@ -446,10 +481,12 @@ describe(`ThyTooltip`, () => {
             tooltipDirective.show(0);
             tick(0); // Tick for the show delay (default is 0)
             expect(tooltipDirective['tooltipRef']['tooltipInstance'].visibility()).toBe('visible');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.textContent).toContain(initialTooltipMessage);
             const newMessage = 'new tooltip message';
             tooltipDirective.setContent(newMessage);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.textContent).toContain(newMessage);
         }));
@@ -457,6 +494,7 @@ describe(`ThyTooltip`, () => {
         it('should hide if origin has destroyed', fakeAsync(() => {
             // Display the tooltip with a timeout before hiding.
             tooltipDirective.show(0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(0);
             expect(getTooltipVisible()).toBe(true);
@@ -464,6 +502,7 @@ describe(`ThyTooltip`, () => {
 
             // Set tooltip to be disabled and verify that the tooltip hides.
             basicTestComponent.tooltip.ngOnDestroy();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(0);
             expect(getTooltipVisible()).toBe(false);
@@ -485,6 +524,7 @@ describe(`ThyTooltip`, () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyDemoTooltipTemplateComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             basicTestComponent = fixture.debugElement.componentInstance;
 
@@ -496,6 +536,7 @@ describe(`ThyTooltip`, () => {
 
         it('should show and hide the tooltip', fakeAsync(() => {
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertTooltipInstance(tooltipDirective, false);
             // fake mouseenter event
@@ -507,6 +548,7 @@ describe(`ThyTooltip`, () => {
             expect(getTooltipVisible()).toBe(true);
             expect(overlayContainerElement.textContent).toEqual('');
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             // wait till animation has finished
@@ -525,6 +567,7 @@ describe(`ThyTooltip`, () => {
             expect(getTooltipVisible()).toBe(true);
 
             tick(tooltipHideDelay);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getTooltipVisible()).toBe(false);
             assertTooltipInstance(tooltipDirective, true);
@@ -534,6 +577,7 @@ describe(`ThyTooltip`, () => {
             const tooltipElementAfterHide = overlayContainerElement.querySelector(`.${TOOLTIP_CLASS}`) as HTMLElement;
             if (tooltipElementAfterHide) {
                 dispatchTransitionEndEvent(tooltipElementAfterHide, 'opacity');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             }
             assertTooltipInstance(tooltipDirective, false);
@@ -543,6 +587,7 @@ describe(`ThyTooltip`, () => {
             assertTooltipInstance(tooltipDirective, false);
 
             basicTestComponent.showDelay = 0;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             expect(getTooltipVisible()).toBe(false);
@@ -550,6 +595,7 @@ describe(`ThyTooltip`, () => {
             dispatchMouseEvent(buttonElement, 'mouseenter');
             tick(0);
             expect(getTooltipVisible()).toBe(true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(overlayContainerElement.textContent).toContain(tooltipTemplateContext.text);
         }));
@@ -562,6 +608,7 @@ describe(`ThyTooltip`, () => {
             basicTestComponent.showDelay = 477;
             basicTestComponent.hideDelay = 688;
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tooltipDirective.show();
             tick();
@@ -571,6 +618,7 @@ describe(`ThyTooltip`, () => {
             expect(getTooltipVisible()).toBe(true);
 
             tooltipDirective.hide();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick();
 
@@ -597,6 +645,7 @@ describe(`ThyTooltip`, () => {
         it('should not show if disabled', fakeAsync(() => {
             // Test that disabling the tooltip will not set the tooltip visible
             basicTestComponent.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tooltipDirective.show(0);
             tick(0);
@@ -605,6 +654,7 @@ describe(`ThyTooltip`, () => {
             // Test to make sure setting disabled to false will show the tooltip
             // Sanity check to make sure everything was correct before (detectChanges, tick)
             basicTestComponent.disabled = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tooltipDirective.show(0);
             tick(0);
@@ -614,12 +664,14 @@ describe(`ThyTooltip`, () => {
         it('should hide if disabled while tooltip is visible', fakeAsync(() => {
             // Display the tooltip with a timeout before hiding.
             tooltipDirective.show(0);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(0);
             expect(getTooltipVisible()).toBe(true);
 
             // Set tooltip to be disabled and verify that the tooltip hides.
             basicTestComponent.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(0);
             expect(getTooltipVisible()).toBe(false);
@@ -636,6 +688,7 @@ describe(`ThyTooltip`, () => {
         let tooltipService!: ThyTooltipService;
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyDemoTooltipBasicComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             basicTestComponent = fixture.debugElement.componentInstance;
             tooltipService = TestBed.inject(ThyTooltipService);
@@ -647,13 +700,16 @@ describe(`ThyTooltip`, () => {
             });
             tooltipRef.show('Tooltip content', 1000);
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(tooltipRef.isTooltipVisible()).toBe(false);
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(tooltipRef.isTooltipVisible()).toBe(true);
             tooltipRef.hide(1000);
             tick(1000);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(tooltipRef.isTooltipVisible()).toBe(false);
         }));
@@ -665,6 +721,7 @@ describe(`ThyTooltip`, () => {
             const data = { name: 'Mike' };
             tooltipRef.show('Tooltip content', data, 3000);
             tick(3000);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(tooltipRef.isTooltipVisible()).toBe(true);
             expect(tooltipRef['tooltipInstance'].data).toEqual(data);

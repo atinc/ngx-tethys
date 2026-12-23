@@ -1,6 +1,6 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, DebugElement, ElementRef, OnInit, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ElementRef, OnInit, QueryList, ViewChild, ViewChildren, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
@@ -33,7 +33,6 @@ const NAV_LINK_CLASS = `thy-nav-item`;
             <a href="javascript:;">Extra</a>
         </ng-template>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyNavModule, ThyIconModule]
 })
 export class NavBasicComponent implements OnInit {
@@ -55,7 +54,6 @@ export class NavBasicComponent implements OnInit {
 @Component({
     selector: 'app-nav-legacy-type',
     template: ` <thy-nav [thyType]="type"></thy-nav> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyNavModule]
 })
 export class NavLegacyTypeComponent {
@@ -89,7 +87,6 @@ export class NavLegacyTypeComponent {
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyNavModule, ThyIconModule, RouterModule]
 })
 export class NavResponsiveComponent implements OnInit {
@@ -122,7 +119,6 @@ export class NavResponsiveComponent implements OnInit {
 
 @Component({
     selector: 'app-nav-basic',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: ``
 })
 export class NavRouteComponent {}
@@ -156,6 +152,7 @@ describe(`thy-nav`, () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(NavBasicComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             navDebugElement = fixture.debugElement.query(By.directive(ThyNav));
             navElement = navDebugElement.nativeElement;
@@ -201,6 +198,7 @@ describe(`thy-nav`, () => {
         it(`should get correct class when input thyVariant`, () => {
             ['pulled', 'pills', 'tabs', 'card', 'lite', 'primary', 'secondary', 'thirdly', 'secondary-divider'].forEach(type => {
                 fixture.debugElement.componentInstance.type = type;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(navElement.classList.contains(NAV_CLASS)).toEqual(true);
                 expect(navElement.classList.contains(`thy-nav-${type}`)).toEqual(true);
@@ -209,12 +207,14 @@ describe(`thy-nav`, () => {
 
         it(`should get correct class when input deprecated thyType`, () => {
             const legacyFixture = TestBed.createComponent(NavLegacyTypeComponent);
+            legacyFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             legacyFixture.detectChanges();
             const element: HTMLElement = legacyFixture.debugElement.query(By.directive(ThyNav)).nativeElement;
             expect(element.classList.contains('thy-nav-tabs')).toEqual(true);
 
             ['pulled', 'pills', 'lite', 'primary', 'secondary', 'thirdly', 'secondary-divider'].forEach(type => {
                 legacyFixture.componentInstance.type = type as ThyNavType;
+                legacyFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 legacyFixture.detectChanges();
                 expect(element.classList.contains(`thy-nav-${type}`)).toEqual(true);
             });
@@ -223,6 +223,7 @@ describe(`thy-nav`, () => {
         it(`should get correct class when input size`, () => {
             ['lg', 'sm'].forEach(size => {
                 fixture.debugElement.componentInstance.size = size;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(navElement.classList.contains(NAV_CLASS)).toEqual(true);
                 expect(navElement.classList.contains(`thy-nav-${size}`)).toEqual(true);
@@ -231,6 +232,7 @@ describe(`thy-nav`, () => {
 
         it(`should get correct class when is fill`, () => {
             fixture.debugElement.componentInstance.isFill = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(navElement.classList.contains(NAV_CLASS)).toEqual(true);
             expect(navElement.classList.contains(`thy-nav--fill`)).toEqual(true);
@@ -238,6 +240,7 @@ describe(`thy-nav`, () => {
 
         it(`should get correct class when is vertical`, () => {
             fixture.debugElement.componentInstance.isVertical = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(navElement.classList.contains(NAV_CLASS)).toEqual(true);
             expect(navElement.classList.contains(`thy-nav--vertical`)).toEqual(true);
@@ -252,6 +255,7 @@ describe(`thy-nav`, () => {
 
             ['center', 'end'].forEach((item: string) => {
                 fixture.debugElement.componentInstance.horizontal = item;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const navListElement: HTMLElement = navDebugElement.nativeElement.querySelector('.thy-nav-list');
                 expect(navDebugElement.nativeElement.classList.contains(NAV_CLASS)).toEqual(true);
@@ -271,9 +275,11 @@ describe(`thy-nav`, () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(NavResponsiveComponent);
             overlayContainer = TestBed.inject(OverlayContainer);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.debugElement.componentInstance.responsive = true;
             spyOn(fixture.componentInstance.nav, 'createResizeObserver').and.returnValue(fakeResizeObserver);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -284,8 +290,10 @@ describe(`thy-nav`, () => {
         it('should show more when responsive and overflow in horizontal direction', fakeAsync(() => {
             spyLinksAndNavOffset(fixture.componentInstance.links, fixture.componentInstance.nav);
             fakeResizeObserver.next({});
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const moreBtn: DebugElement = fixture.debugElement.query(By.css('.thy-nav-more-container'));
             expect(moreBtn).toBeTruthy();
@@ -295,12 +303,15 @@ describe(`thy-nav`, () => {
 
         it('should active moreBtn when hidden link is active', fakeAsync(() => {
             fixture.debugElement.componentInstance.navLinks = [{ name: 'link1' }, { name: 'link2', isActive: true }, { name: 'link3' }];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             spyLinksAndNavOffset(fixture.componentInstance.links, fixture.componentInstance.nav);
             fakeResizeObserver.next({});
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const moreBtn: DebugElement = fixture.debugElement.query(By.css('.thy-nav-more-container'));
             expect(moreBtn).toBeTruthy();
@@ -311,12 +322,15 @@ describe(`thy-nav`, () => {
         it('should active moreBtn when hidden link router is active', fakeAsync(() => {
             const router: Router = TestBed.inject(Router);
             router.initialNavigation();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             router.navigate(['.', 'link2']);
             spyLinksAndNavOffset(fixture.componentInstance.links, fixture.componentInstance.nav);
             fakeResizeObserver.next({});
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const moreBtn: DebugElement = fixture.debugElement.query(By.css('.thy-nav-more-container'));
@@ -327,11 +341,14 @@ describe(`thy-nav`, () => {
 
         it('should show more when responsive and overflow in vertical direction', fakeAsync(() => {
             fixture.debugElement.componentInstance.isVertical = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             spyLinksAndNavOffset(fixture.componentInstance.links, fixture.componentInstance.nav);
             fakeResizeObserver.next({});
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const moreBtn: DebugElement = fixture.debugElement.query(By.css('.thy-nav-more-container'));
             expect(moreBtn).toBeTruthy();
@@ -342,8 +359,10 @@ describe(`thy-nav`, () => {
         it('should hidden moreBtn when has not navLinks', fakeAsync(() => {
             fixture.debugElement.componentInstance.navLinks = [];
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const moreBtn: DebugElement = fixture.debugElement.query(By.css('.thy-nav-more-container'));
@@ -354,13 +373,17 @@ describe(`thy-nav`, () => {
 
         it('should show all navLinks when change navLinks', fakeAsync(() => {
             spyLinksAndNavOffset(fixture.componentInstance.links, fixture.componentInstance.nav);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.debugElement.componentInstance.navLinks = [...fixture.debugElement.componentInstance.navLinks, { name: 'link4' }];
             fakeResizeObserver.next({});
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const moreBtn: DebugElement = fixture.debugElement.query(By.css('.thy-nav-more-container'));
             expect(moreBtn).toBeTruthy();
@@ -373,8 +396,10 @@ describe(`thy-nav`, () => {
         it('should show hidden links when click moreBtn', fakeAsync(() => {
             spyLinksAndNavOffset(fixture.componentInstance.links, fixture.componentInstance.nav);
             fakeResizeObserver.next({});
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const moreBtn: DebugElement = fixture.debugElement.query(By.css('.thy-nav-more-container'));
             dispatchFakeEvent(moreBtn.nativeElement, 'click');
@@ -386,6 +411,7 @@ describe(`thy-nav`, () => {
 
         it('should support set thyPopoverOptions insideClosable', fakeAsync(() => {
             fixture.debugElement.componentInstance.popoverOptions = { insideClosable: false };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const navDebugElement = fixture.debugElement.query(By.directive(ThyNav));
             expect(navDebugElement.componentInstance.thyPopoverOptions()).toEqual({ insideClosable: false });
@@ -394,8 +420,10 @@ describe(`thy-nav`, () => {
         it('should call item event when click navLink in more popover', fakeAsync(() => {
             spyLinksAndNavOffset(fixture.componentInstance.links, fixture.componentInstance.nav);
             fakeResizeObserver.next({});
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(300);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const moreBtn: DebugElement = fixture.debugElement.query(By.css('.thy-nav-more-container'));
             dispatchFakeEvent(moreBtn.nativeElement, 'click');
@@ -403,6 +431,7 @@ describe(`thy-nav`, () => {
             const link = popover?.querySelectorAll('.dropdown-menu-item')[0];
             const linkSpy = spyOn(fixture.componentInstance.linksElement.toArray()[1].nativeElement, 'click');
             dispatchFakeEvent(link!, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(linkSpy).toHaveBeenCalled();
         }));

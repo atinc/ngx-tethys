@@ -1,13 +1,12 @@
 import { dispatchKeyboardEvent } from 'ngx-tethys/testing';
 import { ENTER } from 'ngx-tethys/util';
-import { Component, ElementRef, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ThyCtrlEnterDirective } from 'ngx-tethys/shared';
 
 @Component({
     selector: 'thy-autofocus-test',
     template: ` <input #enter (thyCtrlEnter)="ok($event)" /> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyCtrlEnterDirective]
 })
 class ThyCtrlEnterTestComponent {
@@ -29,12 +28,14 @@ describe('ThyCtrlEnterDirective', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(ThyCtrlEnterTestComponent);
         testComponent = fixture.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         enterSpy = spyOn(testComponent, 'ok');
     });
 
     it('should call thyCtrlEnter when enter', () => {
         const event = dispatchKeyboardEvent(testComponent.input().nativeElement, 'keydown', ENTER, '', { control: true, meta: true });
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(enterSpy).toHaveBeenCalled();
         expect(enterSpy).toHaveBeenCalledWith(event);

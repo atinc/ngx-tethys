@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, waitForAsync, TestBed, fakeAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { dispatchMouseEvent } from 'ngx-tethys/testing';
@@ -15,7 +15,6 @@ import { ThySharedModule } from 'ngx-tethys/shared';
             }
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySharedModule, DragDropModule]
 })
 class ThyDragDropTestComponent {
@@ -34,6 +33,7 @@ describe('thy-drag-drop', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(ThyDragDropTestComponent);
         testComponent = fixture.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -42,15 +42,18 @@ describe('thy-drag-drop', () => {
         expect(document.body.classList).not.toContain('thy-dragging-body');
         dispatchMouseEvent(item, 'mousedown');
         dispatchMouseEvent(document, 'mousemove', 150, 100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(document.body.classList).toContain('thy-dragging-body');
         dispatchMouseEvent(document, 'mouseup');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(document.body.classList).not.toContain('thy-dragging-body');
     }));
 
     it('should has correct class in list when add a draggable item and drag it', fakeAsync(() => {
         testComponent.showItem2 = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const item = fixture.debugElement.query(By.css('.item2'));
 
@@ -58,10 +61,12 @@ describe('thy-drag-drop', () => {
 
         dispatchMouseEvent(item.nativeElement, 'mousedown');
         dispatchMouseEvent(document, 'mousemove', 150, 100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(document.body.classList).toContain('thy-dragging-body');
 
         dispatchMouseEvent(document, 'mouseup');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(document.body.classList).not.toContain('thy-dragging-body');
     }));

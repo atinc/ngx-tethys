@@ -1,5 +1,5 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ThyDialogModule } from 'ngx-tethys/dialog';
@@ -10,7 +10,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 @Component({
     selector: 'thy-image-directive-test',
     template: ` <img thyImage [thySrc]="src" [thyImageMeta]="imageMeta" [thyDisablePreview]="disablePreview" /> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyImageModule, ThyDialogModule]
 })
 class ImageDirectiveTestComponent {
@@ -34,6 +33,7 @@ describe('image-directive', () => {
         fixture = TestBed.createComponent(ImageDirectiveTestComponent);
         basicTestComponent = fixture.debugElement.componentInstance;
         debugElement = fixture.debugElement.query(By.directive(ThyImageDirective));
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -48,6 +48,7 @@ describe('image-directive', () => {
 
     it('should create img with src', () => {
         basicTestComponent.src = 'assets/images/image/first.png';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const imageSrc = (debugElement.nativeElement as HTMLElement).getAttribute('src');
         expect(imageSrc).toBe(basicTestComponent.src);
@@ -56,6 +57,7 @@ describe('image-directive', () => {
     it('should not img open image preview when thyDisablePreview is true', () => {
         basicTestComponent.src = 'assets/images/image/first.png';
         basicTestComponent.disablePreview = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(debugElement.nativeElement.getAttribute('class')).toContain('thy-image-disabled');
         debugElement.nativeElement.click();
@@ -64,6 +66,7 @@ describe('image-directive', () => {
 
     xit('should open image preview when click image', () => {
         basicTestComponent.src = 'assets/images/image/first.png';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         debugElement.nativeElement.click();
         expect(overlayContainerElement).toBeTruthy();
@@ -85,6 +88,7 @@ describe('image-directive', () => {
             name: 'first.jpg',
             size: '66kb'
         };
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         debugElement.nativeElement.click();
 
@@ -102,6 +106,7 @@ describe('image-directive', () => {
                 name: 'first.jpg',
                 size: '66kb'
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             debugElement.nativeElement.click();
         });
@@ -111,6 +116,7 @@ describe('image-directive', () => {
             const iconElement = (overlayContainerElement.querySelector('.thy-icon-close') as HTMLElement).parentNode as HTMLElement;
             iconElement.click();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(overlayContainerElement.innerHTML).toBe('');
@@ -122,6 +128,7 @@ describe('image-directive', () => {
             expect(previewElement).toBeTruthy();
             previewElement.click();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
             expect(overlayContainerElement.innerHTML).toBe('');

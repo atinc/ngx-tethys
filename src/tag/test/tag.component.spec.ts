@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { TestBed, waitForAsync, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyTagAppearance, ThyTagColor, ThyTagShape, ThyTagModule } from 'ngx-tethys/tag';
@@ -17,7 +17,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
         <thy-tag id="custom" thyColor="#56abfb">Tag 6</thy-tag>
         <thy-tag id="hoverable" [thyHoverable]="hoverable">Tag 7</thy-tag>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTagModule, ThyIconModule]
 })
 export class ThyTagBasicTestComponent implements OnInit {
@@ -42,6 +41,7 @@ describe('thy-tag', () => {
 
     beforeEach(() => {
         fixture = TestBed.createComponent(ThyTagBasicTestComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -60,6 +60,7 @@ describe('thy-tag', () => {
         const tagElement: HTMLElement = tagDebugElement.nativeElement;
         ['default', 'primary', 'success', 'warning', 'danger', 'info'].forEach(color => {
             fixture.componentInstance.color = color;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(tagElement.classList.contains(`thy-tag-${color}`)).toBeTruthy();
         });
@@ -71,26 +72,31 @@ describe('thy-tag', () => {
         fixture.componentInstance.color = 'primary';
 
         fixture.componentInstance.appearance = 'fill';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tagElement.classList.contains('thy-tag-primary')).toBe(true);
         expect(tagElement.classList.contains('thy-tag-outline')).toBe(false);
 
         fixture.componentInstance.appearance = 'outline';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tagElement.classList.contains('thy-tag-outline-primary')).toBe(true);
         expect(tagElement.classList.contains('thy-tag-outline')).toBe(true);
 
         fixture.componentInstance.appearance = 'subtle';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tagElement.classList.contains('thy-tag-subtle-primary')).toBe(true);
         expect(tagElement.classList.contains('thy-tag-outline')).toBe(false);
 
         fixture.componentInstance.color = '#56abfb';
         fixture.componentInstance.appearance = 'outline';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tagElement.style.borderColor === 'rgb(86, 171, 251)').toBe(true);
 
         fixture.componentInstance.appearance = 'subtle';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tagElement.style.backgroundColor === 'rgba(86, 171, 251, 0.1)').toBe(true);
     });
@@ -108,6 +114,7 @@ describe('thy-tag', () => {
         const tagElement: HTMLElement = tagDebugElement.nativeElement;
         ['sm', 'md', 'lg'].forEach(size => {
             fixture.componentInstance.size = size;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(tagElement.classList.contains(`thy-tag-${size}`)).toBe(true);
         });
@@ -117,6 +124,7 @@ describe('thy-tag', () => {
         const tagDebugElement = fixture.debugElement.query(By.css('#shape'));
         const tagElement: HTMLElement = tagDebugElement.nativeElement;
         fixture.componentInstance.shape = 'ellipse';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tagElement.classList.contains(`thy-tag-ellipse`)).toBe(true);
     });
@@ -125,6 +133,7 @@ describe('thy-tag', () => {
         const tagDebugElement = fixture.debugElement.query(By.css('#shape'));
         const tagElement: HTMLElement = tagDebugElement.nativeElement;
         fixture.componentInstance.shape = 'pill';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tagElement.classList.contains(`thy-tag-ellipse`)).toBe(true);
     });
@@ -139,6 +148,7 @@ describe('thy-tag', () => {
         const tagDebugElement = fixture.debugElement.query(By.css('#hoverable'));
         const tagElement: HTMLElement = tagDebugElement.nativeElement;
         fixture.componentInstance.hoverable = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tagElement.classList.contains(`thy-tag-hover`)).toBe(true);
     });
@@ -147,15 +157,18 @@ describe('thy-tag', () => {
         const tagElement: HTMLElement = fixture.debugElement.query(By.css('#color')).nativeElement;
 
         fixture.componentInstance.color = 'primary';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tagElement.classList.contains(`thy-tag-primary`)).toBe(true);
 
         fixture.componentInstance.color = 'rgb(86, 171, 251)';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tagElement.classList.contains(`thy-tag-primary`)).toBe(false);
         expect(tagElement.style.backgroundColor).toBe('rgb(86, 171, 251)');
 
         fixture.componentInstance.color = 'primary';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tagElement.classList.contains(`thy-tag-primary`)).toBe(true);
         expect(tagElement.style.backgroundColor === 'rgb(86, 171, 251)').toBe(false);

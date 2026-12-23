@@ -1,6 +1,6 @@
 import { HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component, DebugElement, inject as coreInject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, inject as coreInject, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By, DomSanitizer } from '@angular/platform-browser';
 import {
@@ -25,7 +25,6 @@ import { of } from 'rxjs';
             [thyTwotoneColor]="twotoneColor"
             [thySet]="iconSet"></thy-icon>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyIconModule]
 })
 class ThyIconTestBasicComponent {
@@ -42,7 +41,6 @@ class ThyIconTestBasicComponent {
 
 @Component({
     template: ` <thy-icon [thyName]="newName" [thyIconName]="oldName" [thyAppearance]="newAppearance" [thyIconType]="oldType"></thy-icon> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyIconModule]
 })
 class ThyIconTestPrecedenceComponent {
@@ -63,7 +61,6 @@ class ThyIconTestPrecedenceComponent {
             [thyTwotoneColor]="twotoneColor"
             [thyIconSet]="iconSet"></thy-icon>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyIconModule]
 })
 class ThyIconTestDeprecatedComponent {
@@ -104,6 +101,7 @@ describe('ThyIconComponent', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyIconTestBasicComponent);
             componentInstance = fixture.debugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             iconDebugElement = fixture.debugElement.query(By.directive(ThyIcon));
         });
@@ -116,6 +114,7 @@ describe('ThyIconComponent', () => {
         it('should set new icon success', () => {
             const oldIconName = componentInstance.iconName;
             componentInstance.iconName = 'close';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertSvgIcon(iconDebugElement.nativeElement, 'close');
             expect(fixture.nativeElement.querySelector(`.${iconSvgClassPrefix}${oldIconName}`)).toBeFalsy();
@@ -123,19 +122,23 @@ describe('ThyIconComponent', () => {
 
         it('should set appearance success', () => {
             componentInstance.iconType = 'fill';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertSvgIcon(iconDebugElement.nativeElement, 'check', 'fill');
             componentInstance.iconType = 'twotone';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertSvgIcon(iconDebugElement.nativeElement, 'check', 'tt');
         });
 
         it('should set thyLegging success', () => {
             componentInstance.legging = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertSvgIcon(iconDebugElement.nativeElement, 'check');
             expect(iconDebugElement.nativeElement.classList.contains(`${iconSvgClassPrefix}-legging`)).toBeTruthy();
             componentInstance.legging = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(iconDebugElement.nativeElement.classList.contains(`${iconSvgClassPrefix}-legging`)).toBeFalsy();
         });
@@ -143,6 +146,7 @@ describe('ThyIconComponent', () => {
         it('should set linearGradient success', () => {
             componentInstance.iconName = 'filter';
             componentInstance.linearGradient = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const svgElement: HTMLElement = iconDebugElement.nativeElement.querySelector('svg');
             expect(svgElement).toBeTruthy();
@@ -151,6 +155,7 @@ describe('ThyIconComponent', () => {
 
         it('should set rotate success', () => {
             componentInstance.rotate = 90;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             assertSvgIcon(iconDebugElement.nativeElement, 'check');
             const svgElement: HTMLElement = iconDebugElement.nativeElement.querySelector('svg');
@@ -162,6 +167,7 @@ describe('ThyIconComponent', () => {
             componentInstance.iconType = 'twotone';
             componentInstance.iconName = 'sort-tt';
             componentInstance.twotoneColor = '#66666';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const svgElement: HTMLElement = iconDebugElement.nativeElement.querySelector('svg');
             expect(svgElement).toBeTruthy();
@@ -174,6 +180,7 @@ describe('ThyIconComponent', () => {
             const iconRegistry = TestBed.inject(ThyIconRegistry);
             iconRegistry.setIconMode('font');
             componentInstance.iconName = 'inbox';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(iconDebugElement.componentInstance).toBeTruthy();
             const iconElement: HTMLElement = iconDebugElement.nativeElement;
@@ -187,6 +194,7 @@ describe('ThyIconComponent', () => {
             iconRegistry.setIconMode('font');
             componentInstance.iconName = 'inbox';
             componentInstance.iconSet = 'myset';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(iconDebugElement.componentInstance).toBeTruthy();
             const iconElement: HTMLElement = iconDebugElement.nativeElement;
@@ -220,6 +228,7 @@ describe('ThyIconComponent', () => {
         it('should render svg with image for protocol-relative url with host:port', async () => {
             const url = '//127.0.0.1:30002/res/platform.svg';
             componentInstance.iconName = url;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             assertSvgWrappedImage(iconDebugElement.nativeElement, url);
@@ -227,12 +236,14 @@ describe('ThyIconComponent', () => {
 
         it('should render svg with image for path-like image url (isImagePathSource) and switch back to svg icon', async () => {
             componentInstance.iconName = '/assets/icon.webp';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             let host: HTMLElement = iconDebugElement.nativeElement;
             assertSvgWrappedImage(host, '/assets/icon.webp');
 
             componentInstance.iconName = 'check';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
             host = iconDebugElement.nativeElement;
@@ -243,6 +254,7 @@ describe('ThyIconComponent', () => {
         it('should apply thyRotate to svg root when icon is image path', () => {
             componentInstance.iconName = 'https://cdn.example.com/i.png';
             componentInstance.rotate = 45;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const svg = iconDebugElement.nativeElement.querySelector('svg') as SVGSVGElement;
             expect(svg).toBeTruthy();
@@ -259,6 +271,7 @@ describe('ThyIconComponent', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyIconTestDeprecatedComponent);
             componentInstance = fixture.debugElement.componentInstance;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             iconDebugElement = fixture.debugElement.query(By.directive(ThyIcon));
         });
@@ -267,6 +280,7 @@ describe('ThyIconComponent', () => {
             componentInstance.iconType = 'fill';
             componentInstance.legging = true;
             componentInstance.rotate = 90;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const iconElement: HTMLElement = iconDebugElement.nativeElement;
@@ -279,6 +293,7 @@ describe('ThyIconComponent', () => {
 
         it('should prefer new inputs over deprecated ones', () => {
             const precedenceFixture = TestBed.createComponent(ThyIconTestPrecedenceComponent);
+            precedenceFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             precedenceFixture.detectChanges();
             const icon: ThyIcon = precedenceFixture.debugElement.query(By.directive(ThyIcon)).componentInstance;
             expect(icon.name()).toEqual('close');
@@ -289,13 +304,13 @@ describe('ThyIconComponent', () => {
     describe('New input precedence for booleans', () => {
         @Component({
             template: `<thy-icon [thyLegging]="false" [thyIconLegging]="true" thyName="check"></thy-icon>`,
-            changeDetection: ChangeDetectionStrategy.Eager,
             imports: [ThyIconModule]
         })
         class ThyIconTestBooleanPrecedenceComponent {}
 
         it('should prefer thyLegging over thyIconLegging when both are bound', () => {
             const fixture = TestBed.createComponent(ThyIconTestBooleanPrecedenceComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const icon: ThyIcon = fixture.debugElement.query(By.directive(ThyIcon)).componentInstance;
             expect(icon.legging()).toBe(false);

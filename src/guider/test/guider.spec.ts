@@ -1,5 +1,5 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { Component, DebugElement, OnInit, TemplateRef, inject as coreInject, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, OnInit, TemplateRef, inject as coreInject, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, inject, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -91,7 +91,6 @@ const directiveGuiderSteps: ThyGuiderStep[] = [
 
 @Component({
     selector: 'thy-guider-basic',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <ng-template #descTemp>
             <span>{{ innerText }}</span>
@@ -165,7 +164,6 @@ class GuiderBasicComponent implements OnInit {
             <span thyGuiderTarget="directive-tip-target-second" class="test-directive-span-second"> directive 2</span>
         }
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyGuiderTargetDirective]
 })
 class TestGuiderDirectiveComponent implements OnInit {
@@ -190,7 +188,6 @@ class TestGuiderDirectiveComponent implements OnInit {
 
 @Component({
     selector: 'test-guider-multi-targets',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         @if (show) {
             <span class="target-0">Target-0</span>
@@ -338,11 +335,14 @@ describe(`thyGuider`, () => {
 
         it('should show hint component when start guider,or hidden when close guider', fakeAsync(() => {
             openHintComponent();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(getHintContainer()).not.toBeNull();
 
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(debugElement.query(By.css('.close-basic-hint-target')).nativeElement, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(getHintContainer()).toBeNull();
@@ -350,30 +350,38 @@ describe(`thyGuider`, () => {
 
         it('should be informed when the target is clicked', fakeAsync(() => {
             openHintComponent();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const target = debugElement.query(By.css('.basic-hint-target')).nativeElement as HTMLInputElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const spy = jasmine.createSpy('target click');
             fixtureInstance.guiderRef.targetClicked().subscribe(spy);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spy).not.toHaveBeenCalled();
 
             dispatchMouseEvent(target, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spy).toHaveBeenCalled();
         }));
 
         it('should be informed when the guider is ended', fakeAsync(() => {
             openHintComponent();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const target = queryHintComponentBtnArea().firstElementChild;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const spyEnded = jasmine.createSpy('guider ended');
             fixtureInstance.guiderRef.ended().subscribe(spyEnded);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spyEnded).not.toHaveBeenCalled();
 
             dispatchMouseEvent(target, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(spyEnded).toHaveBeenCalled();
         }));
@@ -396,31 +404,39 @@ describe(`thyGuider`, () => {
         // }));
 
         it('should show the right content when it does not start from the first one', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.setMultiStepsGuider();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.guiderRef.active(2);
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const content = queryHintComponentDescription();
             expect(content.innerText).toBe(guiderSteps[2].data.description);
 
             fixtureInstance.closeGuider();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.guiderRef.active('multi-steps-tip-1');
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const secondContent = queryHintComponentDescription();
             expect(secondContent.innerText).toBe(guiderSteps[1].data.description);
         }));
 
         it('should show first step when index exceeds the length of the array', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.setMultiStepsGuider();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.guiderRef.active(guiderSteps.length);
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const content = queryHintComponentDescription();
             expect(content.innerText).toBe(guiderSteps[0].data.description);
@@ -435,26 +451,33 @@ describe(`thyGuider`, () => {
         });
         it('should not show previous btn when step is first in steps', fakeAsync(() => {
             openHintComponent();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const btnArea = queryHintComponentBtnArea();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(btnArea.children.length).toBe(1);
         }));
 
         it('should hidden hint component when click close or jump btn', fakeAsync(() => {
             openHintComponent();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const btnArea = queryHintComponentBtnArea();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const firstBtn = btnArea.firstElementChild as HTMLElement;
             dispatchMouseEvent(firstBtn, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(getHintContainer()).toBeNull();
 
             openHintComponent();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(queryHintComponentJumpBtn(), 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(getHintContainer()).toBeNull();
@@ -463,35 +486,44 @@ describe(`thyGuider`, () => {
         it('should show correct text based on the length of steps', fakeAsync(() => {
             const getBtnText = (steps: ThyGuiderStep[]) => (steps.length > 1 ? '下一步' : '完成');
             openHintComponent();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const btnArea = queryHintComponentBtnArea();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const firstBtn = btnArea.firstElementChild as HTMLElement;
             expect(firstBtn.innerText).toBe(getBtnText(fixtureInstance.option.steps));
 
             dispatchMouseEvent(firstBtn, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.setMultiStepsGuider();
             openHintComponent();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const multiStepsBtnArea = queryHintComponentBtnArea();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const multiStepsFirstBtn = multiStepsBtnArea.firstElementChild as HTMLElement;
             expect(multiStepsFirstBtn.innerText).toBe(getBtnText(guiderSteps));
         }));
 
         it('should update step info when click next or previous btn', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.setMultiStepsGuider();
             openHintComponent();
             expect(getHintContainer()).not.toBeNull();
 
             const btnArea = queryHintComponentBtnArea();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const nextBtn = btnArea.firstElementChild as HTMLElement;
             dispatchMouseEvent(nextBtn, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(getHintContainer()).not.toBeNull();
@@ -499,9 +531,11 @@ describe(`thyGuider`, () => {
             expect(secondStepDescription.innerText).toBe(guiderSteps[1].data.description);
 
             const secondStepBtnArea = queryHintComponentBtnArea();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const prevBtn = secondStepBtnArea.firstElementChild as HTMLElement;
             dispatchMouseEvent(prevBtn, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(500);
             expect(getHintContainer()).not.toBeNull();
@@ -510,10 +544,13 @@ describe(`thyGuider`, () => {
         }));
 
         it('should show template when type of description is templateRef', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.setTemplateStepGuider();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openHintComponent();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const content = queryHintComponentDescription().firstElementChild as HTMLElement;
             expect(content.nodeName).toBe('span'.toUpperCase());
@@ -522,11 +559,14 @@ describe(`thyGuider`, () => {
 
         it('should add custom class when config pointClass', fakeAsync(() => {
             fixtureInstance.multiStepsOption.pointClass = 'custom-point-class';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.setMultiStepsGuider();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.guiderRef.active(1);
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const point = debugElement.query(By.css('.thy-guider-highlight-container')).nativeElement as HTMLElement;
@@ -534,13 +574,17 @@ describe(`thyGuider`, () => {
             expect(hasCustomClass).toBeTruthy();
 
             fixtureInstance.guiderRef.close();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.multiStepsOption.pointClass = ['custom-point-class-2', 'custom-point-class-3'];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.setMultiStepsGuider();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.guiderRef.active(1);
             tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
             const secondPoint = debugElement.query(By.css('.thy-guider-highlight-container')).nativeElement as HTMLElement;
@@ -559,21 +603,26 @@ describe(`thyGuider`, () => {
             fixtureOfDirective = TestBed.createComponent(TestGuiderDirectiveComponent);
             fixtureInstanceOfDirective = fixtureOfDirective.componentInstance;
             debugElement = fixtureOfDirective.debugElement;
+            fixtureOfDirective.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfDirective.detectChanges();
         });
         it('should active first step when component is afterViewInit', fakeAsync(() => {
             const guiderRef = fixtureInstanceOfDirective.guiderRef;
             const target = debugElement.query(By.css('.test-directive-span')).nativeElement as HTMLInputElement;
+            fixtureOfDirective.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfDirective.detectChanges();
             expect(managerService.getActiveTarget('directive-tip-target')).toBe(target);
 
+            fixtureOfDirective.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfDirective.detectChanges();
             guiderRef.start();
             flush();
+            fixtureOfDirective.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfDirective.detectChanges();
             const spy = spyOn(managerService, 'removeStepTarget');
             expect(spy).not.toHaveBeenCalled();
             fixtureInstanceOfDirective.show = false;
+            fixtureOfDirective.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfDirective.detectChanges();
 
             expect(spy).toHaveBeenCalled();
@@ -584,11 +633,14 @@ describe(`thyGuider`, () => {
             expect(getHintContainer()).toBeNull();
 
             managerService.updateActive('directive-tip-target-second', guiderRef);
+            fixtureOfDirective.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfDirective.detectChanges();
             tick(500);
             fixtureInstanceOfDirective.toggleDelayShow();
+            fixtureOfDirective.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfDirective.detectChanges();
             flush();
+            fixtureOfDirective.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfDirective.detectChanges();
             expect(getHintContainer()).not.toBeNull();
         }));
@@ -596,12 +648,14 @@ describe(`thyGuider`, () => {
         it('should not exist in the targetListMap when the removeStepTarget is executed', fakeAsync(() => {
             expect(managerService.getActiveTarget('directive-tip-target')).toBeTruthy();
             managerService.removeStepTarget('directive-tip-target');
+            fixtureOfDirective.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfDirective.detectChanges();
             expect(managerService.getActiveTarget('directive-tip-target')).toBeUndefined();
         }));
 
         it('should direction', fakeAsync(() => {
             const guiderRef = fixtureInstanceOfDirective.guiderRef;
+            fixtureOfDirective.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfDirective.detectChanges();
             guiderRef.active(2);
             flush();
@@ -620,11 +674,13 @@ describe(`thyGuider`, () => {
             fixtureOfMulti = TestBed.createComponent(TestGuiderMultiTargetsComponent);
             fixtureInstanceOfMulti = fixtureOfMulti.componentInstance;
             debugElement = fixtureOfMulti.debugElement;
+            fixtureOfMulti.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfMulti.detectChanges();
         });
         it('should active first step target item when target is exist', fakeAsync(() => {
             const btn = debugElement.query(By.css('.trigger-guider-element')).nativeElement as HTMLInputElement;
             dispatchMouseEvent(btn, 'click');
+            fixtureOfMulti.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfMulti.detectChanges();
             tick(500);
             const guiderRef = fixtureInstanceOfMulti.guiderRef;
@@ -638,9 +694,11 @@ describe(`thyGuider`, () => {
 
         it('should active second step target item when first target is none', fakeAsync(() => {
             fixtureInstanceOfMulti.toggleShow();
+            fixtureOfMulti.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfMulti.detectChanges();
             const btn = debugElement.query(By.css('.trigger-guider-element')).nativeElement as HTMLInputElement;
             dispatchMouseEvent(btn, 'click');
+            fixtureOfMulti.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfMulti.detectChanges();
             tick(500);
             const guiderRef = fixtureInstanceOfMulti.guiderRef;
@@ -674,8 +732,10 @@ describe(`thyGuider`, () => {
         return queryFromOverlay('.thy-guider-tip-top-btn') as HTMLElement;
     }
     function openHintComponent() {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dispatchMouseEvent(getGuiderTriggerElement(), 'click');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);
     }

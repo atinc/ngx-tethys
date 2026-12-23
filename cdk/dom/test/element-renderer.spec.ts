@@ -1,11 +1,10 @@
-import { Component, OnInit, ViewChild, ElementRef, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { useElementRenderer } from '@tethys/cdk/dom';
 
 @Component({
     selector: 'thy-dom-use-element-renderer-test',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: '<div #container></div>'
 })
 export class ThyDomUseElementRendererTestComponent implements OnInit {
@@ -25,7 +24,6 @@ export class ThyDomUseElementRendererTestComponent implements OnInit {
 
 @Component({
     selector: 'thy-dom-use-element-renderer-without-element-test',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: '<div #container></div>'
 })
 export class ThyDomElementRendererWithoutElementTestComponent implements OnInit {
@@ -48,6 +46,7 @@ describe('element-renderer', () => {
         TestBed.configureTestingModule({});
 
         fixture = TestBed.createComponent(ThyDomUseElementRendererTestComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         debugElement = fixture.debugElement.query(By.css('div'));
     });
@@ -82,6 +81,7 @@ describe('element-renderer', () => {
     it('should throw error when element is not set', () => {
         expect(() => {
             fixture = TestBed.createComponent(ThyDomElementRendererWithoutElementTestComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }).toThrowError('Element is null, should call setElement method for ElementRenderer before update dom.');
     });

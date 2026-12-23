@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { TestBed, waitForAsync, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { isBgColor, isThemeColor, ThyBgColor, ThyTextColor, ThyThemeColor } from 'ngx-tethys/core';
@@ -13,7 +13,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
         <thy-text id="customColor" thyTextColor="#c9584e">This is a text</thy-text>
         <span id="icon" thyText thyIcon="version">This is a Text</span>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTypographyModule, ThyIconModule]
 })
 export class ThyTextBasicTestComponent {
@@ -25,7 +24,6 @@ export class ThyTextBasicTestComponent {
 @Component({
     selector: 'thy-text-background-test',
     template: ` <span id="themeWithCustomBg" [thyBgColor]="bgColor" thyTextColor="white">This is a text</span> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTypographyModule, ThyIconModule]
 })
 export class ThyTextBackgroundTestComponent {
@@ -46,6 +44,7 @@ describe('thy-text', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyTextBasicTestComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -67,6 +66,7 @@ describe('thy-text', () => {
             ];
             themeColors.forEach(color => {
                 fixture.componentInstance.color = color;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(textElement.classList.contains(`text-${color}`)).toBeTruthy();
             });
@@ -94,6 +94,7 @@ describe('thy-text', () => {
 
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyTextBackgroundTestComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             bgColorTestComponent = fixture.debugElement.componentInstance;
             textDebugElement = fixture.debugElement.query(By.directive(ThyBackgroundColorDirective));
@@ -126,6 +127,7 @@ describe('thy-text', () => {
             };
             themeBgColors.forEach(bgColor => {
                 bgColorTestComponent.bgColor = bgColor;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 if (isThemeColor(bgColor) || isBgColor(bgColor)) {
                     expect(textElement.classList).toContain(`bg-${bgColor}`);

@@ -1,11 +1,5 @@
-import {
-    ThyFormModule,
-    ThyFormGroupFooter,
-    ThyFormDirective,
-    THY_FORM_CONFIG,
-    ThyFormLayout
-} from 'ngx-tethys/form';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { ThyFormModule, ThyFormGroupFooter, ThyFormDirective, THY_FORM_CONFIG, ThyFormLayout } from 'ngx-tethys/form';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -19,7 +13,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             <button></button>
         </thy-form-group-footer>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFormGroupFooter]
 })
 export class FormGroupFooterComponent {
@@ -58,6 +51,7 @@ describe('form-group-footer', () => {
             thyFormDirective = TestBed.inject(ThyFormDirective);
         });
         it('should has correct class when form.isHorizontal = false', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.nativeElement.classList.contains('row')).toBeTruthy();
             const containerElement = debugElement.query(By.css('.form-group-footer'));
@@ -65,6 +59,7 @@ describe('form-group-footer', () => {
         });
 
         it('should has correct class when thyAlign is none', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const containerElement = debugElement.query(By.css('.form-group-footer'));
             expect(containerElement.nativeElement.classList.contains('form-group-footer-align-left')).toBeTruthy();
@@ -72,6 +67,7 @@ describe('form-group-footer', () => {
 
         it('should has correct class when thyAlign is left', () => {
             formGroupFooterComponent.align = 'left';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const containerElement = debugElement.query(By.css('.form-group-footer'));
             expect(containerElement.nativeElement.classList.contains('form-group-footer-align-left')).toBeTruthy();
@@ -79,6 +75,7 @@ describe('form-group-footer', () => {
 
         it('should has correct class when thyAlign is right', () => {
             formGroupFooterComponent.align = 'right';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const containerElement = debugElement.query(By.css('.form-group-footer'));
             expect(containerElement.nativeElement.classList.contains('form-group-footer-align-right')).toBeTruthy();
@@ -86,6 +83,7 @@ describe('form-group-footer', () => {
 
         it('should has correct class when thyAlign is center', () => {
             formGroupFooterComponent.align = 'center';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const containerElement = debugElement.query(By.css('.form-group-footer'));
             expect(containerElement.nativeElement.classList.contains('form-group-footer-align-center')).toBeTruthy();
@@ -122,6 +120,7 @@ describe('form-group-footer', () => {
 
         it('should has correct class when form.isHorizontal = false', () => {
             thyFormDirective = { isHorizontal: false };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(debugElement.nativeElement.classList.contains('row')).toBeFalsy();
             const containerElement = debugElement.query(By.css('.form-group-footer'));
@@ -129,6 +128,7 @@ describe('form-group-footer', () => {
         });
 
         it('should has correct class when thyAlign is none', () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const containerElement = debugElement.query(By.css('.form-group-footer'));
             expect(containerElement.nativeElement.classList.contains('form-group-footer-align-right')).toBeTruthy();
@@ -136,6 +136,7 @@ describe('form-group-footer', () => {
 
         it('should has correct class when thyAlign is left', () => {
             formGroupFooterComponent.align = 'left';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const containerElement = debugElement.query(By.css('.form-group-footer'));
             expect(containerElement.nativeElement.classList.contains('form-group-footer-align-left')).toBeTruthy();
@@ -143,6 +144,7 @@ describe('form-group-footer', () => {
 
         it('should has correct class when thyAlign is right', () => {
             formGroupFooterComponent.align = 'right';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const containerElement = debugElement.query(By.css('.form-group-footer'));
             expect(containerElement.nativeElement.classList.contains('form-group-footer-align-right')).toBeTruthy();
@@ -150,6 +152,7 @@ describe('form-group-footer', () => {
 
         it('should has correct class when thyAlign is center', () => {
             formGroupFooterComponent.align = 'center';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const containerElement = debugElement.query(By.css('.form-group-footer'));
             expect(containerElement.nativeElement.classList.contains('form-group-footer-align-center')).toBeTruthy();
@@ -164,7 +167,6 @@ describe('form-group-footer', () => {
             <thy-form-group-footer></thy-form-group-footer>
         </form>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyFormModule, FormsModule]
 })
 export class FormGroupFooterLayoutSyncComponent {
@@ -185,6 +187,7 @@ describe('form-group-footer layout sync', () => {
         injectDefaultSvgIconSet();
         fixture = TestBed.createComponent(FormGroupFooterLayoutSyncComponent);
         testComponent = fixture.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         footerHost = fixture.debugElement.query(By.directive(ThyFormGroupFooter)).nativeElement as HTMLElement;
     });
@@ -201,6 +204,7 @@ describe('form-group-footer layout sync', () => {
 
     it('should update footer classes when thyLayout changes from horizontal to vertical', () => {
         testComponent.layout = 'vertical';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(footerHost.classList.contains('row')).toBe(false);
@@ -210,8 +214,10 @@ describe('form-group-footer layout sync', () => {
 
     it('should update footer classes when thyLayout changes from vertical back to horizontal', () => {
         testComponent.layout = 'vertical';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         testComponent.layout = 'horizontal';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         expect(footerHost.classList.contains('row')).toBe(true);

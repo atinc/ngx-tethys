@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ThyGridModule } from 'ngx-tethys/grid';
 import { By } from '@angular/platform-browser';
@@ -15,7 +15,6 @@ import { By } from '@angular/platform-browser';
             </div>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyGridModule]
 })
 class FlexGridTestComponent implements OnInit {
@@ -39,6 +38,7 @@ describe('flex-grid', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(FlexGridTestComponent);
         component = fixture.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -67,6 +67,7 @@ describe('flex-grid', () => {
 
     it('should set gutter to 16 success', () => {
         component.gutter = 16;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const rowElement = getBasicRowElement();
         expect(rowElement).toBeTruthy();
@@ -84,6 +85,7 @@ describe('flex-grid', () => {
 
     it('should set span success', () => {
         component.span = 8;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const col1Element = getBasicColElement();

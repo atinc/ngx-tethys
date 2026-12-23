@@ -1,5 +1,5 @@
 import { OverlayContainer, ViewportRuler } from '@angular/cdk/overlay';
-import { Component, DebugElement, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, inject, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -50,6 +50,7 @@ describe('ThySlide', () => {
 
         beforeEach(() => {
             viewContainerFixture = TestBed.createComponent(SlideLayoutTestComponent);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
         });
 
@@ -58,9 +59,11 @@ describe('ThySlide', () => {
         }
 
         function assertSlideSimpleContentComponent(slideRef: ThySlideRef<SlideLayoutTestComponent>) {
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
 
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             const containerElement = getSlideContainerElement();
             expect(containerElement.getAttribute('role')).toBe('slide');
@@ -89,6 +92,7 @@ describe('ThySlide', () => {
             });
             const slideCloseSpy = spyOn(slideRef, 'close');
             assertSlideSimpleContentComponent(slideRef);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
 
             const anotherSlideRef = thySlideService.open(SlideLayoutTestComponent, {
@@ -98,6 +102,7 @@ describe('ThySlide', () => {
                 drawerContainer: '#demo-host'
             });
             assertSlideSimpleContentComponent(anotherSlideRef);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideCloseSpy).toHaveBeenCalled();
         }));
@@ -115,6 +120,7 @@ describe('ThySlide', () => {
             });
             const slideCloseSpy = spyOn(slideRef, 'close');
             assertSlideSimpleContentComponent(slideRef);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
 
             const anotherSlideRef = thySlideService.open(SlideLayoutTestComponent, {
@@ -126,6 +132,7 @@ describe('ThySlide', () => {
             });
             const anotherCloseSpy = spyOn(anotherSlideRef, 'close');
             assertSlideSimpleContentComponent(anotherSlideRef);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
 
             expect(slideCloseSpy).not.toHaveBeenCalled();
@@ -137,6 +144,7 @@ describe('ThySlide', () => {
                 drawerContainer: '#demo-host'
             });
             assertSlideSimpleContentComponent(thirdSlideRef);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
 
             expect(anotherCloseSpy).toHaveBeenCalled();
@@ -153,11 +161,13 @@ describe('ThySlide', () => {
                 mode: 'side',
                 drawerContainer: '#demo-host'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             expect(element.classList).toContain('thy-slide-side-drawer-container');
             expect(element.style).toContain('margin-right');
             slideRef.close();
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             flush();
             expect(element.classList).not.toContain('thy-slide-side-drawer-container');
@@ -174,6 +184,7 @@ describe('ThySlide', () => {
                 mode: 'side',
                 drawerContainer: '#demo-host'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             const containerElement = getSlideContainerElement();
@@ -191,11 +202,13 @@ describe('ThySlide', () => {
                 mode: 'push',
                 drawerContainer: '#demo-host'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             expect(element.classList).toContain('thy-slide-push-drawer-container');
             expect(element.style).toContain('transform');
             slideRef.close();
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             flush();
             expect(element.classList).not.toContain('thy-slide-push-drawer-container');
@@ -215,10 +228,12 @@ describe('ThySlide', () => {
                 mode: 'push',
                 drawerContainer: drawerContainerElement
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             expect(element.style).toContain('transform');
             slideRef.close();
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             flush();
             expect(element.classList).not.toContain('thy-slide-push-drawer-container');
@@ -238,10 +253,12 @@ describe('ThySlide', () => {
                 mode: 'push',
                 drawerContainer: drawerContainerElement
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             expect(element.style).toContain('transform');
             slideRef.close();
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             flush();
             expect(element.classList).not.toContain('thy-slide-push-drawer-container');
@@ -259,6 +276,7 @@ describe('ThySlide', () => {
                 mode: 'push',
                 drawerContainer: '#demo-host'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             const drawerContainerElement = document.querySelector('#demo-host');
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
@@ -280,6 +298,7 @@ describe('ThySlide', () => {
                 mode: 'push',
                 drawerContainer: '#demo-host'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             const drawerContainerElement = document.querySelector('#demo-host');
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
@@ -301,6 +320,7 @@ describe('ThySlide', () => {
                 mode: 'push',
                 drawerContainer: '#demo-host'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             const drawerContainerElement = document.querySelector('#demo-host');
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
@@ -321,6 +341,7 @@ describe('ThySlide', () => {
                 mode: 'push',
                 drawerContainer: '#demo-host'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             const containerElement = getSlideContainerElement();
@@ -338,6 +359,7 @@ describe('ThySlide', () => {
                 drawerContainer: '#demo-host',
                 width: '300px'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             const panelElement = overlayContainerElement.querySelector('.thy-slide-overlay-pane') as HTMLElement;
             expect(panelElement.style.width).toBe('300px');
@@ -355,6 +377,7 @@ describe('ThySlide', () => {
                 width: '300px',
                 panelClass: 'thy-slide'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(overlayContainerElement.querySelector('.thy-slide')).toBeTruthy();
             const panelElement = overlayContainerElement.querySelector('.thy-slide-overlay-pane') as HTMLElement;
@@ -372,6 +395,7 @@ describe('ThySlide', () => {
                 drawerContainer: '#demo-host',
                 panelClass: 'thy-slide'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(overlayContainerElement.querySelector('.thy-slide')).toBeTruthy();
             const panelElement = overlayContainerElement.querySelector('.thy-slide-overlay-pane') as HTMLElement;
@@ -384,6 +408,7 @@ describe('ThySlide', () => {
                 from: 'left',
                 offset: 60
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             const containerElement = getSlideContainerElement();
@@ -396,6 +421,7 @@ describe('ThySlide', () => {
                 from: 'right',
                 offset: 60
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             const containerElement = getSlideContainerElement();
@@ -408,6 +434,7 @@ describe('ThySlide', () => {
                 from: 'top',
                 offset: 60
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             const containerElement = getSlideContainerElement();
@@ -420,6 +447,7 @@ describe('ThySlide', () => {
                 from: 'bottom',
                 offset: 60
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             const containerElement = getSlideContainerElement();
@@ -442,6 +470,7 @@ describe('ThySlide', () => {
                 offset: 60,
                 drawerContainer: '#container'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             const containerElement = getSlideContainerElement();
@@ -465,6 +494,7 @@ describe('ThySlide', () => {
                 offset: 60,
                 drawerContainer: '#container'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             const containerElement = getSlideContainerElement();
@@ -487,6 +517,7 @@ describe('ThySlide', () => {
                 offset: 60,
                 drawerContainer: '#container'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             const containerElement = getSlideContainerElement();
@@ -509,6 +540,7 @@ describe('ThySlide', () => {
                 offset: 60,
                 drawerContainer: '#container'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             const containerElement = getSlideContainerElement();
@@ -540,6 +572,7 @@ describe('ThySlide', () => {
                 from: 'right',
                 drawerContainer: '#container'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             let containerElement = getSlideContainerElement();
@@ -549,6 +582,7 @@ describe('ThySlide', () => {
             const event = new Event('resize');
             window.dispatchEvent(event);
             tick(100);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             containerElement = getSlideContainerElement();
             expect((containerElement as HTMLElement).style.height).toBe('50px');
@@ -580,6 +614,7 @@ describe('ThySlide', () => {
                 from: 'top',
                 drawerContainer: '#container'
             });
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             expect(slideRef.componentInstance instanceof SlideLayoutTestComponent).toBe(true);
             let containerElement = getSlideContainerElement();
@@ -589,6 +624,7 @@ describe('ThySlide', () => {
             const event = new Event('resize');
             window.dispatchEvent(event);
             tick(100);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
             containerElement = getSlideContainerElement();
             expect((containerElement as HTMLElement).style.width).toBe('60px');
@@ -623,6 +659,7 @@ describe('ThySlide', () => {
         }));
 
         it('should have correct class', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(layouts.every(layout => layout.nativeElement.classList.contains('thy-slide-layout'))).toBe(true);
             expect(headers.every(header => header.nativeElement.classList.contains('thy-slide-header'))).toBe(true);
@@ -632,6 +669,7 @@ describe('ThySlide', () => {
         }));
 
         it('should have correct header title icon font', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const headerIconElement: DebugElement = fixture.debugElement.query(By.css('.thy-slide-header-title .wtf-task-o'));
 
@@ -640,6 +678,7 @@ describe('ThySlide', () => {
 
         it('should have correct header title svg icon', fakeAsync(() => {
             fixture.componentInstance.iconName = 'close';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const headerIconElement: DebugElement = fixture.debugElement.query(By.css('.thy-slide-header-title .thy-icon'));
 
@@ -647,6 +686,7 @@ describe('ThySlide', () => {
         }));
 
         it('should have correct header main text', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixture.debugElement.query(By.css('.thy-slide-header-main .header-main-custom')).nativeElement.innerText).toBe(
                 '自定义头部操作区'
@@ -654,6 +694,7 @@ describe('ThySlide', () => {
         }));
 
         it('should have correct body content', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const bodyElement: DebugElement = fixture.debugElement.query(By.css('.thy-slide-body'));
             expect(bodyElement.children.every(child => child.nativeElement.innerText === '测试body')).toBe(true);
@@ -661,12 +702,14 @@ describe('ThySlide', () => {
 
         it('should have correct body content divider border', fakeAsync(() => {
             fixture.componentInstance.thyDividerBorder = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const bodySectionElement: DebugElement = fixture.debugElement.query(By.css('.thy-slide-body-section-divider'));
             expect(bodySectionElement).toBeTruthy();
         }));
 
         it('should hava correct footer content', fakeAsync(() => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const footerButton: DebugElement = fixture.debugElement.query(By.css('.thy-slide-footer .btn-block'));
             footerButton.triggerEventHandler('click', null);
@@ -694,6 +737,7 @@ describe('ThySlide', () => {
         }));
 
         it('should create a slide header main by template', fakeAsync(() => {
+            slideHeaderFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             slideHeaderFixture.detectChanges();
             const headerElement: DebugElement = slideHeaderFixture.debugElement.query(By.css('.thy-slide-header .custom-slide-title'));
             expect(headerElement).not.toBeNull();
@@ -744,6 +788,7 @@ describe('ThySlide', () => {
 
         beforeEach(() => {
             viewContainerFixture = TestBed.createComponent(SlideLayoutTestComponent);
+            viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
         });
 
@@ -774,7 +819,6 @@ describe('ThySlide', () => {
             </thy-slide-footer>
         </thy-slide-layout>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySlideLayout, ThySlideHeader, ThySlideBody, ThySlideBodySection, ThySlideFooter]
 })
 class SlideLayoutTestComponent {
@@ -798,7 +842,6 @@ class SlideLayoutTestComponent {
             </ng-template>
         </thy-slide-header>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySlideHeader]
 })
 class SlideHeaderTestComponent {}

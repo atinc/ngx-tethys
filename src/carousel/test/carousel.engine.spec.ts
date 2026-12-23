@@ -1,4 +1,4 @@
-import { Component, DebugElement, OnInit, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, OnInit, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ThyCarousel, ThyCarouselEffect, ThyCarouselItemDirective, ThyCarouselModule } from 'ngx-tethys/carousel';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -18,7 +18,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             </thy-carousel>
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyCarouselModule]
 })
 class ThyTestCarouselEngineComponent implements OnInit {
@@ -49,13 +48,16 @@ describe(`carousel`, () => {
         let carouselWrapper!: DebugElement;
         let carouselContents!: DebugElement[];
         const drag = () => {
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const thyCarouselComponent = basicTestComponent.thyCarouselComponent();
             mouseSwipe(thyCarouselComponent, 500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(1000);
             expect(carouselContents[1].nativeElement.classList).toContain('thy-carousel-item-active');
             mouseSwipe(thyCarouselComponent, 100, 1000, fixture);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(2000);
             expect(carouselContents[1].nativeElement.classList).toContain('thy-carousel-item-active');
@@ -63,19 +65,23 @@ describe(`carousel`, () => {
         const horizontalStructure = () => {
             const thyCarouselComponent = basicTestComponent.thyCarouselComponent();
             mouseSwipe(thyCarouselComponent, 500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(1000);
             expect(carouselContents[1].nativeElement.classList).toContain('thy-carousel-item-active');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const wrapperEl = carouselWrapper.nativeElement.querySelector('.thy-carousel-wrapper') as HTMLElement;
             const { width } = wrapperEl.getBoundingClientRect();
             expect(wrapperEl.style.transform).toBe(`translate3d(${-width}px, 0px, 0px)`);
             mouseSwipe(thyCarouselComponent, 500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(1000);
             expect(carouselContents[2].nativeElement.classList).toContain('thy-carousel-item-active');
             expect(wrapperEl.style.transform).toBe(`translate3d(${-width * 2}px, 0px, 0px)`);
             windowResize();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(1000);
             const newWidth = wrapperEl.getBoundingClientRect().width;
@@ -83,18 +89,21 @@ describe(`carousel`, () => {
         };
         const centralizedStructure = () => {
             mouseSwipe(basicTestComponent.thyCarouselComponent(), 500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(1000);
             expect(carouselContents[1].nativeElement.classList).toContain('thy-carousel-item-active');
             const wrapperEl = carouselWrapper.nativeElement.querySelector('.thy-carousel-wrapper') as HTMLElement;
             expect(wrapperEl.style.transform).toBe(`translate3d(0px, 0px, 0px)`);
             windowResize();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(1000);
             expect(wrapperEl.style.transform).toBe(`translate3d(0px, 0px, 0px)`);
         };
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyTestCarouselEngineComponent);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             basicTestComponent = fixture.debugElement.componentInstance;
             carouselWrapper = fixture.debugElement.query(By.directive(ThyCarousel));
@@ -113,6 +122,7 @@ describe(`carousel`, () => {
         describe(`noop`, () => {
             beforeEach(() => {
                 basicTestComponent.effect = 'noop';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             });
 
@@ -127,6 +137,7 @@ describe(`carousel`, () => {
         describe(`fade`, () => {
             beforeEach(() => {
                 basicTestComponent.effect = 'fade';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
             });
 

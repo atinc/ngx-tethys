@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -15,7 +15,6 @@ import { SafeAny } from 'ngx-tethys/types';
             [thyLoading]="isLoading"></thy-switch>
         <thy-switch disabled [(ngModel)]="isChecked"></thy-switch>
         <thy-switch [thyType]="type" [(ngModel)]="isChecked"></thy-switch>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySwitchModule, FormsModule]
 })
 class SwitchTestComponent {
@@ -85,6 +84,7 @@ describe('switch component', () => {
         const sizes: string[] = ['xs', 'sm'];
         sizes.forEach((size: string) => {
             testComponent.size = size;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(labelNode.classList.contains(`thy-switch-${size}`)).toBe(true);
         });
@@ -94,6 +94,7 @@ describe('switch component', () => {
         const colors: string[] = ['primary', 'info', 'warning', 'danger'];
         colors.forEach((color: string) => {
             testComponent.color = color;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(labelNode.classList.contains(`thy-switch-${color}`)).toBe(true);
         });
@@ -101,6 +102,7 @@ describe('switch component', () => {
 
     it('should fallback to primary when color is unsupported', () => {
         testComponent.color = 'unknown';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(labelNode.classList.contains('thy-switch-primary')).toBe(true);
     });
@@ -111,6 +113,7 @@ describe('switch component', () => {
         const deprecatedLabel = deprecatedSwitch.nativeElement.children[0];
         types.forEach((type: string) => {
             testComponent.type = type;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(deprecatedLabel.classList.contains(`thy-switch-${type}`)).toBe(true);
         });
@@ -120,21 +123,26 @@ describe('switch component', () => {
         const disables: boolean[] = [false, true];
         disables.forEach((disable: boolean) => {
             testComponent.isDisabled = disable;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(labelNode.classList.contains('thy-switch-disabled')).toBe(disable);
         });
         testComponent.isDisabled = true;
         const label = labelNode.querySelector('.thy-switch-label');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(label.getAttribute('tabindex')).toBe('-1');
         testComponent.isDisabled = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(label.getAttribute('tabindex')).toBe('0');
     });
 
     it('should have correct class when set disabled attribute', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const disabledSwitch = fixture.debugElement.queryAll(By.directive(ThySwitch))[1];
         const disabledSwitchElement = disabledSwitch.nativeElement;
@@ -146,11 +154,13 @@ describe('switch component', () => {
         expect(switchDebugComponent.query(By.css('.thy-switch-loading'))).toBeFalsy();
 
         testComponent.isLoading = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(switchDebugComponent.query(By.css('.thy-switch-loading'))).toBeTruthy();
         expect(labelNode.classList.contains('thy-switch-disabled')).toBeTruthy();
 
         testComponent.isLoading = false;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(switchDebugComponent.query(By.css('.thy-switch-loading'))).toBeFalsy();
         expect(labelNode.classList.contains('thy-switch-disabled')).toBeFalsy();

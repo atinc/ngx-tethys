@@ -1,7 +1,7 @@
 import { ThyGridModule } from 'ngx-tethys/grid';
 import { ThyIconModule } from 'ngx-tethys/icon';
 import { dispatchMouseEvent } from 'ngx-tethys/testing';
-import { ApplicationRef, Component, ElementRef, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ApplicationRef, Component, ElementRef, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyResizableModule, DEFAULT_RESIZE_DIRECTION, ThyResizableDirective, ThyResizeEvent } from 'ngx-tethys/resizable';
@@ -23,7 +23,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
         <thy-resize-handles></thy-resize-handles>
         content
     </div> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyResizableModule, ThyGridModule, ThyIconModule]
 })
 export class ThyResizableBasicTestComponent {
@@ -60,7 +59,6 @@ export class ThyResizableBasicTestComponent {
         </thy-resize-handle>
         content
     </div> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyResizableModule, ThyGridModule, ThyIconModule]
 })
 export class ThyResizableCustomizeTestComponent {
@@ -90,7 +88,6 @@ export class ThyResizableCustomizeTestComponent {
         </div>
         <div class="col col-right" thyCol [thySpan]="24 - col">col-{{ 24 - col }}</div>
     </div>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyResizableModule, ThyGridModule, ThyIconModule]
 })
 export class ThyResizableGridTestComponent {
@@ -113,7 +110,6 @@ export class ThyResizableGridTestComponent {
         <thy-resize-handles></thy-resize-handles>
         content
     </div> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyResizableModule, ThyGridModule, ThyIconModule]
 })
 export class ThyResizablePreviewTestComponent {
@@ -138,7 +134,6 @@ export class ThyResizablePreviewTestComponent {
         <thy-resize-handles></thy-resize-handles>
         content
     </div> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyResizableModule, ThyGridModule, ThyIconModule]
 })
 export class ThyResizableLockAspectRatioTestComponent {
@@ -160,7 +155,6 @@ export class ThyResizableLockAspectRatioTestComponent {
         </div>
         <div class="right">Right</div>
     </div> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyResizableModule, ThyGridModule, ThyIconModule]
 })
 export class ThyResizableLineTestComponent {
@@ -210,7 +204,6 @@ export class ThyResizableLineTestComponent {
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyResizableModule, ThyGridModule, ThyIconModule]
 })
 class ThyTestResizableBoundsComponent {
@@ -253,6 +246,7 @@ describe('resizable', () => {
             fixture = TestBed.createComponent(ThyResizableBasicTestComponent);
             testComponent = fixture.debugElement.componentInstance;
             resizableEle = fixture.debugElement.query(By.directive(ThyResizableDirective)).nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -278,9 +272,12 @@ describe('resizable', () => {
                     y: rect.bottom + 200
                 }
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(testComponent.width).toBe(600);
             expect(testComponent.height).toBe(200);
@@ -300,8 +297,10 @@ describe('resizable', () => {
                     y: rect.bottom - 200
                 }
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(testComponent.width).toBe(80);
             expect(testComponent.height).toBe(80);
@@ -313,6 +312,7 @@ describe('resizable', () => {
             beforeEach(() => {
                 testComponent.height = 200;
                 testComponent.width = 400;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 rect = resizableEle.getBoundingClientRect();
                 expect(testComponent.width).toBe(400);
@@ -337,8 +337,10 @@ describe('resizable', () => {
                         y: rect.top + 100
                     }
                 );
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(16);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(testComponent.height).toBeLessThanOrEqual(200);
                 expect(testComponent.height).toBeGreaterThanOrEqual(100);
@@ -362,8 +364,10 @@ describe('resizable', () => {
                         y: rect.bottom - 100
                     }
                 );
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(16);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(testComponent.height).toBeLessThanOrEqual(200);
                 expect(testComponent.height).toBeGreaterThanOrEqual(99);
@@ -387,8 +391,10 @@ describe('resizable', () => {
                         y: rect.bottom
                     }
                 );
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(16);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(testComponent.width).toBeLessThanOrEqual(400);
                 expect(testComponent.width).toBeGreaterThanOrEqual(300);
@@ -412,8 +418,10 @@ describe('resizable', () => {
                         y: rect.bottom
                     }
                 );
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(16);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(testComponent.width).toBeLessThanOrEqual(400);
                 expect(testComponent.width).toBeGreaterThanOrEqual(300);
@@ -437,8 +445,10 @@ describe('resizable', () => {
                         y: rect.top + 90
                     }
                 );
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(16);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(testComponent.width).toBeLessThanOrEqual(400);
                 expect(testComponent.width).toBeGreaterThanOrEqual(300);
@@ -464,8 +474,10 @@ describe('resizable', () => {
                         y: rect.top + 100
                     }
                 );
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(16);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(testComponent.width).toBeLessThanOrEqual(400);
                 expect(testComponent.width).toBeGreaterThanOrEqual(300);
@@ -491,8 +503,10 @@ describe('resizable', () => {
                         y: rect.bottom - 90
                     }
                 );
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(16);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(testComponent.width).toBeLessThanOrEqual(400);
                 expect(testComponent.width).toBeGreaterThanOrEqual(300);
@@ -518,8 +532,10 @@ describe('resizable', () => {
                         y: rect.bottom - 100
                     }
                 );
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(16);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(testComponent.width).toBeLessThanOrEqual(400);
                 expect(testComponent.width).toBeGreaterThanOrEqual(300);
@@ -532,11 +548,14 @@ describe('resizable', () => {
                 expect(resizableEle.classList.contains('thy-resizable-resizing')).toBeFalsy();
                 dispatchMouseEvent(handle, 'mousedown', rect.left, rect.bottom);
                 dispatchMouseEvent(window.document, 'mousemove', rect.left + 100, rect.bottom);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(16);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(resizableEle.classList.contains('thy-resizable-resizing')).toBeTruthy();
                 dispatchMouseEvent(window.document, 'mouseup');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(resizableEle.classList.contains('thy-resizable-resizing')).toBeFalsy();
             }));
@@ -544,6 +563,7 @@ describe('resizable', () => {
 
         it('should disabled work', fakeAsync(() => {
             testComponent.disabled = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(resizableEle.classList).toContain(`thy-resizable-disabled`);
             expect(testComponent.width).toBe(400);
@@ -560,8 +580,10 @@ describe('resizable', () => {
                     y: rect.bottom
                 }
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(testComponent.width).toBe(400);
         }));
@@ -576,6 +598,7 @@ describe('resizable', () => {
             fixture = TestBed.createComponent(ThyResizableCustomizeTestComponent);
             testComponent = fixture.debugElement.componentInstance;
             resizableEle = fixture.debugElement.query(By.directive(ThyResizableDirective)).nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -597,10 +620,14 @@ describe('resizable', () => {
                     y: rect.bottom
                 }
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(testComponent.width).toBeGreaterThanOrEqual(600);
         }));
@@ -615,6 +642,7 @@ describe('resizable', () => {
             fixture = TestBed.createComponent(ThyResizableLockAspectRatioTestComponent);
             testComponent = fixture.debugElement.componentInstance;
             resizableEle = fixture.debugElement.query(By.directive(ThyResizableDirective)).nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -635,8 +663,10 @@ describe('resizable', () => {
                     y: rect.bottom
                 }
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             mouseMoveTrigger(
                 bottomRightHandel,
@@ -649,8 +679,10 @@ describe('resizable', () => {
                     y: rect.bottom - 321
                 }
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             mouseMoveTrigger(
                 topHandel,
@@ -663,8 +695,10 @@ describe('resizable', () => {
                     y: rect.top + 100
                 }
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(Math.round(testComponent.width / testComponent.height)).toBe(ratio);
         }));
@@ -677,6 +711,7 @@ describe('resizable', () => {
         beforeEach(() => {
             fixture = TestBed.createComponent(ThyResizablePreviewTestComponent);
             resizableEle = fixture.debugElement.query(By.directive(ThyResizableDirective)).nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -685,12 +720,15 @@ describe('resizable', () => {
             const handle = resizableEle.querySelector('.thy-resizable-handle-bottomRight') as HTMLElement;
             dispatchMouseEvent(handle, 'mousedown', rect.right, rect.bottom);
             dispatchMouseEvent(window.document, 'mousemove', rect.right + 20, rect.bottom + 20);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const preview = resizableEle.querySelector('.thy-resizable-preview') as HTMLElement;
             expect(preview).toBeTruthy();
             dispatchMouseEvent(window.document, 'mouseup');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }));
     });
@@ -704,6 +742,7 @@ describe('resizable', () => {
             fixture = TestBed.createComponent(ThyResizableGridTestComponent);
             testComponent = fixture.debugElement.componentInstance;
             resizableEle = fixture.debugElement.query(By.directive(ThyResizableDirective)).nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -721,8 +760,10 @@ describe('resizable', () => {
                     y: rect.bottom
                 }
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(testComponent.col).toBe(3);
             mouseMoveTrigger(
@@ -736,8 +777,10 @@ describe('resizable', () => {
                     y: rect.bottom
                 }
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(testComponent.col).toBe(20);
         }));
@@ -752,6 +795,7 @@ describe('resizable', () => {
             fixture = TestBed.createComponent(ThyTestResizableBoundsComponent);
             testComponent = fixture.debugElement.componentInstance;
             resizableEle = fixture.debugElement.query(By.directive(ThyResizableDirective)).nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -769,8 +813,10 @@ describe('resizable', () => {
                     y: rect.bottom + 200
                 }
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(testComponent.width).toBe(200);
             expect(testComponent.height).toBe(200);
@@ -779,6 +825,7 @@ describe('resizable', () => {
         it('should element ref bounds work', fakeAsync(() => {
             const rect = resizableEle.getBoundingClientRect();
             testComponent.bounds = testComponent.boxRef();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const handle = resizableEle.querySelector('.thy-resizable-handle-bottomRight') as HTMLElement;
             mouseMoveTrigger(
@@ -792,8 +839,10 @@ describe('resizable', () => {
                     y: rect.bottom + 300
                 }
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(testComponent.width).toBe(256);
             expect(testComponent.height).toBe(256);
@@ -802,6 +851,7 @@ describe('resizable', () => {
         it('should window bounds work', fakeAsync(() => {
             const rect = resizableEle.getBoundingClientRect();
             testComponent.bounds = 'window';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const handle = resizableEle.querySelector('.thy-resizable-handle-bottomRight') as HTMLElement;
             mouseMoveTrigger(
@@ -815,13 +865,16 @@ describe('resizable', () => {
                     y: rect.bottom + window.innerHeight
                 }
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(testComponent.width).toBe(300);
             expect(testComponent.height).toBe(300);
             testComponent.maxHeight = window.innerHeight * 2;
             testComponent.maxWidth = window.innerWidth * 2;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             mouseMoveTrigger(
                 handle,
@@ -834,8 +887,10 @@ describe('resizable', () => {
                     y: rect.bottom + window.innerHeight
                 }
             );
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(16);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(testComponent.width).toBe(window.innerWidth);
             expect(testComponent.height).toBe(window.innerHeight);
@@ -851,6 +906,7 @@ describe('resizable', () => {
             fixture = TestBed.createComponent(ThyResizableLineTestComponent);
             testComponent = fixture.debugElement.componentInstance;
             resizableElement = fixture.debugElement.query(By.directive(ThyResizableDirective)).nativeElement;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -865,6 +921,7 @@ describe('resizable', () => {
 
         it('should has multiple drag line', () => {
             fixture.componentInstance.directions = ['left', 'right', 'top'];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const resizableHandleElement = resizableElement.querySelector('.thy-resizable-handle');
             expect(resizableHandleElement).toBeTruthy();

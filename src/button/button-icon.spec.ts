@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { ThyButtonModule, ThyButtonIcon } from 'ngx-tethys/button';
 import { ThyIcon } from 'ngx-tethys/icon';
@@ -9,7 +9,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 @Component({
     selector: 'app-basic-button-icon',
     template: ` <button [thyButtonIcon]="icon" [thyColor]="color"></button> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyButtonModule]
 })
 class BasicButtonIconComponent {
@@ -32,6 +31,7 @@ describe(`button-icon`, () => {
 
     beforeEach(() => {
         fixture = TestBed.createComponent(BasicButtonIconComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         thyButtonDebugElement = fixture.debugElement.query(By.directive(ThyButtonIcon));
         thyButtonElement = thyButtonDebugElement.nativeElement;
@@ -57,6 +57,7 @@ describe(`button-icon`, () => {
         expect(iconDebugElement.nativeElement.style.borderColor === 'rgb(93, 207, 255)').toBe(true);
 
         fixture.componentInstance.color = '';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(iconDebugElement.nativeElement.style.color === '').toBe(true);
         expect(iconDebugElement.nativeElement.style.borderColor === '').toBe(true);
@@ -64,6 +65,7 @@ describe(`button-icon`, () => {
 
     it(`should get correct classes when use wtf icon`, () => {
         fixture.componentInstance.icon = 'wtf-inbox';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(thyButtonDebugElement).toBeTruthy();
         expect(thyButtonElement).toBeTruthy();

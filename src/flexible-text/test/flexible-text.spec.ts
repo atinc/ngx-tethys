@@ -1,5 +1,5 @@
 import { MutationObserverFactory } from '@angular/cdk/observers';
-import { Component, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Subject } from 'rxjs';
@@ -45,7 +45,6 @@ import { ThyFlexibleText, ThyFlexibleTextModule } from 'ngx-tethys/flexible-text
             }
         `
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTooltipModule, ThyFlexibleTextModule]
 })
 class FlexibleTextTestComponent {
@@ -96,6 +95,7 @@ describe('FlexibleTextComponent', () => {
 
         fixture = TestBed.createComponent(FlexibleTextTestComponent);
         componentInstance = fixture.componentInstance;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     }));
 
@@ -113,6 +113,7 @@ describe('FlexibleTextComponent', () => {
         const custom = 'customer-multiple-line';
         componentInstance.customContainerClass = custom;
         invokeCallbacks([{}]);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         expect(component.isOverflow).toBe(true);
@@ -127,6 +128,7 @@ describe('FlexibleTextComponent', () => {
         车高速被堵沈祥福回应炮轰烟台回应广告牌美国奥罗`;
         componentInstance.content = content;
         invokeCallbacks([{}]);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         expect(component.isOverflow).toBe(true);
@@ -137,6 +139,7 @@ describe('FlexibleTextComponent', () => {
         expect(component.tooltipDirective.content() as string).toBe(componentInstance.tooltipContent);
         const newContent = `新内容。。。`;
         componentInstance.tooltipContent = newContent;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(component.tooltipDirective.content() as string).toBe(newContent);
     });
@@ -146,6 +149,7 @@ describe('FlexibleTextComponent', () => {
         expect(component.tooltipDirective.placement()).toBe(componentInstance.placement);
         const newPlacement = `left`;
         componentInstance.placement = newPlacement;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(component.tooltipDirective.placement()).toBe(newPlacement);
     });
@@ -155,6 +159,7 @@ describe('FlexibleTextComponent', () => {
         expect(component.tooltipDirective.tooltipOffset()).toBe(componentInstance.offset);
         const newOffset = 5;
         componentInstance.offset = newOffset;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(component.tooltipDirective.tooltipOffset()).toBe(newOffset);
     });
@@ -169,10 +174,12 @@ describe('FlexibleTextComponent', () => {
         expect(flexibleTextElement.classList).toContain('flexible-text-container');
         let custom = '';
         componentInstance.customContainerClass = custom;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(flexibleTextElement.classList).not.toContain('flexible-text-container');
         custom = 'custom-container-class';
         componentInstance.customContainerClass = custom;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(flexibleTextElement.classList).toContain(custom);
     });
@@ -183,6 +190,7 @@ describe('FlexibleTextComponent', () => {
         componentInstance.content = shortContent;
         componentInstance.tooltipContent = shortContent;
         invokeCallbacks([{}]);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(component.isOverflow).toBe(false);
         const flexibleTextElement = fixture.debugElement.query(By.css('.flexible-text-section')).nativeElement;

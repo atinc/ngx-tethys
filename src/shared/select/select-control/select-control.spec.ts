@@ -1,5 +1,5 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, DebugElement, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, flushMicrotasks, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SelectOptionBase, ThySelectControl } from 'ngx-tethys/shared';
@@ -24,7 +24,6 @@ import { THY_TOOLTIP_DEFAULT_CONFIG_PROVIDER } from 'ngx-tethys/tooltip';
             [thyMaxTagCount]="thyMaxTagCount"
             (thyInputChange)="search($event)"></thy-select-control>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThySelectControl]
 })
 class BasicSelectControlComponent {
@@ -76,6 +75,7 @@ describe('ThySelectControl', () => {
 
             beforeEach(waitForAsync(() => {
                 fixture = TestBed.createComponent(BasicSelectControlComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 selectElement = fixture.debugElement.query(By.css('.form-control')).nativeElement;
             }));
@@ -87,12 +87,14 @@ describe('ThySelectControl', () => {
 
             it('should get disable class when set thyDisabled', () => {
                 fixture.componentInstance.thyDisabled = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(selectElement.classList.contains('disabled')).toBeTruthy();
             });
 
             it('should get search class when set showSearch', () => {
                 fixture.componentInstance.thyShowSearch = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(selectElement.classList.contains('select-control-show-search')).toBeTruthy();
             });
@@ -101,6 +103,7 @@ describe('ThySelectControl', () => {
                 expect(selectElement.classList.contains('form-control-md')).toBeTruthy();
                 const size: ThyFormControlSize = 'lg';
                 fixture.componentInstance.thySize = size;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 selectElement = fixture.debugElement.query(By.css('.form-control')).nativeElement;
                 expect(selectElement.classList.contains('form-control-md')).not.toBeTruthy();
@@ -109,8 +112,10 @@ describe('ThySelectControl', () => {
 
             it('should has borderless class name', fakeAsync(() => {
                 fixture.componentInstance.borderless = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(selectElement.classList.contains('form-control-ghost')).toBeTruthy();
             }));
@@ -122,6 +127,7 @@ describe('ThySelectControl', () => {
 
             beforeEach(waitForAsync(() => {
                 fixture = TestBed.createComponent(BasicSelectControlComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 selectElement = fixture.debugElement.query(By.css('.form-control')).nativeElement;
             }));
@@ -134,6 +140,7 @@ describe('ThySelectControl', () => {
 
             it('should hidden placeholder element when assign thySelectedOptions', () => {
                 fixture.componentInstance.selectedOptions = [testBaseOption];
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(fixture.componentInstance.selectControlComponent().placeholderStyle().display).toEqual('none');
             });
@@ -145,6 +152,7 @@ describe('ThySelectControl', () => {
 
             beforeEach(waitForAsync(() => {
                 fixture = TestBed.createComponent(BasicSelectControlComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 selectElement = fixture.debugElement.query(By.css('.form-control')).nativeElement;
             }));
@@ -155,6 +163,7 @@ describe('ThySelectControl', () => {
 
                 fixture.componentInstance.thyAllowClear = true;
                 fixture.componentInstance.selectedOptions = [testBaseOption];
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 clearElement = fixture.debugElement.query(By.css('.select-control-clear')).nativeElement;
@@ -165,6 +174,7 @@ describe('ThySelectControl', () => {
                 fixture.componentInstance.thyAllowClear = false;
                 fixture.componentInstance.thyClearable = true;
                 fixture.componentInstance.selectedOptions = [testBaseOption];
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const clearElement = fixture.debugElement.query(By.css('.select-control-clear'));
@@ -189,6 +199,7 @@ describe('ThySelectControl', () => {
 
             beforeEach(waitForAsync(() => {
                 fixture = TestBed.createComponent(BasicSelectControlComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 component = fixture.componentInstance.selectControlComponent();
                 selectElement = fixture.debugElement.query(By.css('.form-control')).nativeElement;
@@ -197,16 +208,20 @@ describe('ThySelectControl', () => {
             it('should clear input value when selected change', fakeAsync(() => {
                 fixture.componentInstance.thyShowSearch = true;
                 fixture.componentInstance.thyPanelOpened = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const typeValue = 'test';
                 fixture.componentInstance.selectControlComponent().inputValue.set(typeValue);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const selectedOption1: SelectOptionBase = { thyLabelText: '', thyRawValue: {}, thyValue: '1' };
                 const search = spyOn(fixture.componentInstance, 'search');
                 fixture.componentInstance.selectedOptions = selectedOption1;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 expect(fixture.componentInstance.selectControlComponent().inputValue()).toEqual('');
@@ -216,18 +231,23 @@ describe('ThySelectControl', () => {
             it('should not clear input value when selected reset', fakeAsync(() => {
                 fixture.componentInstance.thyShowSearch = true;
                 fixture.componentInstance.thyPanelOpened = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const selectedOption1: SelectOptionBase = { thyLabelText: '', thyRawValue: {}, thyValue: '1' };
                 fixture.componentInstance.selectedOptions = selectedOption1;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 const typeValue = 'test';
                 fixture.componentInstance.selectControlComponent().inputValue.set(typeValue);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 fixture.componentInstance.selectedOptions = { ...selectedOption1 };
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 flush();
                 expect(fixture.componentInstance.selectControlComponent().inputValue()).toEqual(typeValue);
@@ -236,6 +256,7 @@ describe('ThySelectControl', () => {
             it('should return correct selectedTags when isMultiple is false', () => {
                 fixture.componentInstance.multiple = false;
                 fixture.componentInstance.selectedOptions = testBaseOption;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(fixture.componentInstance.selectControlComponent().selectedTags()).toEqual([]);
             });
@@ -243,6 +264,7 @@ describe('ThySelectControl', () => {
             it('should return correct selectedTags when isMultiple is true and selectedOptions is empty', () => {
                 fixture.componentInstance.multiple = true;
                 fixture.componentInstance.selectedOptions = [];
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(fixture.componentInstance.selectControlComponent().selectedTags()).toEqual([]);
             });
@@ -298,12 +320,14 @@ describe('ThySelectControl', () => {
 
             beforeEach(waitForAsync(() => {
                 fixture = TestBed.createComponent(BasicSelectControlComponent);
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 searchElement = fixture.debugElement.query(By.css('.form-control.search-input-field'));
             }));
 
             it('should get disable class when set thyDisabled', () => {
                 fixture.componentInstance.thyDisabled = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(searchElement.nativeElement.classList.contains('disabled')).toBeTruthy();
             });
@@ -311,11 +335,13 @@ describe('ThySelectControl', () => {
             it('should call search methods when thyPanelOpened is false', fakeAsync(() => {
                 fixture.componentInstance.thyShowSearch = true;
                 fixture.componentInstance.thyPanelOpened = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const typeValue = 'test';
                 fixture.componentInstance.selectControlComponent().inputValue.set(typeValue);
                 const search = spyOn(fixture.componentInstance, 'search');
                 fixture.componentInstance.thyPanelOpened = false;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(100);
                 expect(search).toHaveBeenCalledWith('');
@@ -323,6 +349,7 @@ describe('ThySelectControl', () => {
 
             it('should call search methods when input value change', fakeAsync(() => {
                 fixture.componentInstance.thyShowSearch = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const search = spyOn(fixture.componentInstance, 'search');
                 searchElement.nativeElement.value = '新值';
@@ -333,6 +360,7 @@ describe('ThySelectControl', () => {
             it('should show search input when thySearchable is true', () => {
                 fixture.componentInstance.thySearchable = true;
                 fixture.componentInstance.thyPanelOpened = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(fixture.debugElement.query(By.css('.search-input-field'))).toBeTruthy();
                 expect(fixture.componentInstance.selectControlComponent()!.searchable()).toBe(true);

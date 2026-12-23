@@ -1,4 +1,4 @@
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -19,7 +19,6 @@ import { dispatchFakeEvent } from 'ngx-tethys/testing';
             <div thyGridItem>Content 2</div>
         </thy-grid>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyGridModule]
 })
 export class TestGridDefaultComponent {}
@@ -37,7 +36,6 @@ export class TestGridDefaultComponent {}
             }
         </thy-grid>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyGridModule]
 })
 export class TestGridBasicComponent {
@@ -77,6 +75,7 @@ describe('grid', () => {
             gridDebugElement = fixture.debugElement.query(By.directive(ThyGridComponent));
             gridElement = gridDebugElement.nativeElement;
             gridInstance = gridDebugElement.componentInstance.grid;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -135,6 +134,7 @@ describe('grid', () => {
             gridDebugElement = fixture.debugElement.query(By.directive(ThyGridComponent));
             gridElement = gridDebugElement.nativeElement;
             gridInstance = gridDebugElement.componentInstance.grid;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
 
@@ -145,6 +145,7 @@ describe('grid', () => {
 
             it('should support thyCols is a number', () => {
                 testComponent.cols = 7;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 gridInstance.ngOnInit();
                 expect(gridElement.style.gridTemplateColumns).toBe('repeat(7, minmax(0px, 1fr))');
@@ -152,6 +153,7 @@ describe('grid', () => {
 
             it('should support thyCols is a string', () => {
                 testComponent.cols = '2';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 gridInstance.ngOnInit();
                 expect(gridElement.style.gridTemplateColumns).toBe('repeat(2, minmax(0px, 1fr))');
@@ -160,6 +162,7 @@ describe('grid', () => {
             it('should support thyCols is a responsive string', fakeAsync(() => {
                 testComponent.responsive = 'screen';
                 testComponent.cols = '2 sm:3 md:4 lg:5 xl:6';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 gridInstance.ngOnInit();
 
@@ -191,6 +194,7 @@ describe('grid', () => {
                 testComponent.xGap = xGap;
                 testComponent.yGap = yGap;
                 testComponent.gap = gap;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 gridInstance.ngOnInit();
                 expect(gridElement.style.gap).toBe(expectGapValue);
@@ -199,6 +203,7 @@ describe('grid', () => {
             it('should support responsive setting grid gap', fakeAsync(() => {
                 testComponent.responsive = 'screen';
                 testComponent.gap = '2 sm:4 md:8 lg:12 xl:16';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 gridInstance.ngOnInit();
 
@@ -209,6 +214,7 @@ describe('grid', () => {
                 assertResponsiveGap(1200, 16);
 
                 testComponent.gap = 'sm:4';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 gridInstance.ngOnInit();
                 assertResponsiveGap(500, 0);
@@ -229,6 +235,7 @@ describe('grid', () => {
 
             it('should hidden the grid item when thySpan is 0', () => {
                 testComponent.span = 0;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const gridItem = gridDebugElement.queryAll(By.directive(ThyGridItem))[0];
@@ -238,6 +245,7 @@ describe('grid', () => {
 
             it('should support thySpan is number', () => {
                 testComponent.span2 = 2;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
                 const gridItem = gridDebugElement.queryAll(By.directive(ThyGridItem))[1];
@@ -249,6 +257,7 @@ describe('grid', () => {
                 testComponent.cols = 5;
                 testComponent.responsive = 'screen';
                 testComponent.span = '0 sm:2 md:3 lg:4 xl:5';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 gridInstance.ngOnInit();
 
@@ -285,17 +294,20 @@ describe('grid', () => {
                 const gridItemElement = gridItem.nativeElement;
 
                 testComponent.offset2 = 1;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(gridItemElement.style.gridColumn).toContain('span 2');
                 // expect(gridItemElement.style.marginLeft).toBe('calc(((100% - 0px) / 2 + 0px) * 1)');
 
                 testComponent.offset2 = 2;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(gridItemElement.style.gridColumn).toContain('span 3');
                 // expect(gridItemElement.style.marginLeft).toBe('calc(((100% - 0px) / 3 + 0px) * 2)');
 
                 testComponent.span2 = 2;
                 testComponent.gap = 8;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 gridInstance.ngOnInit();
                 expect(gridItemElement.style.gridColumn).toContain('span 4');
@@ -307,6 +319,7 @@ describe('grid', () => {
                 const gridItemElement = gridItem.nativeElement;
 
                 testComponent.offset = '2';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 expect(gridItemElement.style.gridColumn).toContain('span 3');
                 // expect(gridItemElement.style.marginLeft).toBe('calc(((100% - 0px) / 3 + 0px) * 2)');
@@ -316,6 +329,7 @@ describe('grid', () => {
                 testComponent.cols = 5;
                 testComponent.responsive = 'screen';
                 testComponent.offset = '3 md:2 lg:1';
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 gridInstance.ngOnInit();
 
@@ -341,6 +355,7 @@ describe('grid', () => {
         function resizeWindow(width: number) {
             window.innerWidth = width;
             dispatchFakeEvent(window, 'resize');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             tick(1000);
         }
@@ -348,6 +363,7 @@ describe('grid', () => {
         describe('grid items changes', () => {
             it('should show correct grid item added dynamically', () => {
                 testComponent.show = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 const gridItems = gridDebugElement.queryAll(By.directive(ThyGridItem));
                 expect(gridItems.length).toBe(5);

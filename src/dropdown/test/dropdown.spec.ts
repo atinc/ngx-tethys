@@ -1,7 +1,7 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { Platform } from '@angular/cdk/platform';
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { Component, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, inject, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -31,7 +31,6 @@ import { dispatchMouseEvent, dispatchTouchEvent } from 'ngx-tethys/testing';
             </a>
         </thy-dropdown-menu>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDropdownModule, ThyButtonModule]
 })
 class DropdownBasicTestComponent {
@@ -56,6 +55,7 @@ describe('basic dropdown', () => {
         TestBed.configureTestingModule({ providers: [provideNoopAnimations()] });
         TestBed.compileComponents();
         fixture = TestBed.createComponent(DropdownBasicTestComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -92,6 +92,7 @@ describe('basic dropdown', () => {
 
     it('should open dropdown menu', fakeAsync(() => {
         btnElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         expect(overlayContainerElement).toBeTruthy();
@@ -99,6 +100,7 @@ describe('basic dropdown', () => {
         expect(overlayPaneElement).toBeTruthy();
         expect(overlayPaneElement.classList.contains('thy-dropdown-pane')).toBeTruthy();
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const dropdownMenuElement: HTMLElement = overlayContainerElement.querySelector('.thy-dropdown-menu')!;
         expect(dropdownMenuElement).toBeTruthy();
@@ -108,6 +110,7 @@ describe('basic dropdown', () => {
 
         dropdown.hide();
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         assertOverlayHide();
@@ -119,6 +122,7 @@ describe('basic dropdown', () => {
         btnElement.click();
         // delay open
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         expect(fixture.componentInstance.active).toBe(true);
@@ -126,6 +130,7 @@ describe('basic dropdown', () => {
         dropdown.hide();
         // delay hide
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         expect(fixture.componentInstance.active).toBe(false);
@@ -167,13 +172,16 @@ describe('basic dropdown', () => {
             ] as { trigger: ThyOverlayTrigger; hasBackdrop: boolean }[]
         ).forEach((item: { trigger: ThyOverlayTrigger; hasBackdrop: boolean }) => {
             fixture.componentInstance.trigger = item.trigger;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dropdown.show();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(!!overlayContainerElement.querySelector('.thy-popover-backdrop')).toBe(item.hasBackdrop);
             dropdown.hide();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             flush();
         });
@@ -205,6 +213,7 @@ describe('for touch usage', () => {
         platform.ANDROID = true;
 
         fixture = TestBed.createComponent(DropdownBasicTestComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -233,9 +242,11 @@ describe('for touch usage', () => {
     it('should open dropdown menu by tap', fakeAsync(() => {
         assertOverlayHide();
         dispatchTouchEvent(buttonElement, 'touchstart');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         dispatchTouchEvent(buttonElement, 'touchend');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         assertOverlayShow();
@@ -245,6 +256,7 @@ describe('for touch usage', () => {
     it('should open dropdown menu by long press', fakeAsync(() => {
         assertOverlayHide();
         dispatchTouchEvent(buttonElement, 'touchstart');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(600); // default long press time is 500
         assertOverlayShow();
@@ -253,15 +265,18 @@ describe('for touch usage', () => {
 
     it('should not prevent the default action on touchstart', () => {
         const event = dispatchTouchEvent(buttonElement, 'touchstart');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(event.defaultPrevented).toBe(false);
     });
 
     it('should not close with auto close', fakeAsync(() => {
         dispatchTouchEvent(buttonElement, 'touchstart');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         dispatchTouchEvent(buttonElement, 'touchend');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         assertOverlayShow();
@@ -271,16 +286,19 @@ describe('for touch usage', () => {
 
     it('should close on touchmove', fakeAsync(() => {
         dispatchTouchEvent(buttonElement, 'touchstart');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         assertOverlayHide();
 
         dispatchTouchEvent(buttonElement, 'touchmove');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100); // touch moving
         assertOverlayHide();
 
         dispatchTouchEvent(buttonElement, 'touchend');
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         assertOverlayHide();
@@ -301,7 +319,6 @@ describe('for touch usage', () => {
             </a>
         </thy-dropdown-menu>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDropdownModule, ThyButtonModule]
 })
 class DropdownMenuInputTestComponent {
@@ -321,6 +338,7 @@ describe('invalid dropdown', () => {
         });
         TestBed.compileComponents();
         fixture = TestBed.createComponent(DropdownMenuInputTestComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -346,6 +364,7 @@ describe('invalid dropdown', () => {
 
     it('should throw error when menu is a div', fakeAsync(() => {
         fixture.componentInstance.menu = fixture.componentInstance.invalidDiv();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(() => {
             dropdown.show();
@@ -355,6 +374,7 @@ describe('invalid dropdown', () => {
 
     it('should not throw error when menu is dropdownMenu', fakeAsync(() => {
         fixture.componentInstance.menu = fixture.componentInstance.dropdownMenu();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(() => {
             dropdown.show();
@@ -397,7 +417,6 @@ describe('invalid dropdown', () => {
             </a>
         </thy-dropdown-menu>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDropdownModule, ThyButtonModule, ThyIconModule]
 })
 class DropdownMenuTestComponent {
@@ -426,6 +445,7 @@ describe('dropdown menu', () => {
         });
         TestBed.compileComponents();
         fixture = TestBed.createComponent(DropdownMenuTestComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -450,6 +470,7 @@ describe('dropdown menu', () => {
     it('should create menu', fakeAsync(() => {
         dropdown.show();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const dropdownMenuElement = getDropdownMenu();
@@ -471,9 +492,11 @@ describe('dropdown menu', () => {
 
     it('should set menu width', fakeAsync(() => {
         fixture.componentInstance.width = 100;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dropdown.show();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const dropdownMenuElement = getDropdownMenu();
         tick();
@@ -483,6 +506,7 @@ describe('dropdown menu', () => {
     it('should create menu group', fakeAsync(() => {
         dropdown.show();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const dropdownMenuElement = getDropdownMenu();
         tick();
@@ -498,9 +522,11 @@ describe('dropdown menu', () => {
         const colors: ThyDropdownMenuItemColor[] = ['danger', 'success'];
         colors.forEach(color => {
             fixture.componentInstance.color = color;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dropdown.show();
             tick();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const dropdownMenuElement = getDropdownMenu();
             const menuItem = dropdownMenuElement.querySelector('#menu-item')!;
@@ -510,9 +536,11 @@ describe('dropdown menu', () => {
 
     it('should still work with deprecated thyType', fakeAsync(() => {
         fixture.componentInstance.type = 'danger';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dropdown.show();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const dropdownMenuElement = getDropdownMenu();
         const menuItem = dropdownMenuElement.querySelector('#menu-item')!;
@@ -521,9 +549,11 @@ describe('dropdown menu', () => {
 
     it('should set menu disabled', fakeAsync(() => {
         fixture.componentInstance.disabled = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dropdown.show();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const dropdownMenuElement = getDropdownMenu();
         tick();
@@ -534,15 +564,18 @@ describe('dropdown menu', () => {
     }));
 
     it('should set menu active', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dropdown.show();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const dropdownMenuElement = getDropdownMenu();
         tick();
         const menuItem: HTMLElement = dropdownMenuElement.querySelector('#menu-item')!;
         expect(menuItem.classList.contains('active')).toBeFalsy();
         fixture.componentInstance.active = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(menuItem.classList.contains('active')).toBeTruthy();
     }));
@@ -596,7 +629,6 @@ describe('dropdown menu', () => {
             </a>
         </thy-dropdown-menu>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDropdownModule, ThyButtonModule, ThyIconModule]
 })
 class DropdownSubmenuTestComponent {
@@ -615,6 +647,7 @@ describe('dropdown submenu', () => {
         });
         TestBed.compileComponents();
         fixture = TestBed.createComponent(DropdownSubmenuTestComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -639,6 +672,7 @@ describe('dropdown submenu', () => {
     it('should create submenu', fakeAsync(() => {
         dropdown.show();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const dropdownMenu = getDropdownMenu();
         expect(dropdownMenu.style.width).toEqual('240px');
@@ -651,11 +685,13 @@ describe('dropdown submenu', () => {
     }));
 
     it('should set direction left', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dropdown.show();
         tick();
         const dropdownMenu = getDropdownMenu();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const submenu = dropdownMenu.querySelector('#submenu-left')!;
         expect(submenu.classList.contains('dropdown-submenu')).toBeTruthy();
@@ -668,6 +704,7 @@ describe('dropdown submenu', () => {
     }));
 
     it('should set direction leftBottom when direction is left', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dropdown.show();
         tick();
@@ -677,6 +714,7 @@ describe('dropdown submenu', () => {
         dropdownMenu.style.right = '20px';
         dropdownMenu.style.height = '200px';
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const submenu = dropdownMenu.querySelector('#submenu-left')!;
         expect(submenu.classList.contains('dropdown-submenu')).toBeTruthy();
@@ -694,11 +732,13 @@ describe('dropdown submenu', () => {
     }));
 
     it('should set direction right', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dropdown.show();
         tick();
         const dropdownMenu = getDropdownMenu();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const submenu = dropdownMenu.querySelector('#submenu-right')!;
         expect(submenu.classList.contains('dropdown-submenu')).toBeTruthy();
@@ -711,6 +751,7 @@ describe('dropdown submenu', () => {
     }));
 
     it('should set direction rightBottom when direction is right', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dropdown.show();
         tick();
@@ -721,6 +762,7 @@ describe('dropdown submenu', () => {
         dropdownMenu.style.width = '100px';
         dropdownMenu.style.height = '200px';
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const submenu = dropdownMenu.querySelector('#submenu-right')!;
         expect(submenu.classList.contains('dropdown-submenu')).toBeTruthy();
@@ -739,6 +781,7 @@ describe('dropdown submenu', () => {
     }));
 
     it('should set right when direction is auto', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dropdown.show();
         tick();
@@ -750,6 +793,7 @@ describe('dropdown submenu', () => {
         dropdownMenu.style.right = '1000px';
 
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const submenu = dropdownMenu.querySelector('#submenu-auto')!;
         expect(submenu.classList.contains('dropdown-submenu')).toBeTruthy();
@@ -759,6 +803,7 @@ describe('dropdown submenu', () => {
 
         dispatchMouseEvent(submenu.parentElement!, 'mouseenter');
         tick(200);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(submenu.parentElement!.classList.contains('dropdown-submenu-auto')).toBeFalsy();
         expect(submenu.parentElement!.classList.contains('dropdown-submenu-right')).toBeTruthy();
@@ -794,6 +839,7 @@ describe('dropdown submenu', () => {
     // }));
 
     it('should set leftBottom when direction is auto', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dropdown.show();
         tick();
@@ -804,6 +850,7 @@ describe('dropdown submenu', () => {
         dropdownMenu.style.left = '800px';
         dropdownMenu.style.height = '200px';
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const submenu = dropdownMenu.querySelector('#submenu-auto')!;
         expect(submenu.classList.contains('dropdown-submenu')).toBeTruthy();
@@ -821,6 +868,7 @@ describe('dropdown submenu', () => {
     }));
 
     it('should set rightBottom when direction is auto', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         dropdown.show();
         tick();
@@ -834,6 +882,7 @@ describe('dropdown submenu', () => {
         dropdownMenu.style.bottom = '1000px';
 
         tick(150);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const submenu = dropdownMenu.querySelector('#submenu-auto')!;
         expect(submenu.classList.contains('dropdown-submenu')).toBeTruthy();
@@ -843,6 +892,7 @@ describe('dropdown submenu', () => {
 
         dispatchMouseEvent(submenu.parentElement!, 'mouseenter');
         tick(200);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(submenu.parentElement!.classList.contains('dropdown-submenu-auto')).toBeFalsy();
         expect(submenu.parentElement!.classList.contains('dropdown-submenu-rightBottom')).toBeTruthy();
@@ -862,7 +912,6 @@ describe('dropdown submenu', () => {
             <span>Custom Menu Item2</span>
         </a>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDropdownModule, ThyButtonModule]
 })
 class DropdownCustomMenuComponent extends ThyDropdownAbstractMenu {}
@@ -870,7 +919,6 @@ class DropdownCustomMenuComponent extends ThyDropdownAbstractMenu {}
 @Component({
     selector: 'thy-dropdown-component-test',
     template: ` <button [thyDropdown]="menu" thyButton="primary">Dropdown</button> `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDropdownModule, ThyButtonModule]
 })
 class DropdownComponentTestComponent {
@@ -891,6 +939,7 @@ describe('dropdown-component', () => {
         });
         TestBed.compileComponents();
         fixture = TestBed.createComponent(DropdownComponentTestComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -914,6 +963,7 @@ describe('dropdown-component', () => {
     it('should open component menu', fakeAsync(() => {
         dropdownElement.click();
         tick(200);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const customMenu = overlayContainerElement.querySelector('thy-dropdown-custom-menu');
         tick();
@@ -947,7 +997,6 @@ describe('dropdown-component', () => {
             </a>
         </thy-dropdown-menu>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDropdownModule, ThyButtonModule]
 })
 class DropdownOptionsTestComponent {
@@ -973,6 +1022,7 @@ describe('dropdown options', () => {
         });
         TestBed.compileComponents();
         fixture = TestBed.createComponent(DropdownOptionsTestComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -998,8 +1048,10 @@ describe('dropdown options', () => {
         fixture.componentInstance.popoverOptions = {
             height: '20px'
         };
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         btnElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
         const boundingBox: HTMLElement = overlayContainerElement.querySelector('.cdk-overlay-connected-position-bounding-box')!;
@@ -1031,6 +1083,7 @@ describe('dropdown options', () => {
         it('should get default options', () => {
             expect(calledConfig).toBeUndefined();
             fixture.componentInstance.popoverOptions = {};
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dropdown.createOverlay();
 
@@ -1047,6 +1100,7 @@ describe('dropdown options', () => {
 
         it('should set thyActiveClass', () => {
             fixture.componentInstance.activeClass = 'active';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(calledConfig).toBeUndefined();
             dropdown.createOverlay();
@@ -1066,6 +1120,7 @@ describe('dropdown options', () => {
             fixture.componentInstance.popoverOptions = {
                 height: '100px'
             };
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(calledConfig).toBeUndefined();
             dropdown.createOverlay();
@@ -1080,6 +1135,7 @@ describe('dropdown options', () => {
                 hasBackdrop: false,
                 panelClass: 'invalid-panel'
             } as any;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(calledConfig).toBeUndefined();
             dropdown.createOverlay();
@@ -1092,6 +1148,7 @@ describe('dropdown options', () => {
 
         it('should set placement', () => {
             fixture.componentInstance.placement = 'bottomRight';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(calledConfig).toBeUndefined();
             dropdown.createOverlay();
@@ -1102,6 +1159,7 @@ describe('dropdown options', () => {
 
         it('should set insideClosable', () => {
             fixture.componentInstance.insideClosable = false;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(calledConfig).toBeUndefined();
             dropdown.createOverlay();
@@ -1132,6 +1190,7 @@ describe('dropdown options', () => {
 
         it('should set panel class', () => {
             fixture.componentInstance.panelClass = 'test-dropdown-panel-class';
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(calledConfig).toBeUndefined();
             dropdown.createOverlay();
@@ -1165,7 +1224,6 @@ describe('dropdown options', () => {
             </a>
         </thy-dropdown-menu>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyDropdownModule, ThyButtonModule, ThyDropdownMenuComponent]
 })
 class DropdownImmediateRenderTestComponent {
@@ -1186,6 +1244,7 @@ describe('immediate render dropdown', () => {
         });
         TestBed.compileComponents();
         fixture = TestBed.createComponent(DropdownImmediateRenderTestComponent);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
 
@@ -1222,8 +1281,10 @@ describe('immediate render dropdown', () => {
 
     it('should open dropdown menu', fakeAsync(() => {
         btnElement.click();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(overlayContainerElement).toBeTruthy();
         const overlayPaneElement: HTMLElement = overlayContainerElement.querySelector('.cdk-overlay-pane')!;
@@ -1238,6 +1299,7 @@ describe('immediate render dropdown', () => {
 
         dropdown.hide();
         tick(100);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         assertOverlayHide();

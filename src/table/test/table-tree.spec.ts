@@ -1,5 +1,5 @@
 import { dispatchFakeEvent } from 'ngx-tethys/testing';
-import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyTable, ThyTableModule, ThyTableColumnComponent } from 'ngx-tethys/table';
@@ -27,7 +27,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
             </thy-table-column>
         </thy-table>
     `,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTable, ThyTableColumnComponent]
 })
 class ThyDemoTableTreeComponent {
@@ -130,6 +129,7 @@ describe('ThyTable: tree', () => {
         fixture = TestBed.createComponent(ThyDemoTableTreeComponent);
         testComponent = fixture.debugElement.componentInstance;
         tableComponent = fixture.debugElement.query(By.directive(ThyTable));
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
     });
@@ -140,11 +140,13 @@ describe('ThyTable: tree', () => {
         const secondRowColumnItem = rows[1].querySelectorAll('td');
         const expandElement = secondRowColumnItem[0].querySelector('.tree-expand-icon')!;
         dispatchFakeEvent(expandElement, 'click', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
         expect(tableComponent.nativeElement.querySelectorAll('tr').length).toBe(9);
 
         dispatchFakeEvent(expandElement, 'click', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         expect(tableComponent.nativeElement.querySelectorAll('tr').length).toBe(7);
@@ -152,11 +154,13 @@ describe('ThyTable: tree', () => {
     }));
 
     it('test Multi-level Collapse Expand', fakeAsync(() => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         const secondRowColumnItem = tableComponent.nativeElement.querySelectorAll('tr')[1].querySelectorAll('td');
         const expandElement = secondRowColumnItem[0].querySelector('.tree-expand-icon');
         dispatchFakeEvent(expandElement, 'click', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
 
@@ -165,12 +169,14 @@ describe('ThyTable: tree', () => {
             .querySelectorAll('td')[0]
             .querySelector('.tree-expand-icon');
         dispatchFakeEvent(twoExpandElement, 'click', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(100);
 
         expect(tableComponent.nativeElement.querySelectorAll('tr').length).toBe(10);
 
         dispatchFakeEvent(expandElement, 'click', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(tableComponent.nativeElement.querySelectorAll('tr').length).toBe(7);
         tick(100);
@@ -181,6 +187,7 @@ describe('ThyTable: tree', () => {
         fixture.componentInstance.showExpand = true;
         testComponent = fixture.debugElement.componentInstance;
         tableComponent = fixture.debugElement.query(By.directive(ThyTable));
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
 
@@ -190,6 +197,7 @@ describe('ThyTable: tree', () => {
         expect(expandElement).toBeTruthy();
 
         dispatchFakeEvent(expandElement, 'click', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
         tick(100);
@@ -197,6 +205,7 @@ describe('ThyTable: tree', () => {
         expect(tableComponent.nativeElement.querySelectorAll('tr').length).toBe(9);
 
         dispatchFakeEvent(expandElement, 'click', true);
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         expect(tableComponent.nativeElement.querySelectorAll('tr').length).toBe(7);
@@ -206,6 +215,7 @@ describe('ThyTable: tree', () => {
     it('should throw error when thyDraggable is true', () => {
         expect(() => {
             testComponent.draggable = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         }).toThrowError('Tree mode sorting is not supported');
     });
