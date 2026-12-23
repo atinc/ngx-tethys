@@ -21,6 +21,7 @@ import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectionPositionPair, Viewport
 import { CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { isPlatformBrowser, NgClass, NgStyle, NgTemplateOutlet } from '@angular/common';
 import {
+    ChangeDetectorRef,
     Component,
     ElementRef,
     forwardRef,
@@ -37,8 +38,7 @@ import {
     signal,
     DestroyRef,
     contentChild,
-    viewChild,
-    ChangeDetectionStrategy
+    viewChild
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -88,7 +88,6 @@ export function filterTreeData(treeNodes: ThyTreeSelectNode[], searchText: strin
         forwardRef(() => ThyTreeSelectNodes),
         ThyStopPropagationDirective
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         class: 'thy-select-custom thy-select',
         '[class.thy-select-custom--multiple]': 'thyMultiple()',
@@ -626,7 +625,6 @@ const DEFAULT_ITEM_SIZE = 40;
         ThyIcon,
         ThyFlexibleText
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         '[attr.tabindex]': '-1',
         class: 'thy-tree-select-dropdown',
@@ -635,6 +633,8 @@ const DEFAULT_ITEM_SIZE = 40;
 })
 export class ThyTreeSelectNodes {
     parent = inject(ThyTreeSelect);
+
+    private cdr = inject(ChangeDetectorRef);
 
     emptyIcon: Signal<string> = injectPanelEmptyIcon();
 
@@ -754,6 +754,7 @@ export class ThyTreeSelectNodes {
         if (node.expand && this.parent.thyAsyncNode()) {
             this.getNodeChildren(node)?.subscribe(() => {
                 this.parent.setPosition();
+                this.cdr.markForCheck();
             });
         }
         // this.parent.setPosition();

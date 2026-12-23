@@ -1,6 +1,8 @@
 import {
+    ChangeDetectorRef,
     Component,
     ElementRef,
+    effect,
     TemplateRef,
     ViewEncapsulation,
     numberAttribute,
@@ -9,8 +11,7 @@ import {
     computed,
     contentChild,
     viewChild,
-    output,
-    ChangeDetectionStrategy
+    output
 } from '@angular/core';
 
 import { THY_TREE_ABSTRACT_TOKEN } from './tree-abstract';
@@ -32,7 +33,6 @@ import { coerceBooleanProperty } from 'ngx-tethys/util';
     templateUrl: './tree-node.component.html',
     encapsulation: ViewEncapsulation.None,
     imports: [ThyIcon, NgClass, NgStyle, NgTemplateOutlet, ThyLoading],
-    changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         '[class.thy-tree-node]': 'true',
         '[class]': 'itemClass()'
@@ -41,6 +41,15 @@ import { coerceBooleanProperty } from 'ngx-tethys/util';
 export class ThyTreeNodeComponent {
     root = inject(THY_TREE_ABSTRACT_TOKEN);
     thyTreeService = inject(ThyTreeService);
+    private cdr = inject(ChangeDetectorRef);
+
+    constructor() {
+        effect(() => {
+            // TreeNode instances are mutable; refresh this OnPush node whenever the tree syncs its nodes.
+            this.thyTreeService.flattenTreeNodes();
+            this.cdr.markForCheck();
+        });
+    }
 
     /**
      * node 节点展现所需的数据

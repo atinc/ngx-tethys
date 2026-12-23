@@ -1,4 +1,4 @@
-import { Component, InjectionToken, TemplateRef, inject, input, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, InjectionToken, TemplateRef, inject, input, viewChild } from '@angular/core';
 
 export interface IThyStepperComponent {
     updateSelected(step: ThyStep): void;
@@ -13,7 +13,6 @@ export const THY_STEPPER_COMPONENT = new InjectionToken<IThyStepperComponent>('T
  */
 @Component({
     selector: 'thy-step',
-    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './step.component.html'
 })
 export class ThyStep {

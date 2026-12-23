@@ -1,6 +1,6 @@
 import { coerceBooleanProperty } from '@angular/cdk/coercion';
 import { useHostRenderer } from '@tethys/cdk/dom';
-import { Component, effect, input, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { Component, effect, input, ViewEncapsulation } from '@angular/core';
 import { ThyButtonSize } from './button.component';
 import { IThyButtonGroup, THY_BUTTON_GROUP } from './button.token';
 
@@ -27,7 +27,6 @@ export type ThyButtonGroupAppearance = 'outline' | 'fill';
             useExisting: ThyButtonGroup
         }
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     encapsulation: ViewEncapsulation.None
 })
 export class ThyButtonGroup implements IThyButtonGroup {

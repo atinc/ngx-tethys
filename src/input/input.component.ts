@@ -10,8 +10,7 @@ import {
     computed,
     signal,
     output,
-    contentChild,
-    ChangeDetectionStrategy
+    contentChild
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ThyIcon } from 'ngx-tethys/icon';
@@ -48,7 +47,6 @@ const password = 'password';
         '[class.form-control-ghost]': 'thyAppearance() === "ghost"',
         '[class.disabled]': 'disabled()'
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgTemplateOutlet, ThyInputDirective, ThyAutofocusDirective, FormsModule, ThyIcon]
 })
 export class ThyInput implements ControlValueAccessor {

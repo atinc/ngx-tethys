@@ -79,6 +79,7 @@ export class ThyFormCheckBaseComponent extends TabIndexDisabledControlValueAcces
         if (obj !== this._innerValue) {
             this._innerValue = obj;
             this._isChecked = !!this._innerValue;
+            this.markForCheck();
         }
     }
 

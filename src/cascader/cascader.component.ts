@@ -3,7 +3,6 @@ import { CdkVirtualScrollViewport, ScrollDispatcher, ScrollingModule } from '@an
 import { isPlatformBrowser, NgClass, NgStyle, NgTemplateOutlet } from '@angular/common';
 import {
     AfterContentInit,
-    ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
     computed,
@@ -73,7 +72,6 @@ import { ThyCascaderExpandTrigger, ThyCascaderOption, ThyCascaderSearchOption, T
         '(focus)': 'onFocus($event)',
         '(blur)': 'onBlur($event)'
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         CdkOverlayOrigin,
         ThySelectControl,
@@ -440,6 +438,9 @@ export class ThyCascader
 
     constructor() {
         super();
+        this.thyCascaderService.columnsChange$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+            this.cdr.markForCheck();
+        });
         effect(() => {
             const options = this.thyOptions();
             const columns = options && options.length ? [options] : [];
@@ -491,6 +492,7 @@ export class ThyCascader
                     this.afterChangeFn();
                     this.afterChangeFn = null;
                 }
+                this.cdr.markForCheck();
             }
         });
 
@@ -867,6 +869,7 @@ export class ThyCascader
                 this.isShowSearchPanel = true;
                 this.thyCascaderService.searchResultList = originSearchResultList;
                 this.isSelectingSearchState = false;
+                this.cdr.markForCheck();
             });
         } else {
             this.resetSearch();

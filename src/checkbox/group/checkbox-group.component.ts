@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, forwardRef, input, signal } from '@angular/core';
+import { Component, computed, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { coerceBooleanProperty } from 'ngx-tethys/util';
 
@@ -40,8 +40,7 @@ export type ThyCheckboxGroupValue = Array<string | number | boolean>;
     host: {
         class: 'thy-checkbox-group',
         '[attr.tabindex]': '-1'
-    },
-    changeDetection: ChangeDetectionStrategy.Eager
+    }
 })
 export class ThyCheckboxGroup implements ControlValueAccessor {
     /**

@@ -17,8 +17,7 @@ import {
     ViewChild,
     inject,
     Injector,
-    afterNextRender,
-    ChangeDetectionStrategy
+    afterNextRender
 } from '@angular/core';
 
 import { ThyPopoverConfig } from './popover.config';
@@ -48,7 +47,6 @@ import { popoverAbstractOverlayOptions } from './popover.options';
         '(@scaleMotion.start)': 'onAnimationStart($event)',
         '(@scaleMotion.done)': 'onAnimationDone($event)'
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [PortalModule, ThyPortalOutlet]
 })
 export class ThyPopoverContainer<TData = unknown> extends ThyAbstractOverlayContainer<TData> implements AfterViewInit, OnDestroy {

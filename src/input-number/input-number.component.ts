@@ -11,9 +11,11 @@ import { coerceBooleanProperty, DOWN_ARROW, ENTER, isFloat, isNumber, isUndefine
 
 import { FocusOrigin } from '@angular/cdk/a11y';
 import {
+    ChangeDetectorRef,
     Component,
     ElementRef,
     forwardRef,
+    inject,
     Input,
     numberAttribute,
     OnDestroy,
@@ -22,8 +24,7 @@ import {
     effect,
     signal,
     output,
-    viewChild,
-    ChangeDetectionStrategy
+    viewChild
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -48,7 +49,6 @@ enum Type {
         }
     ],
     imports: [ThyIcon, ThyInputDirective, ThyAutofocusDirective, FormsModule],
-    changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         class: 'thy-input-number',
         '[attr.tabindex]': 'tabIndex'
@@ -58,6 +58,8 @@ export class ThyInputNumber extends TabIndexDisabledControlValueAccessorMixin im
     readonly inputElement = viewChild.required<ElementRef<any>>('input');
 
     private autoStepTimer: any;
+
+    private cdr = inject(ChangeDetectorRef);
 
     private hostFocusControl = useHostFocusControl();
 
@@ -191,6 +193,7 @@ export class ThyInputNumber extends TabIndexDisabledControlValueAccessorMixin im
 
     setDisabledState?(isDisabled: boolean): void {
         this.thyDisabled = isDisabled;
+        this.cdr.markForCheck();
     }
 
     ngOnInit() {

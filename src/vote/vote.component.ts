@@ -1,5 +1,5 @@
 import { useHostRenderer } from '@tethys/cdk/dom';
-import { Component, contentChild, effect, input, TemplateRef, ChangeDetectionStrategy, computed } from '@angular/core';
+import { Component, contentChild, effect, input, TemplateRef, computed } from '@angular/core';
 import { ThyIcon } from 'ngx-tethys/icon';
 import { NgTemplateOutlet } from '@angular/common';
 import { coerceBooleanProperty } from 'ngx-tethys/util';
@@ -33,7 +33,6 @@ export type ThyVoteShape = 'rectangle' | 'ellipse';
         '[class.has-voted]': 'voted()',
         '[class.thy-vote-disabled]': `thyDisabled()`
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyIcon, NgTemplateOutlet]
 })
 export class ThyVote {

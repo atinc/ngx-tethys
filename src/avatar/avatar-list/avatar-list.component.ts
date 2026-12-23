@@ -1,15 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-    Component,
-    computed,
-    contentChild,
-    effect,
-    input,
-    Signal,
-    TemplateRef,
-    contentChildren,
-    ChangeDetectionStrategy
-} from '@angular/core';
+import { Component, computed, contentChild, effect, input, Signal, TemplateRef, contentChildren } from '@angular/core';
 import { UpdateHostClassService } from 'ngx-tethys/core';
 import { SafeAny } from 'ngx-tethys/types';
 import { DEFAULT_SIZE, ThyAvatar } from '../avatar.component';
@@ -36,7 +26,6 @@ export const enum ThyAvatarListMode {
         '[class.thy-avatar-list-overlap]': 'isOverlapMode()'
     },
     providers: [UpdateHostClassService],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgTemplateOutlet]
 })
 export class ThyAvatarList {

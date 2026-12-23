@@ -1,6 +1,6 @@
 import { ThyTranslate } from 'ngx-tethys/core';
 
-import { Component, computed, forwardRef, HostBinding, inject, input, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, forwardRef, HostBinding, inject, input, OnInit, Signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { injectLocale, ThyStrengthLocale } from 'ngx-tethys/i18n';
 import { warnDeprecation } from 'ngx-tethys/util';
@@ -21,7 +21,6 @@ enum ThyStrengthEnum {
 @Component({
     selector: 'thy-strength',
     templateUrl: 'strength.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -32,6 +31,8 @@ enum ThyStrengthEnum {
 })
 export class ThyStrength implements OnInit, ControlValueAccessor {
     translate = inject(ThyTranslate);
+
+    private cdr = inject(ChangeDetectorRef);
 
     @HostBinding('class.password-strength-container') styleClass = true;
 
@@ -107,6 +108,7 @@ export class ThyStrength implements OnInit, ControlValueAccessor {
 
     writeValue(value: ThyStrengthEnum) {
         this.strength = value;
+        this.cdr.markForCheck();
         this._onChange(value);
         this._onTouched();
     }

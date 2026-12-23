@@ -17,6 +17,8 @@ export class ThyCascaderService {
 
     public columns: ThyCascaderOption[][] = [];
 
+    public readonly columnsChange$ = new Subject<void>();
+
     public customOptions!: ThyCascaderOption[];
 
     public cascaderOptions!: {
@@ -90,6 +92,7 @@ export class ThyCascaderService {
 
     public initColumns(columns: ThyCascaderOption[][]) {
         this.columns = columns;
+        this.columnsChange$.next();
     }
 
     public initActivatedOptions(menuVisible: boolean) {
@@ -102,6 +105,7 @@ export class ThyCascaderService {
                 this.columns[index + 1] = item.children!;
             }
         });
+        this.columnsChange$.next();
     }
 
     public initOptions(index: number) {
@@ -176,6 +180,7 @@ export class ThyCascaderService {
         if (select && selectFn) {
             selectFn(option, index);
         }
+        this.columnsChange$.next();
     }
 
     private loadChildren(option: ThyCascaderOption, index: number, success?: () => void, failure?: () => void): void {
@@ -416,6 +421,7 @@ export class ThyCascaderService {
             if (index < this.columns.length - 1) {
                 this.columns = this.columns.slice(0, index + 1);
             }
+            this.columnsChange$.next();
         }
     }
 
