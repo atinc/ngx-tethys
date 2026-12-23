@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ThyDatePicker } from 'ngx-tethys/date-picker';
+import { DateEntry, ThyDatePicker } from 'ngx-tethys/date-picker';
 import { TinyDate } from 'ngx-tethys/util';
 
 @Component({
@@ -11,7 +11,7 @@ import { TinyDate } from 'ngx-tethys/util';
 export class ThyDatePickerShowTimeExampleComponent {
     date = { date: new TinyDate().getTime(), with_time: 0 };
 
-    onChange(result: Date): void {
+    onChange(result: DateEntry): void {
         console.log('onChange: ', result);
     }
 }

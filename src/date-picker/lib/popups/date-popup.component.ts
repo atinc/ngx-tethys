@@ -13,6 +13,7 @@ import {
 import {
     ChangeDetectorRef,
     Component,
+    computed,
     inject,
     input,
     model,
@@ -39,6 +40,7 @@ import {
     CompatiblePresets,
     DisabledDateFn,
     SupportTimeOptions,
+    DateWithTime,
     ThyDateChangeEvent,
     ThyDateGranularity,
     ThyPanelMode,
@@ -91,6 +93,8 @@ export class DatePopup implements OnInit, OnChanges {
      */
     readonly mustShowTime = input(false, { transform: coerceBooleanProperty });
 
+    readonly dateWithTime = input(DateWithTime.none);
+
     readonly dateRender = input<FunctionProp<TemplateRef<Date> | string>>();
 
     readonly className = input<string>();
@@ -125,6 +129,8 @@ export class DatePopup implements OnInit, OnChanges {
 
     readonly showTimePickerChange = output<boolean>();
 
+    readonly timePrecisionChange = output<DateWithTime>();
+
     readonly dateValueChange = output<ThyDateChangeEvent>();
 
     prefixCls = 'thy-calendar';
@@ -152,6 +158,8 @@ export class DatePopup implements OnInit, OnChanges {
     innerShortcutPresets!: ThyShortcutPreset[];
 
     readonly disableTimeConfirm = signal(false);
+
+    readonly showTimeEnabled = computed(() => coerceBooleanProperty(this.showTime()));
 
     setProperty<T extends keyof DatePopup>(key: T, value: this[T]): void {
         this[key] = value;
@@ -266,7 +274,7 @@ export class DatePopup implements OnInit, OnChanges {
 
     private getDefaultPickerValue() {
         const { value } = transformDateValue(this.defaultPickerValue()!);
-        return makeValue(value, this.isRange(), true, this.timeZone());
+        return makeValue(value, this.isRange(), DateWithTime.withMinute, this.timeZone());
     }
 
     initPanelMode() {
@@ -320,7 +328,10 @@ export class DatePopup implements OnInit, OnChanges {
         this.showTimePickerChange.emit(show);
     }
 
-    onClickOk(): void {
+    onClickOk(payload: { withSecond: boolean }): void {
+        if (this.showTime() && this.showTimePicker) {
+            this.timePrecisionChange.emit(payload.withSecond ? DateWithTime.withSecond : DateWithTime.withMinute);
+        }
         this.setValue(this.value()!);
         this.valueChange.emit(this.value()!);
         this.resultOk.emit();

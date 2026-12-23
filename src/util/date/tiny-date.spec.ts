@@ -79,7 +79,7 @@ describe('tiny-date', () => {
 
     it('should throw error while putting invalid date input', () => {
         const errorMessage =
-            'The input date type is not supported expect Date | string | number | { date: number; with_time: 0 | 1}, actual {}';
+            'The input date type is not supported expect Date | string | number | { date: number; with_time: 0 | 1 | 2}, actual {}';
         expect(() => new TinyDate({} as any)).toThrowError(errorMessage);
     });
 

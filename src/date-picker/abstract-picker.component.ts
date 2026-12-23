@@ -29,6 +29,7 @@ import { makeValue, setValueByTimestampPrecision, transformDateValue } from './p
 import {
     CompatiblePresets,
     DateEntry,
+    DateWithTime,
     DisabledDateFn,
     ThyCompatibleDate,
     ThyDateChangeEvent,
@@ -243,6 +244,8 @@ export abstract class AbstractPickerComponent
 
     withTime!: boolean;
 
+    dateWithTime: DateWithTime = DateWithTime.none;
+
     flexibleDateGranularity: ThyDateGranularity | undefined;
 
     protected isCustomPlaceHolder = false;
@@ -346,7 +349,11 @@ export abstract class AbstractPickerComponent
                 Object.assign({ begin: beginUnixTime, end: endUnixTime }, this.flexible() ? { granularity: flexibleDateGranularity } : {})
             );
         } else {
-            const value = { date: null, with_time: this.withTime ? 1 : 0 } as DateEntry;
+            if (!this.thyValue) {
+                this.dateWithTime = DateWithTime.none;
+                this.withTime = false;
+            }
+            const value = { date: null, with_time: this.dateWithTime } as DateEntry;
             if (this.thyValue) {
                 value.date = (this.thyValue as TinyDate).getUnixTime();
             }
@@ -359,15 +366,21 @@ export abstract class AbstractPickerComponent
     }
 
     setFormatRule() {
-        if (!this.thyFormat()) {
-            if (this.withTime) {
+        const defaultFormats = ['yyyy-MM-dd', 'yyyy-MM-dd HH:mm', 'yyyy-MM-dd HH:mm:ss'];
+        if (!this.thyFormat() || defaultFormats.includes(this.thyFormat()!)) {
+            if (this.dateWithTime === DateWithTime.withSecond) {
+                this.thyFormat.set('yyyy-MM-dd HH:mm:ss');
+            } else if (this.dateWithTime === DateWithTime.withMinute || this.thyShowTime()) {
                 this.thyFormat.set('yyyy-MM-dd HH:mm');
-            } else {
-                if (!this.onlyEmitDate) {
-                    this.thyFormat.set('yyyy-MM-dd');
-                }
+            } else if (!this.onlyEmitDate) {
+                this.thyFormat.set('yyyy-MM-dd');
             }
         }
+    }
+
+    onTimePrecisionChange(precision: DateWithTime): void {
+        this.dateWithTime = precision;
+        this.withTime = precision !== DateWithTime.none;
     }
 
     onOpenChange(open: boolean): void {
@@ -380,7 +393,7 @@ export abstract class AbstractPickerComponent
 
     writeValue(originalValue: ThyCompatibleDate | ThyDateRangeEntry): void {
         this.hasWrittenValue = true;
-        const { value, withTime, flexibleDateGranularity } = transformDateValue(originalValue);
+        const { value, withTime, dateWithTime, flexibleDateGranularity } = transformDateValue(originalValue);
         this.flexibleDateGranularity = flexibleDateGranularity;
         this.innerValue = value;
         if (this.flexible() && value && (value as Date[]).length) {
@@ -390,6 +403,9 @@ export abstract class AbstractPickerComponent
         }
 
         this.onlyEmitDate = typeof withTime === 'undefined';
+        if (typeof dateWithTime !== 'undefined') {
+            this.dateWithTime = dateWithTime;
+        }
         this.setTimePickerState(this.onlyEmitDate ? !!(value && !!this.thyShowTime()) : !!withTime);
         this.setValue(value);
         this.setFormatRule();
@@ -398,6 +414,11 @@ export abstract class AbstractPickerComponent
 
     setTimePickerState(withTime: boolean): void {
         this.withTime = !!withTime;
+        if (!withTime) {
+            this.dateWithTime = DateWithTime.none;
+        } else if (this.dateWithTime === DateWithTime.none) {
+            this.dateWithTime = DateWithTime.withMinute;
+        }
     }
 
     // Displays the time directly when the time must be displayed by default
@@ -436,7 +457,7 @@ export abstract class AbstractPickerComponent
     }
 
     public setValue(value: ThyCompatibleDate | null): void {
-        this.thyValue = makeValue(value, this.isRange, this.withTime, this.thyTimeZone());
+        this.thyValue = makeValue(value, this.isRange, this.dateWithTime, this.thyTimeZone());
     }
 
     private setValueByPrecision(value: ThyCompatibleDate | number | Date | DateEntry | ThyDateRangeEntry | SafeAny): number | number[] {
