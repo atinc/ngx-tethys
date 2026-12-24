@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
+import { Component, inject, output } from '@angular/core';
 import { TinyDate, valueFunctionProp } from 'ngx-tethys/util';
 import { DateHelperService } from '../../date-helper.service';
 import { ThyDatePickerConfigService } from '../../date-picker.service';

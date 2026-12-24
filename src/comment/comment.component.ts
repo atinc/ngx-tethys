@@ -1,6 +1,6 @@
 import { isTemplateRef } from 'ngx-tethys/util';
 import { SafeAny } from 'ngx-tethys/types';
-import { ChangeDetectionStrategy, Component, TemplateRef, input } from '@angular/core';
+import { Component, TemplateRef, input } from '@angular/core';
 import { ThyAvatar } from 'ngx-tethys/avatar';
 import { ThyStringOrTemplateOutletDirective } from 'ngx-tethys/shared';
 import { NgTemplateOutlet } from '@angular/common';
