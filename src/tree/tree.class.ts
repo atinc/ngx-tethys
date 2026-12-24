@@ -169,15 +169,18 @@ export class ThyTreeNode<T = any> {
     public setKey(key: string) {
         this.origin.key = key;
         this.key = key;
+        this.treeService?.syncFlattenTreeNodes();
     }
 
     public setTitle(title: string) {
         this.origin.title = title;
         this.title = title;
+        this.treeService?.syncFlattenTreeNodes();
     }
 
     public setLevel(level: number) {
         this.level = level;
+        this.treeService?.syncFlattenTreeNodes();
     }
 
     private _setExpanded(expanded: boolean, propagate = false) {

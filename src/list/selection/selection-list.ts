@@ -20,7 +20,8 @@ import {
     output,
     InputSignal,
     contentChildren,
-    untracked
+    untracked,
+    signal
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ThySelectionListChange } from './selection.interface';
@@ -72,6 +73,8 @@ export class ThySelectionList implements OnInit, OnDestroy, IThyListOptionParent
     private modelValues!: any[];
 
     private hostRenderer = useHostRenderer();
+
+    private selectionVersion = signal(0);
 
     /** The currently selected options. */
     selectionModel!: SelectionModel<any>;
@@ -284,6 +287,7 @@ export class ThySelectionList implements OnInit, OnDestroy, IThyListOptionParent
         });
 
         if (hasChanged) {
+            this.selectionVersion.update(version => version + 1);
             this.emitModelValueChange();
         }
     }
@@ -335,6 +339,7 @@ export class ThySelectionList implements OnInit, OnDestroy, IThyListOptionParent
         const values = helpers.isArray(value) ? value : value ? [value] : [];
         this.modelValues = values;
         this.setSelectionByValues(values);
+        this.selectionVersion.update(version => version + 1);
         this.changeDetectorRef.markForCheck();
     }
 
@@ -388,6 +393,7 @@ export class ThySelectionList implements OnInit, OnDestroy, IThyListOptionParent
     toggleOption(option: ThyListOption, event?: Event) {
         if (option && !option.thyDisabled()) {
             this.selectionModel.toggle(this.getOptionSelectionValue(option));
+            this.selectionVersion.update(version => version + 1);
             // Emit a change event because the focused option changed its state through user
             // interaction.
             this.emitModelValueChange();
@@ -405,6 +411,7 @@ export class ThySelectionList implements OnInit, OnDestroy, IThyListOptionParent
     }
 
     isSelected(option: ThyListOption) {
+        this.selectionVersion();
         return this.selectionModel.isSelected(this.getOptionSelectionValue(option));
     }
 

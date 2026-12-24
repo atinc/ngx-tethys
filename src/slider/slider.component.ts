@@ -19,8 +19,7 @@ import {
     numberAttribute,
     output,
     signal,
-    viewChild,
-    ChangeDetectionStrategy
+    viewChild
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { useHostRenderer } from '@tethys/cdk/dom';
@@ -65,7 +64,6 @@ function isSliderPresetColor(color: string | undefined) {
         '[class.thy-slider]': 'true',
         '[class.cursor-pointer]': 'true'
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgStyle]
 })
 export class ThySlider
@@ -88,6 +86,7 @@ export class ThySlider
     override set thyDisabled(value: boolean) {
         this.disabled = value;
         this.toggleDisabled();
+        this.cdr.markForCheck();
     }
     override get thyDisabled(): boolean {
         return this.disabled;
