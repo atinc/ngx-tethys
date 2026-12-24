@@ -1,4 +1,4 @@
-import { Component, computed, input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, input, OnInit } from '@angular/core';
 import { coerceBooleanProperty } from 'ngx-tethys/util';
 
 export type ThyMenuVariant = 'compact' | 'loose';
@@ -14,7 +14,6 @@ export type ThyMenuTheme = 'compact' | 'loose' | 'light' | 'dark';
 @Component({
     selector: 'thy-menu,[thy-menu],[thyMenu]',
     templateUrl: './menu.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         class: 'thy-menu',
         '[class.thy-menu-collapsed]': 'thyCollapsed()',

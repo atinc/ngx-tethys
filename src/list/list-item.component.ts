@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 
 /**
  * @name thy-list-item,[thy-list-item]
@@ -7,7 +7,6 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 @Component({
     selector: 'thy-list-item,[thy-list-item]',
     template: '<ng-content></ng-content>',
-    changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         class: 'thy-list-item'
     }

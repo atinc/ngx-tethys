@@ -16,8 +16,7 @@ import {
     Renderer2,
     ViewChild,
     inject,
-    DOCUMENT,
-    ChangeDetectionStrategy
+    DOCUMENT
 } from '@angular/core';
 import { useHostRenderer } from '@tethys/cdk/dom';
 
@@ -45,7 +44,6 @@ import { slideAbstractOverlayOptions, ThySlideConfig, ThySlideFromTypes } from '
         '[style.height.px]': 'slideContainerStyles.height',
         '[style.max-height.px]': 'slideContainerStyles.height'
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [PortalModule, ThyPortalOutlet]
 })
 export class ThySlideContainer extends ThyAbstractOverlayContainer implements OnDestroy {
@@ -55,6 +53,7 @@ export class ThySlideContainer extends ThyAbstractOverlayContainer implements On
     private renderer = inject(Renderer2);
     private viewportRuler = inject(ViewportRuler);
     private readonly ngZone = inject(NgZone);
+    private readonly cdr: ChangeDetectorRef;
 
     @ViewChild(ThyPortalOutlet, { static: true })
     portalOutlet!: ThyPortalOutlet;
@@ -116,6 +115,7 @@ export class ThySlideContainer extends ThyAbstractOverlayContainer implements On
         const changeDetectorRef = inject(ChangeDetectorRef);
 
         super(slideAbstractOverlayOptions, changeDetectorRef);
+        this.cdr = changeDetectorRef;
         this.animationOpeningDone = this.animationStateChanged.pipe(
             filter((event: AnimationEvent) => {
                 return event.phaseName === 'done' && event.toState === this.animationState;
@@ -160,6 +160,7 @@ export class ThySlideContainer extends ThyAbstractOverlayContainer implements On
             width: width,
             height: height
         };
+        this.cdr.markForCheck();
     }
 
     private checkContainerWithinViewport() {

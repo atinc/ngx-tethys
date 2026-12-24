@@ -1,4 +1,4 @@
-import { Component, OnInit, HostBinding, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, HostBinding } from '@angular/core';
 
 /**
  * @name thy-slide-footer
@@ -6,7 +6,6 @@ import { Component, OnInit, HostBinding, ChangeDetectionStrategy } from '@angula
  */
 @Component({
     selector: 'thy-slide-footer',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: '<ng-content></ng-content>'
 })
 export class ThySlideFooter implements OnInit {

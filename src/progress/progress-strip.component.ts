@@ -8,8 +8,7 @@ import {
     inject,
     input,
     effect,
-    Signal,
-    ChangeDetectionStrategy
+    Signal
 } from '@angular/core';
 import { useHostRenderer } from '@tethys/cdk/dom';
 import { ThyProgressColor } from './interfaces';
@@ -33,7 +32,6 @@ export function isProgressPresetColor(color?: string) {
     templateUrl: './progress-strip.component.html',
     encapsulation: ViewEncapsulation.None,
     imports: [NgStyle],
-    changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         class: 'progress-bar',
         '[style.width.%]': 'percent()'

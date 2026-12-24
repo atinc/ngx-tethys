@@ -7,8 +7,7 @@ import {
     inject,
     input,
     output,
-    viewChild,
-    ChangeDetectionStrategy
+    viewChild
 } from '@angular/core';
 import { ThyCoordinatesDirective } from '../../coordinates.directive';
 import { ThyColor } from '../../helpers/color.class';
@@ -19,7 +18,6 @@ import { ThyColor } from '../../helpers/color.class';
 @Component({
     selector: 'thy-saturation',
     templateUrl: './saturation.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyCoordinatesDirective]
 })
 export class ThySaturation {

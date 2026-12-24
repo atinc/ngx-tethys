@@ -1,4 +1,4 @@
-import { Component, HostBinding, effect, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostBinding, signal, computed, inject } from '@angular/core';
 import { trigger, state, style, animate, transition } from '@angular/animations';
 import { helpers, isString } from 'ngx-tethys/util';
 import { ThyNotifyConfig, ThyNotifyDetail, ThyNotifyPlacement } from './notify.config';
@@ -35,11 +35,27 @@ import { ThyAction } from 'ngx-tethys/action';
             state('componentHide', style(HIDE_STYLE))
         ])
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyIcon, NgClass, ThyViewOutletDirective, NgTemplateOutlet, ThyAction]
 })
 export class ThyNotify extends ThyAbstractMessageComponent<ThyNotifyConfig> {
-    @HostBinding('@flyInOut') animationState?: string;
+    private readonly closing = signal(false);
+
+    @HostBinding('@flyInOut')
+    get animationState(): string | undefined {
+        if (this.closing()) {
+            return 'componentHide';
+        }
+        const placement = this.placement();
+        return placement === 'topLeft' || placement === 'bottomLeft' ? 'flyInOutLeft' : 'flyInOutRight';
+    }
+
+    set animationState(value: string | undefined) {
+        if (value === 'componentHide') {
+            this.closing.set(true);
+        } else if (value) {
+            this.closing.set(false);
+        }
+    }
 
     extendContentClass = signal(false);
 
@@ -58,14 +74,6 @@ export class ThyNotify extends ThyAbstractMessageComponent<ThyNotifyConfig> {
 
     constructor() {
         super();
-        effect(() => {
-            const placement = this.placement();
-            if (placement === 'topLeft' || placement === 'bottomLeft') {
-                this.animationState = 'flyInOutLeft';
-            } else {
-                this.animationState = 'flyInOutRight';
-            }
-        });
     }
 
     extendContent() {

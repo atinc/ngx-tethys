@@ -7,7 +7,6 @@ import {
     model,
     signal,
     ElementRef,
-    ChangeDetectionStrategy,
     computed
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -36,7 +35,6 @@ const noop = () => {};
         }
     ],
     imports: [ThyInputDirective, FormsModule, ThyIcon],
-    changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         class: 'thy-select',
         '[attr.tabindex]': 'tabIndex',

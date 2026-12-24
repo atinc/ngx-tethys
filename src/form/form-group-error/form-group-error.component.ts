@@ -1,4 +1,4 @@
-import { Component, HostBinding, ViewEncapsulation, OnInit, Input, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostBinding, ViewEncapsulation, Input, inject, input } from '@angular/core';
 import { ThyFormDirective } from '../form.directive';
 import { ThyAlert } from 'ngx-tethys/alert';
 import { NgClass } from '@angular/common';
@@ -12,10 +12,9 @@ import { coerceBooleanProperty } from 'ngx-tethys/util';
     selector: 'thy-form-group-error',
     templateUrl: './form-group-error.component.html',
     encapsulation: ViewEncapsulation.None,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, ThyAlert]
 })
-export class ThyFormGroupError implements OnInit {
+export class ThyFormGroupError {
     private thyParentForm = inject(ThyFormDirective, { optional: true })!;
 
     public errors!: string[];
@@ -31,6 +30,7 @@ export class ThyFormGroupError implements OnInit {
     }
 
     get thyErrors() {
+        this.thyParentForm?.validator?.errorsVersion?.();
         const errors = this.errors || this.thyParentForm.validator.errors;
         return errors && errors.length > 0 && this.thyShowFirst() ? [errors[0]] : errors;
     }
@@ -40,11 +40,8 @@ export class ThyFormGroupError implements OnInit {
         return this.thyErrors && this.thyErrors.length > 0;
     }
 
-    @HostBinding('class.row') isHorizontal = true;
-
-    ngOnInit() {
-        if (this.thyParentForm) {
-            this.isHorizontal = this.thyParentForm.isHorizontal;
-        }
+    @HostBinding('class.row')
+    get isHorizontal(): boolean {
+        return this.thyParentForm ? this.thyParentForm.isHorizontal : true;
     }
 }

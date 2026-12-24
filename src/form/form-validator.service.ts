@@ -3,7 +3,7 @@ import { isUndefinedOrNull } from 'ngx-tethys/util';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
-import { Injectable, OnDestroy, inject } from '@angular/core';
+import { Injectable, OnDestroy, inject, signal } from '@angular/core';
 import { AbstractControl, FormControlName, FormGroupDirective, NgControl, NgForm, ValidationErrors } from '@angular/forms';
 
 import { ERROR_VALUE_REPLACE_REGEX, ThyFormValidatorLoader } from './form-validator-loader';
@@ -23,6 +23,8 @@ export class ThyFormValidatorService implements OnDestroy {
     private _config!: ThyFormValidatorConfig;
 
     public errors: string[] = [];
+
+    public readonly errorsVersion = signal(0);
 
     private _controls: NgControl[] = [];
 
@@ -65,10 +67,12 @@ export class ThyFormValidatorService implements OnDestroy {
 
     private _addError(message: string) {
         this.errors.unshift(message);
+        this.errorsVersion.update(version => version + 1);
     }
 
     private _clearErrors() {
         this.errors = [];
+        this.errorsVersion.update(version => version + 1);
     }
 
     private _setControlValidateByChange(control: NgControl) {
