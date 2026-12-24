@@ -1,4 +1,4 @@
-import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { coerceBooleanProperty } from 'ngx-tethys/util';
 
@@ -12,7 +12,6 @@ import { coerceBooleanProperty } from 'ngx-tethys/util';
     template: '<ng-content></ng-content>',
     exportAs: 'thyDialogBody',
     hostDirectives: [CdkScrollable],
-    changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         class: 'dialog-body',
         '[class.dialog-body-clear-padding]': 'thyClearPadding()'

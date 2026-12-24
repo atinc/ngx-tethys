@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, forwardRef, input, signal } from '@angular/core';
+import { Component, computed, effect, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { useHostRenderer } from '@tethys/cdk/dom';
 import { coerceBooleanProperty } from 'ngx-tethys/util';
@@ -58,7 +58,6 @@ export type ThyRadioGroupValue = string | number | boolean;
         '[class.btn-group-outline-default]': 'isButtonGroupOutline()',
         '[attr.tabindex]': `-1`
     },
-    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ThyRadioGroup implements IThyRadioGroupComponent, ControlValueAccessor {
     isButtonGroup = signal(false);

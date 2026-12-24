@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ThyAbstractMessageContainerComponent } from 'ngx-tethys/message';
 import { ThyNotifyQueue } from './notify-queue.service';
 import { THY_NOTIFY_DEFAULT_CONFIG, THY_NOTIFY_DEFAULT_CONFIG_VALUE } from './notify.config';
@@ -11,7 +11,6 @@ import { ThyNotify } from './notify.component';
     selector: 'thy-notify-container',
     templateUrl: './notify-container.component.html',
     imports: [ThyNotify],
-    changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         class: 'thy-notify-container'
     }

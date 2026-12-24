@@ -2,7 +2,7 @@ import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
-import { ThyFormDirective, ThyFormGroupError, ThyFormModule } from 'ngx-tethys/form';
+import { ThyFormDirective, ThyFormGroupError, ThyFormLayout, ThyFormModule } from 'ngx-tethys/form';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 
 @Component({
@@ -118,5 +118,57 @@ describe('form-group-error', () => {
             expect(formGroupErrorElement.children[0].classList.contains('col-form-control')).toBe(false);
             expect(formGroupErrorElement.textContent).toEqual(`first error`);
         });
+    });
+});
+
+
+@Component({
+    selector: 'thy-test-form-group-error-layout-sync',
+    template: `
+        <form thyForm name="formErrorLayoutForm" [thyLayout]="layout">
+            <thy-form-group-error></thy-form-group-error>
+        </form>
+    `,
+    imports: [ThyFormModule, FormsModule]
+})
+export class FormGroupErrorLayoutSyncComponent {
+    layout: ThyFormLayout = 'horizontal';
+}
+
+describe('form-group-error layout and validator sync', () => {
+    let fixture!: ComponentFixture<FormGroupErrorLayoutSyncComponent>;
+    let errorElement!: HTMLElement;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [ThyFormModule],
+            providers: [provideHttpClient(withXhr())]
+        }).compileComponents();
+
+        fixture = TestBed.createComponent(FormGroupErrorLayoutSyncComponent);
+        fixture.detectChanges();
+        errorElement = fixture.debugElement.query(By.directive(ThyFormGroupError)).nativeElement as HTMLElement;
+    });
+
+    it('should update row and column classes when parent form layout changes', () => {
+        expect(errorElement.classList.contains('row')).toBe(true);
+        expect(errorElement.children[0].classList.contains('col-sm-10')).toBe(true);
+
+        fixture.componentInstance.layout = 'vertical';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+        fixture.detectChanges();
+
+        expect(errorElement.classList.contains('row')).toBe(false);
+        expect(errorElement.children[0].classList.contains('col-sm-10')).toBe(false);
+    });
+
+    it('should render errors added to parent validator', () => {
+        const formDirective = fixture.debugElement.query(By.directive(ThyFormDirective)).injector.get(ThyFormDirective);
+
+        formDirective.validator.addError('this is new error message');
+        fixture.detectChanges();
+
+        expect(errorElement.textContent).toContain('this is new error message');
+        expect(errorElement.classList.contains('form-group')).toBe(true);
     });
 });

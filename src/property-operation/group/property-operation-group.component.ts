@@ -1,4 +1,4 @@
-import { Component, HostBinding, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostBinding } from '@angular/core';
 
 /**
  * @name thy-property-operation-group
@@ -6,7 +6,6 @@ import { Component, HostBinding, ChangeDetectionStrategy } from '@angular/core';
  */
 @Component({
     selector: 'thy-property-operation-group',
-    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './property-operation-group.component.html'
 })
 export class ThyPropertyOperationGroup {

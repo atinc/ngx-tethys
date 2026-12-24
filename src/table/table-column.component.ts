@@ -9,11 +9,11 @@ import {
     TemplateRef,
     ViewEncapsulation,
     inject,
-    ChangeDetectionStrategy,
     contentChild,
     computed,
     input,
-    linkedSignal
+    linkedSignal,
+    signal
 } from '@angular/core';
 import { coerceBooleanProperty, coerceCssPixelValue, isArray, isObject } from 'ngx-tethys/util';
 import { ThyTableSortDirection, ThyTableSortEvent } from './table.interface';
@@ -39,7 +39,6 @@ export type FixedDirection = 'left' | 'right';
 @Component({
     selector: 'thy-table-column',
     template: '<ng-content></ng-content>',
-    changeDetection: ChangeDetectionStrategy.Eager,
     encapsulation: ViewEncapsulation.None
 })
 export class ThyTableColumnComponent implements OnInit {
@@ -88,16 +87,32 @@ export class ThyTableColumnComponent implements OnInit {
         this.minWidth = coerceCssPixelValue(value);
     }
 
+    private readonly classNameValue = signal('');
+
     /**
      * 设置列的样式
      */
-    @Input('thyClassName') className = '';
+    @Input('thyClassName')
+    get className(): string {
+        return this.classNameValue();
+    }
+    set className(value: string) {
+        this.classNameValue.set(value ?? '');
+    }
+
+    private readonly headerClassNameValue = signal('');
 
     /**
      * 设置列头部的 Class，即 th 元素上的样式
      * @type string
      */
-    @Input('thyHeaderClassName') headerClassName = '';
+    @Input('thyHeaderClassName')
+    get headerClassName(): string {
+        return this.headerClassNameValue();
+    }
+    set headerClassName(value: string) {
+        this.headerClassNameValue.set(value ?? '');
+    }
 
     /**
      * 设置自定义类型的禁用状态

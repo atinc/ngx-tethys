@@ -6,8 +6,7 @@ import {
     numberAttribute,
     input,
     effect,
-    computed,
-    ChangeDetectionStrategy
+    computed
 } from '@angular/core';
 import { useHostRenderer } from '@tethys/cdk/dom';
 import { ThyProgressColor, ThyProgressGapPosition, ThyProgressShape, ThyProgressStackedValue } from './interfaces';
@@ -25,7 +24,6 @@ import { ThyTooltipDirective } from 'ngx-tethys/tooltip';
     host: {
         class: 'progress-circle'
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyTooltipDirective, NgClass, NgStyle]
 })
 export class ThyProgressCircle {

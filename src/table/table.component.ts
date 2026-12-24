@@ -38,7 +38,6 @@ import {
     ViewChildren,
     ViewEncapsulation,
     DOCUMENT,
-    ChangeDetectionStrategy,
     contentChild,
     contentChildren,
     effect,
@@ -130,7 +129,6 @@ const passiveEventListenerOptions = normalizePassiveListenerOptions({ passive: t
         '[class.thy-table-boxed]': `theme === 'boxed'`,
         '[class.thy-table-fixed-header]': 'thyHeaderFixed'
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         CdkScrollable,
         NgClass,
@@ -579,6 +577,7 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
             });
             this._initializeColumns();
             this._initializeDataModel();
+            this.cdr.markForCheck();
         });
     }
 

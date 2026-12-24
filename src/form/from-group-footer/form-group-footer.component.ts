@@ -1,14 +1,4 @@
-import {
-    Component,
-    HostBinding,
-    ViewEncapsulation,
-    TemplateRef,
-    effect,
-    inject,
-    input,
-    contentChild,
-    ChangeDetectionStrategy
-} from '@angular/core';
+import { Component, HostBinding, ViewEncapsulation, TemplateRef, computed, contentChild, inject, input } from '@angular/core';
 import { ThyFormDirective } from '../form.directive';
 import { ThyFormGroupFooterAlign, THY_FORM_CONFIG } from '../form.class';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
@@ -22,7 +12,6 @@ import { NgClass, NgTemplateOutlet } from '@angular/common';
     selector: 'thy-form-group-footer',
     templateUrl: './form-group-footer.component.html',
     encapsulation: ViewEncapsulation.None,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, NgTemplateOutlet]
 })
 export class ThyFormGroupFooter {
@@ -31,7 +20,12 @@ export class ThyFormGroupFooter {
 
     @HostBinding('class.form-group') _isFormGroup = true;
 
-    @HostBinding('class.row') isHorizontal = true;
+    private readonly isHorizontalSignal = computed(() => (this.thyParentForm ? this.thyParentForm.isHorizontal : true));
+
+    @HostBinding('class.row')
+    get isHorizontal(): boolean {
+        return this.isHorizontalSignal();
+    }
 
     readonly description = contentChild<TemplateRef<any>>('description');
 
@@ -42,25 +36,12 @@ export class ThyFormGroupFooter {
      */
     readonly thyAlign = input<ThyFormGroupFooterAlign>();
 
-    public footerClassMap = {};
-
-    private get align() {
-        const thyAlign = this.thyAlign();
-        return thyAlign ? thyAlign : this.defaultConfig.footerAlign;
-    }
-
-    constructor() {
-        effect(() => {
-            this.isHorizontal = this.thyParentForm ? this.thyParentForm.isHorizontal : true;
-            this.setFooterClassMap();
-        });
-    }
-
-    setFooterClassMap() {
-        this.footerClassMap = {
+    public readonly footerClassMap = computed(() => {
+        const align = this.thyAlign() ? this.thyAlign() : this.defaultConfig.footerAlign;
+        return {
             'form-group-footer': true,
-            'col-sm-10 offset-sm-2 col-form-control': this.isHorizontal,
-            [`form-group-footer-align-${this.align}`]: true
+            'col-sm-10 offset-sm-2 col-form-control': this.isHorizontalSignal(),
+            [`form-group-footer-align-${align}`]: true
         };
-    }
+    });
 }

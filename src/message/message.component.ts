@@ -1,4 +1,4 @@
-import { Component, HostBinding, effect, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostBinding, effect, inject, signal } from '@angular/core';
 import { trigger, state, style, animate, transition } from '@angular/animations';
 import { ThyMessageConfig } from './message.config';
 import { ThyMessageQueue } from './message-queue.service';
@@ -29,11 +29,19 @@ import { useHostRenderer } from '@tethys/cdk/dom';
             state('componentHide', style(HIDE_STYLE))
         ])
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThyIcon, ThyStringOrTemplateOutletDirective]
 })
 export class ThyMessage extends ThyAbstractMessageComponent<ThyMessageConfig> {
-    @HostBinding('@flyInOut') animationState = 'flyIn';
+    private readonly animationStateSignal = signal<string | undefined>('flyIn');
+
+    @HostBinding('@flyInOut')
+    get animationState(): string | undefined {
+        return this.animationStateSignal();
+    }
+
+    set animationState(value: string | undefined) {
+        this.animationStateSignal.set(value);
+    }
 
     private hostRenderer = useHostRenderer();
 

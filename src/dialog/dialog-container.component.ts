@@ -7,7 +7,6 @@ import { FocusTrap, FocusTrapFactory } from '@angular/cdk/a11y';
 import { PortalModule } from '@angular/cdk/portal';
 
 import {
-    ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
     DOCUMENT,
@@ -42,7 +41,6 @@ import { ThyDialogHeader } from './header/dialog-header.component';
     `,
     // Using OnPush for dialogs caused some sync issues, e.g. custom ngModel can't to detect changes
     // Disabled until we can track them down.
-    changeDetection: ChangeDetectionStrategy.Eager,
     animations: [thyDialogAnimations.dialogContainer],
     host: {
         class: 'thy-dialog-container',
@@ -83,8 +81,19 @@ export class ThyDialogContainer extends ThyAbstractOverlayContainer implements O
     /** Emits when an animation state changes. */
     animationStateChanged = new EventEmitter<AnimationEvent>();
 
+    private _ariaLabelledBy: string | null = null;
+
     /** ID of the element that should be considered as the dialog's label. */
-    ariaLabelledBy: string | null = null;
+    get ariaLabelledBy(): string | null {
+        return this._ariaLabelledBy;
+    }
+
+    set ariaLabelledBy(value: string | null) {
+        if (this._ariaLabelledBy !== value) {
+            this._ariaLabelledBy = value;
+            this.changeDetectorRef.markForCheck();
+        }
+    }
 
     /** Element that was focused before the dialog was opened. Save this to restore upon close. */
     private elementFocusedBeforeDialogWasOpened: HTMLElement | null = null;
