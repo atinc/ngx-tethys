@@ -2,7 +2,7 @@ import { DateRangeItemInfo, ThyDateRange } from 'ngx-tethys/date-range';
 import { endOfMonth, FunctionProp, getMonth, getUnixTime, getYear, startOfMonth, TinyDate } from 'ngx-tethys/util';
 
 import { JsonPipe, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectorRef, Component, effect, HostBinding, inject, input, OnInit, output, Signal, TemplateRef } from '@angular/core';
+import { ChangeDetectorRef, Component, HostBinding, inject, input, linkedSignal, OnInit, output, Signal, TemplateRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ThyButton } from 'ngx-tethys/button';
 import { DateHelperService } from 'ngx-tethys/date-picker';
@@ -65,16 +65,32 @@ export class ThyCalendarHeader implements OnInit {
         }
     ];
 
-    public date!: DateRangeItemInfo;
+    private readonly _date = linkedSignal<TinyDate | undefined, DateRangeItemInfo>({
+        source: this.currentDate,
+        computation: currentDate => this.createDateRange(currentDate)
+    });
+
+    private readonly _isCurrent = linkedSignal<TinyDate | undefined, boolean>({
+        source: this.currentDate,
+        computation: currentDate => this.checkIsCurrentDate(currentDate)
+    });
+
+    public get date(): DateRangeItemInfo {
+        return this._date();
+    }
+
+    public set date(value: DateRangeItemInfo) {
+        this._date.set(value);
+    }
 
     private _currentDate!: TinyDate;
 
-    public isCurrent!: boolean;
+    public get isCurrent(): boolean {
+        return this._isCurrent();
+    }
 
-    constructor() {
-        effect(() => {
-            this.setDate();
-        });
+    public set isCurrent(value: boolean) {
+        this._isCurrent.set(value);
     }
 
     ngOnInit(): void {}
@@ -104,26 +120,36 @@ export class ThyCalendarHeader implements OnInit {
     }
 
     setDate() {
-        const currentDate = this.currentDate()!;
-        this.isCurrentDate(currentDate);
-        if (this.isCurrent) {
-            this._currentDate = currentDate;
-            const dateRange = {
-                ...this.dateRanges[0],
-                key: 'exception',
-                text: this._currentDate.format(this.pickerFormat),
-                begin: getUnixTime(startOfMonth(this._currentDate.getTime())),
-                end: getUnixTime(endOfMonth(this._currentDate.getTime()))
-            };
-            this.date = dateRange;
-        } else {
-            this._currentDate = new TinyDate();
-            this.date = { ...this.dateRanges[0] };
-        }
+        const currentDate = this.currentDate();
+        this.isCurrent = this.checkIsCurrentDate(currentDate);
+        this.date = this.createDateRange(currentDate);
     }
 
-    isCurrentDate(currentDate: TinyDate) {
-        this.isCurrent =
-            currentDate.getMonth() !== getMonth(new TinyDate().getTime()) || currentDate.getYear() !== getYear(new TinyDate().getTime());
+    isCurrentDate(currentDate: TinyDate): boolean {
+        const isCurrent = this.checkIsCurrentDate(currentDate);
+        this.isCurrent = isCurrent;
+        return isCurrent;
+    }
+
+    private checkIsCurrentDate(currentDate?: TinyDate): boolean {
+        return (
+            !!currentDate &&
+            (currentDate.getMonth() !== getMonth(new TinyDate().getTime()) || currentDate.getYear() !== getYear(new TinyDate().getTime()))
+        );
+    }
+
+    private createDateRange(currentDate?: TinyDate): DateRangeItemInfo {
+        if (currentDate && this.checkIsCurrentDate(currentDate)) {
+            this._currentDate = currentDate;
+            return {
+                ...this.dateRanges[0],
+                key: 'exception',
+                text: currentDate.format(this.pickerFormat),
+                begin: getUnixTime(startOfMonth(currentDate.getTime())),
+                end: getUnixTime(endOfMonth(currentDate.getTime()))
+            };
+        }
+        this._currentDate = new TinyDate();
+        return { ...this.dateRanges[0] };
     }
 }

@@ -380,6 +380,40 @@ describe('calendar-header', () => {
             expect(debugElement.componentInstance.isCurrent).toBe(true);
         }));
 
+        it('should update rendered date range and today button when currentDate changes', waitForAsync(() => {
+            fixture.detectChanges();
+            fixture.whenStable().then(() => {
+                fixture.detectChanges();
+                const headerElement = fixture.nativeElement as HTMLElement;
+                expect(headerElement.querySelector('.thy-date-range-text')?.textContent?.trim()).toBe('2020年01月');
+                expect(headerElement.querySelector('.thy-calendar-full-header-left .btn-outline-default')).toBeTruthy();
+
+                const newDate = new TinyDate(new Date(2020, 2, 3));
+                component.currentDate = newDate;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                fixture.detectChanges();
+                fixture.whenStable().then(() => {
+                    fixture.detectChanges();
+                    expect(debugElement.componentInstance.date.begin).toBe(getUnixTime(startOfMonth(newDate.nativeDate)));
+                    expect(headerElement.querySelector('.thy-date-range-text')?.textContent?.trim()).toBe('2020年03月');
+
+                    const now = new TinyDate();
+                    component.currentDate = now;
+                    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                    fixture.detectChanges();
+                    fixture.whenStable().then(() => {
+                        fixture.detectChanges();
+                        expect(debugElement.componentInstance.date.begin).toBe(getUnixTime(startOfMonth(now.nativeDate)));
+                        expect(debugElement.componentInstance.isCurrent).toBe(false);
+                        expect(headerElement.querySelector('.thy-date-range-text')?.textContent?.trim()).toBe(
+                            now.format(debugElement.componentInstance.pickerFormat)
+                        );
+                        expect(headerElement.querySelector('.thy-calendar-full-header-left .btn-outline-default')).toBeFalsy();
+                    });
+                });
+            });
+        }));
+
         it('should setDate was be called current month', fakeAsync(() => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
