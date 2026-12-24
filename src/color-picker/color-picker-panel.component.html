@@ -1,11 +1,11 @@
 @if (defaultColor()) {
-  <div class="quick-color" [ngClass]="transparentColorSelectable() ? ' mb-0 pb-0' : ''" (click)="selectColor(defaultColor())">
+  <div class="quick-color" [class]="transparentColorSelectable() ? ' mb-0 pb-0' : ''" (click)="selectColor(defaultColor())">
     <ng-template [ngTemplateOutlet]="checkIconTpl" [ngTemplateOutletContext]="{ $implicit: defaultColor() }"></ng-template>
     <span class="ml-2 font-size-sm text-secondary">{{ locale().defaultColor }}</span>
   </div>
 }
 @if (transparentColorSelectable()) {
-  <div class="quick-color" [ngClass]="defaultColor() ? 'mt-0 pt-0' : ''" (click)="selectColor('transparent')">
+  <div class="quick-color" [class]="defaultColor() ? 'mt-0 pt-0' : ''" (click)="selectColor('transparent')">
     <div class="color-block"></div>
     <span class="ml-2 font-size-sm text-secondary">{{ locale().noFillColor }}</span>
   </div>
@@ -35,13 +35,13 @@
 <ng-template #checkIconTpl let-colorItem>
   <div
     class="color-item"
-    [ngStyle]="{ background: colorItem }"
-    [ngClass]="colorItem === '#FFFFFF' ? 'item-border' : ''"
+    [style.background]="colorItem"
+    [class]="colorItem === '#FFFFFF' ? 'item-border' : ''"
     (click)="selectColor(colorItem)">
     <thy-icon
       thyName="check-thick"
       class="check-icon"
-      [ngClass]="
+      [class]="
         color() === colorItem ? (getIconColor(colorItem) === 'white' ? 'checked white-check' : 'checked black-check') : ''
       "></thy-icon>
   </div>

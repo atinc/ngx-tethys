@@ -1,6 +1,6 @@
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedOverlayPositionChange, ConnectionPositionPair } from '@angular/cdk/overlay';
 import { CdkVirtualScrollViewport, ScrollDispatcher, ScrollingModule } from '@angular/cdk/scrolling';
-import { isPlatformBrowser, NgClass, NgStyle, NgTemplateOutlet } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
     AfterContentInit,
     ChangeDetectorRef,
@@ -75,10 +75,8 @@ import { ThyCascaderExpandTrigger, ThyCascaderOption, ThyCascaderSearchOption, T
     imports: [
         CdkOverlayOrigin,
         ThySelectControl,
-        NgClass,
         NgTemplateOutlet,
         CdkConnectedOverlay,
-        NgStyle,
         ThyCascaderOptionComponent,
         ThyCascaderSearchOptionComponent,
         ThyEmpty,

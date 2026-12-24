@@ -1,5 +1,5 @@
 import { ComponentType } from '@angular/cdk/portal';
-import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import {
     Component,
     ElementRef,
@@ -32,7 +32,7 @@ import { ThyMenu } from '../menu.component';
         '[class.collapsed]': 'thyCollapsed()',
         '[class.has-icon]': '!!displayIcon()'
     },
-    imports: [NgClass, NgTemplateOutlet, ThyIcon, ThyAnimationCollapseDirective]
+    imports: [NgTemplateOutlet, ThyIcon, ThyAnimationCollapseDirective]
 })
 export class ThyMenuGroup implements OnInit {
     private popover = inject(ThyPopover);

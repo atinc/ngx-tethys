@@ -99,7 +99,7 @@
     <thy-form-group thyLabelText="color" thyLabelText="Color" thyLayout="horizontal" thyLabelRequired class="d-flex align-items-center">
       <div
         style="border: 1px solid #ccc; width: 30px; height: 30px; border-radius: 4px; vertical-align: center"
-        [ngStyle]="{ background: model.color }"
+        [style.background]="model.color"
         thyColorPicker
         [thyOffset]="10"
         name="color"

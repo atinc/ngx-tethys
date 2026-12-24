@@ -37,7 +37,7 @@
     thyStopPropagation
     [attr.inert]="disabled ? '' : null"
     [attr.tabindex]="-1"
-    [ngClass]="dropDownClass()"
+    [class]="dropDownClass()"
     [animate.enter]="animateEnterClass()"
     [animate.leave]="animateLeaveClass()">
     @if (filteredGroupsAndOptions()?.length > 0) {

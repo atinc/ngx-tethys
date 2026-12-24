@@ -1,4 +1,4 @@
-import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, TemplateRef, ViewEncapsulation, effect, inject, input, computed, signal, contentChild } from '@angular/core';
 
 import { ThyTranslate } from 'ngx-tethys/core';
@@ -23,7 +23,7 @@ type TipsMode = 'default' | 'label';
     selector: 'thy-form-group',
     templateUrl: './form-group.component.html',
     encapsulation: ViewEncapsulation.None,
-    imports: [NgTemplateOutlet, ThyIcon, NgClass, ThyTooltipDirective],
+    imports: [NgTemplateOutlet, ThyIcon, ThyTooltipDirective],
     host: {
         class: 'form-group',
         '[class.row-fill]': 'thyRowFill()',

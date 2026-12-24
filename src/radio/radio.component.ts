@@ -1,5 +1,5 @@
 import { coerceBooleanProperty } from '@angular/cdk/coercion';
-import { NgClass } from '@angular/common';
+
 import { Component, forwardRef, inject, input, OnDestroy, OnInit } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ThyFormCheckBaseComponent } from 'ngx-tethys/shared';
@@ -22,8 +22,7 @@ import { IThyRadioComponent, THY_RADIO_GROUP_COMPONENT } from './radio.token';
     ],
     host: {
         '[attr.tabindex]': `-1`
-    },
-    imports: [NgClass]
+    }
 })
 export class ThyRadio extends ThyFormCheckBaseComponent implements IThyRadioComponent, OnInit, OnDestroy {
     thyRadioGroupComponent = inject(THY_RADIO_GROUP_COMPONENT, { optional: true })!;

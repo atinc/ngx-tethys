@@ -19,7 +19,7 @@ import { take } from 'rxjs/operators';
 
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectionPositionPair, ViewportRuler } from '@angular/cdk/overlay';
 import { CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { isPlatformBrowser, NgClass, NgStyle, NgTemplateOutlet } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectorRef,
     Component,
@@ -620,8 +620,6 @@ const DEFAULT_ITEM_SIZE = 40;
         CdkVirtualForOf,
         ThyEmpty,
         ThyLoading,
-        NgClass,
-        NgStyle,
         ThyIcon,
         ThyFlexibleText
     ],

@@ -6,7 +6,7 @@ import { ANIMATION_IN_DURATION, ANIMATION_OUT_DURATION, HIDE_STYLE, ThyAbstractM
 import { ThyNotifyQueue } from './notify-queue.service';
 import { ThyViewOutletDirective } from 'ngx-tethys/shared';
 import { ThyIcon } from 'ngx-tethys/icon';
-import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ThyAction } from 'ngx-tethys/action';
 
 /**
@@ -35,7 +35,7 @@ import { ThyAction } from 'ngx-tethys/action';
             state('componentHide', style(HIDE_STYLE))
         ])
     ],
-    imports: [ThyIcon, NgClass, ThyViewOutletDirective, NgTemplateOutlet, ThyAction]
+    imports: [ThyIcon, ThyViewOutletDirective, NgTemplateOutlet, ThyAction]
 })
 export class ThyNotify extends ThyAbstractMessageComponent<ThyNotifyConfig> {
     private readonly closing = signal(false);

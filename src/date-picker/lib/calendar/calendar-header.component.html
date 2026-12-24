@@ -1,16 +1,14 @@
 <div class="{{ prefixCls }}-header">
   <div style="position: relative">
     <a
-      class="{{ prefixCls }}-prev-year-btn"
-      [ngClass]="showSuperPreBtn() ? 'd-block' : 'd-none'"
+      [class]="prefixCls + '-prev-year-btn ' + (showSuperPreBtn() ? 'd-block' : 'd-none')"
       role="button"
       (click)="superPrevious()"
       [title]="locale().previousYear">
       <thy-icon thyName="angle-double-left"></thy-icon>
     </a>
     <a
-      class="{{ prefixCls }}-prev-month-btn"
-      [ngClass]="showPreBtn() ? 'd-block' : 'd-none'"
+      [class]="prefixCls + '-prev-month-btn ' + (showPreBtn() ? 'd-block' : 'd-none')"
       role="button"
       (click)="previous()"
       [title]="locale().previousMonth">
@@ -26,16 +24,14 @@
     </span>
 
     <a
-      class="{{ prefixCls }}-next-month-btn"
-      [ngClass]="showNextBtn() ? 'd-block' : 'd-none'"
+      [class]="prefixCls + '-next-month-btn ' + (showNextBtn() ? 'd-block' : 'd-none')"
       role="button"
       (click)="next()"
       [title]="locale().nextMonth">
       <thy-icon thyName="angle-right"></thy-icon>
     </a>
     <a
-      class="{{ prefixCls }}-next-year-btn"
-      [ngClass]="showSuperNextBtn() ? 'd-block' : 'd-none'"
+      [class]="prefixCls + '-next-year-btn ' + (showSuperNextBtn() ? 'd-block' : 'd-none')"
       role="button"
       (click)="superNext()"
       [title]="locale().nextYear">

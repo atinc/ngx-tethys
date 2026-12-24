@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import {
     ChangeDetectorRef,
     Component,
@@ -31,7 +30,7 @@ const supportedSizes: string[] = ['', 'sm', 'xs'];
     selector: 'thy-switch',
     templateUrl: './switch.component.html',
     providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ThySwitch), multi: true }],
-    imports: [NgClass],
+    imports: [],
     host: { class: 'thy-switch', '[class.thy-switch-xs]': 'size() === "xs"', '[class.thy-switch-sm]': 'size() === "sm"' }
 })
 export class ThySwitch extends TabIndexDisabledControlValueAccessorMixin implements ControlValueAccessor {

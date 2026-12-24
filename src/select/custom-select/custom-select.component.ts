@@ -45,7 +45,7 @@ import { from, Observable, Subscription, timer } from 'rxjs';
 import { distinctUntilChanged, filter, map, startWith, take } from 'rxjs/operators';
 import { coerceElement } from '@angular/cdk/coercion';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectionPositionPair, Overlay, ScrollStrategy } from '@angular/cdk/overlay';
-import { isPlatformBrowser, NgClass, NgTemplateOutlet } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
     AfterViewInit,
     ChangeDetectorRef,
@@ -161,7 +161,6 @@ interface ThySelectFlattedItem {
         ThySelectControl,
         CdkConnectedOverlay,
         ThyStopPropagationDirective,
-        NgClass,
         ThyLoading,
         ThyEmpty,
         ThyOptionRender,

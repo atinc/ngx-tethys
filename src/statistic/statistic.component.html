@@ -1,7 +1,7 @@
 @if ((thyTitle() || titleTemplate()) && thyTitlePosition() === 'top') {
   <ng-container [ngTemplateOutlet]="title"></ng-container>
 }
-<div class="thy-statistic-content" [ngStyle]="thyValueStyle()">
+<div class="thy-statistic-content" [style]="thyValueStyle()">
   @if (thyPrefix() || prefixTemplate()) {
     <span class="thy-statistic-content-prefix">
       @if (thyPrefix()) {

@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ThyAutocomplete, ThyAutocompleteTriggerDirective } from 'ngx-tethys/autocomplete';
@@ -10,16 +9,7 @@ import { ThyOption } from 'ngx-tethys/shared';
 @Component({
     selector: 'thy-autocomplete-appearance-example',
     templateUrl: './appearance.component.html',
-    imports: [
-        ThyInputDirective,
-        FormsModule,
-        ThyAutocompleteTriggerDirective,
-        ThyAutocomplete,
-        ThyOption,
-        ThyButtonGroup,
-        NgClass,
-        ThyButton
-    ]
+    imports: [ThyInputDirective, FormsModule, ThyAutocompleteTriggerDirective, ThyAutocomplete, ThyOption, ThyButtonGroup, ThyButton]
 })
 export class ThyAutocompleteAppearanceExampleComponent implements OnInit {
     appearances: ThyFormControlAppearance[] = ['outline', 'fill', 'subtle', 'ghost'];

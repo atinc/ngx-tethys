@@ -8,7 +8,7 @@
             role="gridcell"
             title="{{ quarterCell.title }}"
             (click)="quarterCellClick($event, quarterCell)"
-            [ngClass]="quarterCell.classMap">
+            [class]="quarterCell.classMap">
             <a class="{{ prefixClass }}-quarter-panel-quarter">{{ quarterCell.content }}</a>
           </td>
         }

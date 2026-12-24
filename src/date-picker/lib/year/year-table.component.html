@@ -4,7 +4,7 @@
     @for (row of bodyRows; track trackByBodyRow($index, row)) {
       <tr role="row">
         @for (yearCell of row.dateCells; track trackByBodyColumn($index, yearCell)) {
-          <td role="gridcell" title="{{ yearCell.title }}" (click)="yearCellClick($event, yearCell)" [ngClass]="yearCell.classMap">
+          <td role="gridcell" title="{{ yearCell.title }}" (click)="yearCellClick($event, yearCell)" [class]="yearCell.classMap">
             <a class="{{ prefixClass }}-year-panel-year">{{ yearCell.content }}</a>
           </td>
         }

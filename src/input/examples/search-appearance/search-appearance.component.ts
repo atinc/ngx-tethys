@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ThyButton, ThyButtonGroup } from 'ngx-tethys/button';
@@ -8,7 +7,7 @@ import { ThyInputSearch } from 'ngx-tethys/input';
 @Component({
     selector: 'thy-input-search-appearance-example',
     templateUrl: './search-appearance.component.html',
-    imports: [ThyInputSearch, FormsModule, ThyButtonGroup, NgClass, ThyButton]
+    imports: [ThyInputSearch, FormsModule, ThyButtonGroup, ThyButton]
 })
 export class ThyInputSearchAppearanceExampleComponent {
     appearances: ThyFormControlAppearance[] = ['outline', 'fill', 'subtle', 'ghost'];

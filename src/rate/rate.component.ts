@@ -1,7 +1,6 @@
 import { TabIndexDisabledControlValueAccessorMixin } from 'ngx-tethys/core';
 import { coerceBooleanProperty, helpers, ThyBooleanInput } from 'ngx-tethys/util';
 
-import { NgClass } from '@angular/common';
 import {
     ChangeDetectorRef,
     Component,
@@ -43,7 +42,7 @@ const noop = () => {};
         '[attr.tabindex]': `tabIndex`,
         class: 'thy-rate'
     },
-    imports: [ThyStopPropagationDirective, ThyRateItem, NgClass, ThyTooltipDirective]
+    imports: [ThyStopPropagationDirective, ThyRateItem, ThyTooltipDirective]
 })
 export class ThyRate extends TabIndexDisabledControlValueAccessorMixin implements ControlValueAccessor {
     private cdr = inject(ChangeDetectorRef);

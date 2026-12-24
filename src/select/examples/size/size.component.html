@@ -1,9 +1,7 @@
 <div class="demo-card">
   <thy-button-group thySize="md" thyAppearance="outline">
     @for (size of selectSizes; track $index) {
-      <button thyButton (click)="currentSize = size" [ngClass]="{ active: size === currentSize }">
-        {{ size.name }} - {{ size.height }}px
-      </button>
+      <button thyButton (click)="currentSize = size" [class.active]="size === currentSize">{{ size.name }} - {{ size.height }}px</button>
     }
   </thy-button-group>
   <thy-select thyPlaceholder="请选择" [thySize]="currentSize.name" ngModel="option1" [thyClearable]="true" [thySearchable]="true">

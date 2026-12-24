@@ -1,7 +1,7 @@
 import { Component, HostBinding, ViewEncapsulation, TemplateRef, computed, contentChild, inject, input } from '@angular/core';
 import { ThyFormDirective } from '../form.directive';
 import { ThyFormGroupFooterAlign, THY_FORM_CONFIG } from '../form.class';
-import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 
 /**
  * 表单组底部组件
@@ -12,7 +12,7 @@ import { NgClass, NgTemplateOutlet } from '@angular/common';
     selector: 'thy-form-group-footer',
     templateUrl: './form-group-footer.component.html',
     encapsulation: ViewEncapsulation.None,
-    imports: [NgClass, NgTemplateOutlet]
+    imports: [NgTemplateOutlet]
 })
 export class ThyFormGroupFooter {
     private thyParentForm = inject(ThyFormDirective, { optional: true })!;
@@ -40,7 +40,9 @@ export class ThyFormGroupFooter {
         const align = this.thyAlign() ? this.thyAlign() : this.defaultConfig.footerAlign;
         return {
             'form-group-footer': true,
-            'col-sm-10 offset-sm-2 col-form-control': this.isHorizontalSignal(),
+            'col-sm-10': this.isHorizontalSignal(),
+            'offset-sm-2': this.isHorizontalSignal(),
+            'col-form-control': this.isHorizontalSignal(),
             [`form-group-footer-align-${align}`]: true
         };
     });

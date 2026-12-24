@@ -2,7 +2,6 @@ import { Component, computed } from '@angular/core';
 import { TinyDate } from 'ngx-tethys/util';
 import { CalendarTable } from '../calendar/calendar-table.component';
 import { DateCell, DecadeCell, DateBodyRow } from '../date/types';
-import { NgClass } from '@angular/common';
 
 /**
  * @private
@@ -12,7 +11,7 @@ import { NgClass } from '@angular/common';
     selector: 'decade-table',
     exportAs: 'decadeTable',
     templateUrl: 'decade-table.component.html',
-    imports: [NgClass]
+    imports: []
 })
 export class DecadeTable extends CalendarTable {
     MAX_ROW = 4;
@@ -26,11 +25,7 @@ export class DecadeTable extends CalendarTable {
     private chooseDecade(startYear: number): void {
         const decadeDate = this.activeDate().setYear(startYear);
         // 该十年只有部分年份可选时，选取区间内最接近的可选日期，避免产生越界的值
-        const newValue = this.findEnabledDateInRange(
-            decadeDate.startOfYear(),
-            decadeDate.setYear(startYear + 9).endOfYear(),
-            decadeDate
-        );
+        const newValue = this.findEnabledDateInRange(decadeDate.startOfYear(), decadeDate.setYear(startYear + 9).endOfYear(), decadeDate);
         this.value.set(newValue);
     }
 

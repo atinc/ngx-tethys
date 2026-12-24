@@ -1,5 +1,5 @@
 import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
-import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectorRef,
     Component,
@@ -51,7 +51,7 @@ import { ThyTimePanel } from './time-picker-panel.component';
         '[class.thy-time-picker-disabled]': `thyDisabled()`,
         '[class.thy-time-picker-readonly]': `thyReadonly()`
     },
-    imports: [CdkOverlayOrigin, ThyInputDirective, FormsModule, NgTemplateOutlet, ThyIcon, NgClass, CdkConnectedOverlay, ThyTimePanel]
+    imports: [CdkOverlayOrigin, ThyInputDirective, FormsModule, NgTemplateOutlet, ThyIcon, CdkConnectedOverlay, ThyTimePanel]
 })
 export class ThyTimePicker implements OnInit, ControlValueAccessor {
     private cdr = inject(ChangeDetectorRef);

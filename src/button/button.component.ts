@@ -11,7 +11,6 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 
-import { NgClass } from '@angular/common';
 import { useHostRenderer } from '@tethys/cdk/dom';
 import { ThyIcon } from 'ngx-tethys/icon';
 import { assertIconOnly, coerceBooleanProperty, ThyBooleanInput } from 'ngx-tethys/util';
@@ -43,7 +42,7 @@ const iconOnlyClass = 'thy-btn-icon-only';
         '[class.disabled]': 'thyDisabled()',
         '[attr.aria-disabled]': 'thyDisabled() || null'
     },
-    imports: [ThyIcon, NgClass]
+    imports: [ThyIcon]
 })
 export class ThyButton {
     private elementRef = inject(ElementRef);

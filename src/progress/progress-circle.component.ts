@@ -1,17 +1,9 @@
 import { isNumber, isString } from 'ngx-tethys/util';
-import {
-    Component,
-    TemplateRef,
-    ViewEncapsulation,
-    numberAttribute,
-    input,
-    effect,
-    computed
-} from '@angular/core';
+import { Component, TemplateRef, ViewEncapsulation, numberAttribute, input, effect, computed } from '@angular/core';
 import { useHostRenderer } from '@tethys/cdk/dom';
 import { ThyProgressColor, ThyProgressGapPosition, ThyProgressShape, ThyProgressStackedValue } from './interfaces';
 import { isProgressPresetColor } from './progress-strip.component';
-import { NgClass, NgStyle } from '@angular/common';
+
 import { ThyTooltipDirective } from 'ngx-tethys/tooltip';
 
 /**
@@ -24,7 +16,7 @@ import { ThyTooltipDirective } from 'ngx-tethys/tooltip';
     host: {
         class: 'progress-circle'
     },
-    imports: [ThyTooltipDirective, NgClass, NgStyle]
+    imports: [ThyTooltipDirective]
 })
 export class ThyProgressCircle {
     private hostRenderer = useHostRenderer();

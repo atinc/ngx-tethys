@@ -1,5 +1,5 @@
 <ng-template #contentTemplate>
-  <div thyStopPropagation [ngClass]="dropDownClass">
+  <div thyStopPropagation [class]="dropDownClass">
     <div #panel class="thy-select-dropdown-options">
       @for (option of options(); track option.thyValue()) {
         <thy-option-render

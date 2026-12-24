@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ThyButton, ThyButtonGroup } from 'ngx-tethys/button';
@@ -18,7 +17,7 @@ import { listOfOption } from '../mock-data';
             }
         `
     ],
-    imports: [ThySelect, ThyOption, FormsModule, ThyButtonGroup, NgClass, ThyButton]
+    imports: [ThySelect, ThyOption, FormsModule, ThyButtonGroup, ThyButton]
 })
 export class ThySelectAppearanceExampleComponent {
     appearances: ThyFormControlAppearance[] = ['outline', 'fill', 'subtle', 'ghost'];

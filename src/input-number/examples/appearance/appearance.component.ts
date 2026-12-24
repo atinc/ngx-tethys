@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ThyButton, ThyButtonGroup } from 'ngx-tethys/button';
@@ -8,7 +7,7 @@ import { ThyInputNumber } from 'ngx-tethys/input-number';
 @Component({
     selector: 'thy-input-number-appearance-example',
     templateUrl: './appearance.component.html',
-    imports: [ThyInputNumber, FormsModule, ThyButtonGroup, NgClass, ThyButton]
+    imports: [ThyInputNumber, FormsModule, ThyButtonGroup, ThyButton]
 })
 export class ThyInputNumberAppearanceExampleComponent {
     appearances: ThyFormControlAppearance[] = ['outline', 'fill', 'subtle', 'ghost'];

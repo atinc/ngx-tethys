@@ -35,7 +35,7 @@
     }
     @if (!templateRef()) {
       @if (nodeIcon()) {
-        <span class="thy-tree-node-icon"> <i [ngClass]="nodeIcon()" [ngStyle]="nodeIconStyle()"></i></span>
+        <span class="thy-tree-node-icon"> <i [class]="nodeIcon()" [style]="nodeIconStyle()"></i></span>
       }
       <span [title]="node().title" class="thy-tree-node-title" [class.truncate]="thyTitleTruncate()"> {{ node().title }}</span>
     }

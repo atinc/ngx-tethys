@@ -1,7 +1,6 @@
 import { Component, computed } from '@angular/core';
 import { CalendarHeader, PanelSelector } from '../calendar/calendar-header.component';
 import { ThyIcon } from 'ngx-tethys/icon';
-import { NgClass } from '@angular/common';
 
 /**
  * @private
@@ -10,7 +9,7 @@ import { NgClass } from '@angular/common';
     // eslint-disable-next-line @angular-eslint/component-selector
     selector: 'decade-header',
     templateUrl: '../calendar/calendar-header.component.html',
-    imports: [NgClass, ThyIcon]
+    imports: [ThyIcon]
 })
 export class DecadeHeader extends CalendarHeader {
     readonly startYear = computed<number>(() => parseInt(`${this.value()!.getYear() / 100}`, 10) * 100);

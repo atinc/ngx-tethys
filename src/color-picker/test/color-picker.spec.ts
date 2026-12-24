@@ -1,6 +1,6 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { Platform } from '@angular/cdk/platform';
-import { CommonModule, NgStyle } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { Component, DebugElement, ElementRef, inject as coreInject, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, inject, tick } from '@angular/core/testing';
@@ -25,7 +25,7 @@ import { ThyCoordinatesDirective } from '../coordinates.directive';
         <span>已选择颜色：</span>
         <div
             class="box"
-            [ngStyle]="{ background: color }"
+            [style.background]="color"
             [thyHasBackdrop]="hasBackdrop"
             thyColorPicker
             [(ngModel)]="color"
@@ -49,7 +49,7 @@ import { ThyCoordinatesDirective } from '../coordinates.directive';
             }
         `
     ],
-    imports: [CommonModule, FormsModule, ThyDialogModule, ThyColorPickerModule, ThyPopoverModule, ThyColorPickerPanel, NgStyle]
+    imports: [FormsModule, ThyDialogModule, ThyColorPickerModule, ThyPopoverModule, ThyColorPickerPanel]
 })
 class ThyDemoColorPickerComponent {
     elementRef = coreInject<ElementRef<HTMLElement>>(ElementRef);

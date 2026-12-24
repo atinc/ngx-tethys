@@ -2,14 +2,14 @@ import { ThyPopover, ThyPopoverDirective, ThyPopoverHeader, ThyPopoverBody } fro
 import { Component, OnInit, inject } from '@angular/core';
 import { ThyPopoverBasicContentComponent } from './popover-content.component';
 import { ThyButton } from 'ngx-tethys/button';
-import { NgStyle } from '@angular/common';
+
 import { ThyIcon } from 'ngx-tethys/icon';
 
 @Component({
     selector: 'thy-popover-basic-example',
     templateUrl: './basic.component.html',
     styleUrls: ['./basic.component.scss'],
-    imports: [ThyButton, ThyPopoverDirective, ThyPopoverHeader, ThyPopoverBody, NgStyle, ThyIcon]
+    imports: [ThyButton, ThyPopoverDirective, ThyPopoverHeader, ThyPopoverBody, ThyIcon]
 })
 export class ThyPopoverBasicExampleComponent implements OnInit {
     private thyPopover = inject(ThyPopover);

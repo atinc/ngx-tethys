@@ -1,7 +1,7 @@
 import { ThyFormDirective, ThyFormGroupFooterAlign, ThyFormGroupFooter } from 'ngx-tethys/form';
 import { finalize } from 'rxjs/operators';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, Signal, inject, input } from '@angular/core';
-import { NgClass } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ThyButton } from 'ngx-tethys/button';
 import { ThyDialogBody } from '../body/dialog-body.component';
@@ -16,7 +16,7 @@ import { injectLocale, ThyDialogLocale } from 'ngx-tethys/i18n';
 @Component({
     selector: 'thy-confirm-default',
     templateUrl: './confirm.component.html',
-    imports: [ThyDialogHeader, ThyDialogBody, FormsModule, ThyFormDirective, ThyFormGroupFooter, NgClass, ThyButton]
+    imports: [ThyDialogHeader, ThyDialogBody, FormsModule, ThyFormDirective, ThyFormGroupFooter, ThyButton]
 })
 export class ThyConfirm implements OnInit, OnDestroy {
     private dialogRef = inject<ThyDialogRef<ThyConfirm>>(ThyDialogRef);

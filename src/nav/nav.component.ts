@@ -24,7 +24,7 @@ import { ThyPopover, ThyPopoverConfig } from 'ngx-tethys/popover';
 import { from, merge, Observable, of } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
-import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLinkActive } from '@angular/router';
 import { ThyPlacement } from 'ngx-tethys/core';
 import { ThyDropdownMenuComponent, ThyDropdownMenuItemActiveDirective, ThyDropdownMenuItemDirective } from 'ngx-tethys/dropdown';
@@ -78,7 +78,6 @@ const tabItemRight = 20;
         '[class.thy-nav--fill]': 'thyFill()'
     },
     imports: [
-        NgClass,
         NgTemplateOutlet,
         ThyNavItemDirective,
         ThyIcon,

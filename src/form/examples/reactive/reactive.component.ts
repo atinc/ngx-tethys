@@ -13,7 +13,7 @@ import { ThyDatePicker, ThyRangePicker } from 'ngx-tethys/date-picker';
 import { ThyColorPickerDirective } from 'ngx-tethys/color-picker';
 import { ThyInput, ThyInputSearch, ThyInputDirective } from 'ngx-tethys/input';
 import { ThyInputNumber } from 'ngx-tethys/input-number';
-import { NgStyle } from '@angular/common';
+
 import { ThyRate } from 'ngx-tethys/rate';
 import { ThyTreeSelect } from 'ngx-tethys/tree-select';
 import { ThyRadioButton, ThyRadioGroup, ThyRadio } from 'ngx-tethys/radio';
@@ -107,7 +107,6 @@ const provinceCities = [
         ThyCheckbox,
         ThyRadioButton,
         ThyColorPickerDirective,
-        NgStyle,
         ThySlider,
         ThyRate,
         ThyCascader,

@@ -19,7 +19,7 @@ import { ThyTreeNode, ThyTreeEmitEvent, ThyTreeNodeCheckState, ThyClickBehavior 
 import { ThyTreeService } from './tree.service';
 import { ThyLoading } from 'ngx-tethys/loading';
 import { ThyIcon } from 'ngx-tethys/icon';
-import { NgClass, NgStyle, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { coerceBooleanProperty } from 'ngx-tethys/util';
 
 /**
@@ -32,7 +32,7 @@ import { coerceBooleanProperty } from 'ngx-tethys/util';
     standalone: true,
     templateUrl: './tree-node.component.html',
     encapsulation: ViewEncapsulation.None,
-    imports: [ThyIcon, NgClass, NgStyle, NgTemplateOutlet, ThyLoading],
+    imports: [ThyIcon, NgTemplateOutlet, ThyLoading],
     host: {
         '[class.thy-tree-node]': 'true',
         '[class]': 'itemClass()'
