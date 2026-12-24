@@ -8,7 +8,8 @@ import {
     output,
     contentChild,
     numberAttribute,
-    effect
+    effect,
+    signal
 } from '@angular/core';
 
 import {
@@ -44,6 +45,8 @@ export class ThyTransfer implements OnInit {
     public leftDataSource: ThyTransferItem[] = [];
 
     public rightDataSource: ThyTransferItem[] = [];
+
+    private readonly dataVersion = signal(0);
     /**
      * 数据源
      * @type ThyTransferItem[]
@@ -128,6 +131,11 @@ export class ThyTransfer implements OnInit {
 
     readonly rightTitle = computed(() => this.thyTitles()[1] || '');
 
+    protected readonly leftListItems = computed(() => {
+        this.dataVersion();
+        return [...this.thyData()];
+    });
+
     constructor() {
         effect(() => {
             this.initializeTransferData();
@@ -160,6 +168,9 @@ export class ThyTransfer implements OnInit {
         event.item.checked = !event.item.checked;
         if (this.thyAutoMove()) {
             this.onMove(to);
+        } else {
+            this.dataVersion.update(version => version + 1);
+            this.rightDataSource = [...this.rightDataSource];
         }
     }
 
@@ -188,18 +199,25 @@ export class ThyTransfer implements OnInit {
         const fromDataSource = to === TransferDirection.right ? this.leftDataSource : this.rightDataSource;
         const toDataSource = to === TransferDirection.right ? this.rightDataSource : this.leftDataSource;
         const selections = fromDataSource.filter(item => item.checked);
+        const remainingItems = fromDataSource.filter(item => !item.checked);
+        const movedItems = [...toDataSource, ...selections];
         const changeEvent: ThyTransferChangeEvent = {
             from: to === TransferDirection.right ? TransferDirection.left : TransferDirection.right,
             to: to,
             items: [...selections]
         };
         selections.forEach(item => {
-            const index = fromDataSource.indexOf(item);
-            const removed = fromDataSource.splice(index, 1)[0];
-            removed.checked = !removed.checked;
-            removed.direction = to;
-            toDataSource.push(removed);
+            item.checked = false;
+            item.direction = to;
         });
+        if (to === TransferDirection.right) {
+            this.leftDataSource = remainingItems;
+            this.rightDataSource = movedItems;
+        } else {
+            this.rightDataSource = remainingItems;
+            this.leftDataSource = movedItems;
+        }
+        this.dataVersion.update(version => version + 1);
         this.thyChange.emit({
             ...changeEvent,
             left: this.groupListByIsLock(this.leftDataSource),

@@ -253,6 +253,20 @@ describe('transfer', () => {
             .expectLeft(COUNT);
     });
 
+    it('should update right list DOM after moving item from left to right', () => {
+        expect(pageObject.rightList.textContent).not.toContain('第1条数据');
+
+        pageObject.transfer('right', 0);
+
+        const rightListItems = Array.from(pageObject.rightList.querySelectorAll('.thy-transfer-list-content-item')).map(item =>
+            (item.textContent || '').trim()
+        );
+        expect(rightListItems).toContain('第1条数据');
+        expect(pageObject.rightList.querySelector('.thy-transfer-list-header-title')!.textContent).toContain(`Target · ${RIGHTCOUNT + 1}`);
+        const leftFirstItem = pageObject.leftList.querySelectorAll('.thy-transfer-list-content-item')[0];
+        expect(leftFirstItem.querySelector('.item-status')).not.toBeNull();
+    });
+
     it('should be from left to right less than or equal thyRightMax', () => {
         instance.rightMax = RIGHTMAX;
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
