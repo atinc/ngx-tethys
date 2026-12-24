@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { DEFAULT_COLORS, ThyColorPickerDirective } from 'ngx-tethys/color-picker';
-import { NgStyle } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
             }
         `
     ],
-    imports: [ThyColorPickerDirective, NgStyle, FormsModule]
+    imports: [ThyColorPickerDirective, FormsModule]
 })
 export class ThyPresetColorsExampleComponent implements OnInit {
     color = '#6698FF';

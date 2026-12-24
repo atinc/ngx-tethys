@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { TinyDate } from 'ngx-tethys/util';
 import { CalendarTable } from '../calendar/calendar-table.component';
 import { DateCell, DateBodyRow } from '../date/types';
-import { NgClass } from '@angular/common';
+
 import { QUARTER_FORMAT } from '../../date-picker.config';
 
 /**
@@ -13,7 +13,7 @@ import { QUARTER_FORMAT } from '../../date-picker.config';
     selector: 'quarter-table',
     exportAs: 'quarterTable',
     templateUrl: 'quarter-table.component.html',
-    imports: [NgClass]
+    imports: []
 })
 export class QuarterTable extends CalendarTable {
     MAX_ROW = 1;

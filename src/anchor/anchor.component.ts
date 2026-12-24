@@ -21,7 +21,7 @@ import {
 import { Subject, fromEvent } from 'rxjs';
 import { takeUntil, throttleTime } from 'rxjs/operators';
 
-import { NgClass, NgStyle, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ThyAffix } from 'ngx-tethys/affix';
 import { ThyScrollService } from 'ngx-tethys/core';
 import { coerceBooleanProperty, getOffset } from 'ngx-tethys/util';
@@ -55,8 +55,8 @@ const sharpMatcherRegx = /#([^#]+)$/;
             <div
                 #wrapper
                 class="thy-anchor-wrapper"
-                [ngClass]="{ 'thy-anchor-wrapper-horizontal': thyDirection() === 'horizontal' }"
-                [ngStyle]="wrapperStyle()">
+                [class.thy-anchor-wrapper-horizontal]="thyDirection() === 'horizontal'"
+                [style]="wrapperStyle()">
                 <div class="thy-anchor">
                     <div class="thy-anchor-ink">
                         <div class="thy-anchor-ink-full" #ink></div>
@@ -67,7 +67,7 @@ const sharpMatcherRegx = /#([^#]+)$/;
         </ng-template>
     `,
     encapsulation: ViewEncapsulation.None,
-    imports: [ThyAffix, NgTemplateOutlet, NgStyle, NgClass],
+    imports: [ThyAffix, NgTemplateOutlet],
     providers: [
         {
             provide: THY_ANCHOR_COMPONENT,

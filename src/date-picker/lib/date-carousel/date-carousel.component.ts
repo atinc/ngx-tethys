@@ -1,4 +1,4 @@
-import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectorRef, Component, forwardRef, inject, input, OnDestroy, OnInit, Signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ThyButton } from 'ngx-tethys/button';
@@ -29,7 +29,7 @@ import { QUARTER_FORMAT } from '../../date-picker.config';
     host: {
         class: 'thy-date-picker-advanced-carousel'
     },
-    imports: [NgTemplateOutlet, ThyButton, ThyIcon, NgClass, DatePickerAdvancedShowYearTipPipe]
+    imports: [NgTemplateOutlet, ThyButton, ThyIcon, DatePickerAdvancedShowYearTipPipe]
 })
 export class DateCarousel implements OnInit, ControlValueAccessor, OnDestroy {
     private cdr = inject(ChangeDetectorRef);

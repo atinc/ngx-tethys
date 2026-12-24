@@ -1,6 +1,6 @@
 import { Component, TemplateRef, numberAttribute, input, contentChild, Signal, computed } from '@angular/core';
 import { ThyIcon } from 'ngx-tethys/icon';
-import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ThyBreadcrumbItem } from './breadcrumb-item.component';
 import { SafeAny } from 'ngx-tethys/types';
 import { ThyDropdownDirective, ThyDropdownMenuComponent, ThyDropdownMenuItemDirective } from 'ngx-tethys/dropdown';
@@ -29,7 +29,6 @@ const ELLIPSIS_ITEM = { _id: THY_BREADCRUMB_ITEM_ELLIPSIS_ID };
     },
     imports: [
         ThyIcon,
-        NgClass,
         ThyBreadcrumbItem,
         NgTemplateOutlet,
         ThyAction,

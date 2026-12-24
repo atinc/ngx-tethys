@@ -1,7 +1,7 @@
 import { Component, HostBinding, ViewEncapsulation, Input, inject, input } from '@angular/core';
 import { ThyFormDirective } from '../form.directive';
 import { ThyAlert } from 'ngx-tethys/alert';
-import { NgClass } from '@angular/common';
+
 import { coerceBooleanProperty } from 'ngx-tethys/util';
 
 /**
@@ -12,7 +12,7 @@ import { coerceBooleanProperty } from 'ngx-tethys/util';
     selector: 'thy-form-group-error',
     templateUrl: './form-group-error.component.html',
     encapsulation: ViewEncapsulation.None,
-    imports: [NgClass, ThyAlert]
+    imports: [ThyAlert]
 })
 export class ThyFormGroupError {
     private thyParentForm = inject(ThyFormDirective, { optional: true })!;

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NgStyle } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ThySpace, ThySpaceItemDirective } from 'ngx-tethys/space';
 import { ThyColorPickerDirective } from 'ngx-tethys/color-picker';
@@ -17,7 +17,7 @@ import { ThyColorPickerDirective } from 'ngx-tethys/color-picker';
             }
         `
     ],
-    imports: [ThySpace, ThySpaceItemDirective, ThyColorPickerDirective, NgStyle, FormsModule]
+    imports: [ThySpace, ThySpaceItemDirective, ThyColorPickerDirective, FormsModule]
 })
 export class ThyPlacementExampleComponent {
     color = '#6698FF';

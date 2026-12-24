@@ -1,4 +1,4 @@
-import { NgClass, NgStyle, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, input, model, OnInit, Signal, ViewContainerRef } from '@angular/core';
 import { injectLocale, ThyColorPickerLocale } from 'ngx-tethys/i18n';
 import { ThyIcon } from 'ngx-tethys/icon';
@@ -17,7 +17,7 @@ import { ThyColor } from './helpers/color.class';
         '[class.pt-4]': '!transparentColorSelectable()',
         '[class.thy-color-picker-panel]': 'true'
     },
-    imports: [NgClass, NgTemplateOutlet, ThyIcon, NgStyle]
+    imports: [NgTemplateOutlet, ThyIcon]
 })
 export class ThyColorPickerPanel implements OnInit {
     private thyPopover = inject(ThyPopover);

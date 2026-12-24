@@ -5,7 +5,6 @@ import { useHostRenderer } from '@tethys/cdk/dom';
 import { ThyAvatarService } from './avatar.service';
 import { AvatarShortNamePipe, AvatarBgColorPipe, AvatarSrcPipe } from './avatar.pipe';
 import { ThyIcon } from 'ngx-tethys/icon';
-import { NgClass, NgStyle } from '@angular/common';
 
 const sizeArray = [16, 22, 24, 28, 32, 36, 44, 48, 68, 110, 160];
 
@@ -36,7 +35,7 @@ export type ThyAvatarFetchPriority = 'high' | 'low' | 'auto';
     host: {
         class: 'thy-avatar'
     },
-    imports: [NgClass, NgStyle, ThyIcon, AvatarShortNamePipe, AvatarBgColorPipe, AvatarSrcPipe]
+    imports: [ThyIcon, AvatarShortNamePipe, AvatarBgColorPipe, AvatarSrcPipe]
 })
 export class ThyAvatar {
     private thyAvatarService = inject(ThyAvatarService);

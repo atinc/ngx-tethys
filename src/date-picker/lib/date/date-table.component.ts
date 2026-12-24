@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { Component, inject, output } from '@angular/core';
 import { TinyDate, valueFunctionProp } from 'ngx-tethys/util';
 import { DateHelperService } from '../../date-helper.service';
@@ -15,7 +14,7 @@ import { DateBodyRow, DateCell } from './types';
     selector: 'date-table',
     exportAs: 'dateTable',
     templateUrl: 'date-table.component.html',
-    imports: [NgClass, DateTableCell]
+    imports: [DateTableCell]
 })
 export class DateTable extends CalendarTable {
     private dateHelper = inject(DateHelperService);

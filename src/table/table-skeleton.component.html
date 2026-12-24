@@ -1,4 +1,4 @@
-<table [ngClass]="tableClassMap" [ngStyle]="{ 'min-width': thyMinWidth }">
+<table [class]="tableClassMap" [style.min-width]="thyMinWidth">
   <colgroup>
     @for (column of columns; track $index) {
       <col [width]="column.width" />

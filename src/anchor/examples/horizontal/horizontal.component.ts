@@ -1,11 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { NgStyle } from '@angular/common';
+
 import { ThyAnchor, ThyAnchorLink } from 'ngx-tethys/anchor';
 
 @Component({
     selector: 'thy-anchor-horizontal-example',
     templateUrl: './horizontal.component.html',
-    imports: [ThyAnchor, ThyAnchorLink, NgStyle]
+    imports: [ThyAnchor, ThyAnchorLink]
 })
 export class ThyAnchorHorizontalExampleComponent implements OnInit {
     direction = 'horizontal';

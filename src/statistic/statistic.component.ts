@@ -1,7 +1,7 @@
 import { Component, TemplateRef, input, contentChild, effect, computed } from '@angular/core';
 import { hexToRgb } from 'ngx-tethys/util';
 import { useHostRenderer } from '@tethys/cdk/dom';
-import { NgTemplateOutlet, NgStyle } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 
 export type ThyStatisticColor = 'primary' | 'success' | 'warning' | 'danger' | 'info';
 
@@ -27,7 +27,7 @@ export type ThyStatisticTitlePosition = 'top' | 'bottom';
 @Component({
     selector: 'thy-statistic',
     templateUrl: './statistic.component.html',
-    imports: [NgTemplateOutlet, NgStyle],
+    imports: [NgTemplateOutlet],
     host: { '[class.thy-statistic]': 'true' }
 })
 export class ThyStatistic {

@@ -21,7 +21,7 @@
   </thead>
   <tbody class="{{ prefixClass }}-tbody">
     @for (row of bodyRows; track $index) {
-      <tr [ngClass]="row.classMap" role="row">
+      <tr [class]="row.classMap" role="row">
         @if (row.weekNum) {
           <td role="gridcell" class="{{ prefixClass }}-week-number-cell">
             {{ row.weekNum }}
@@ -30,7 +30,7 @@
         @for (cell of row.dateCells; track $index) {
           <td
             role="gridcell"
-            [ngClass]="cell.classMap"
+            [class]="cell.classMap"
             (click)="cell.isDisabled ? null : cell.onClick()"
             date-table-cell
             [prefixCls]="prefixClass"

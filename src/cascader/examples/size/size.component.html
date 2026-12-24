@@ -1,8 +1,6 @@
 <thy-button-group thySize="sm" thyAppearance="outline">
   @for (item of sizes; track $index) {
-    <button thyButton (click)="currentSize = item" [ngClass]="{ active: currentSize === item }">
-      {{ item.name }} - {{ item.height }}px
-    </button>
+    <button thyButton (click)="currentSize = item" [class.active]="currentSize === item">{{ item.name }} - {{ item.height }}px</button>
   }
 </thy-button-group>
 

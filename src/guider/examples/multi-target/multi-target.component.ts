@@ -1,4 +1,3 @@
-import { NgStyle, NgClass } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ThyButton } from 'ngx-tethys/button';
@@ -8,7 +7,7 @@ import { ThySwitch } from 'ngx-tethys/switch';
 @Component({
     selector: 'thy-guider-multi-target-example',
     templateUrl: 'multi-target.component.html',
-    imports: [ThyButton, ThySwitch, NgClass, NgStyle, FormsModule]
+    imports: [ThyButton, ThySwitch, FormsModule]
 })
 export class ThyGuiderMultiTargetExampleComponent implements OnInit {
     private thyGuider = inject(ThyGuider);

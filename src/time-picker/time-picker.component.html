@@ -25,11 +25,11 @@
 <ng-template #rightIcon>
   @if (!thyDisabled() && thyAllowClear() && !thyReadonly() && showText()) {
     <span class="{{ prefixCls }}-clear">
-      <thy-icon thyName="close-circle-bold-fill" (click)="onClearTime($event)" ngClass="remove-link remove-link-{{ thySize() }}"></thy-icon>
+      <thy-icon thyName="close-circle-bold-fill" (click)="onClearTime($event)" class="remove-link remove-link-{{ thySize() }}"></thy-icon>
     </span>
   }
   <span class="{{ prefixCls }}-icon">
-    <thy-icon [thyName]="'clock-circle-moment'" ngClass="remove-link-{{ thySize() }}"></thy-icon>
+    <thy-icon [thyName]="'clock-circle-moment'" class="remove-link-{{ thySize() }}"></thy-icon>
   </span>
 </ng-template>
 
@@ -55,7 +55,7 @@
     class="thy-time-picker-container">
     <!-- Compatible for overlay that not support offset dynamically and immediately -->
     <thy-time-picker-panel
-      [ngClass]="thyPopupClass()"
+      [class]="thyPopupClass()"
       [(ngModel)]="value"
       [ngModelOptions]="{ standalone: true }"
       [thyFormat]="thyFormat()"

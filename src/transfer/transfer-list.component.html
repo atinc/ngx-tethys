@@ -22,11 +22,7 @@
           <div class="cdk-drop-list-empty"></div>
         }
         @for (item of lockItems; track $index) {
-          <thy-list-item
-            class="thy-transfer-list-content-item text-truncate"
-            cdkDrag
-            [cdkDragData]="item"
-            [ngClass]="{ active: item.checked }">
+          <thy-list-item class="thy-transfer-list-content-item text-truncate" cdkDrag [cdkDragData]="item" [class.active]="item.checked">
             <ng-template [ngTemplateOutlet]="template()" [ngTemplateOutletContext]="{ $implicit: item }"></ng-template>
           </thy-list-item>
         }
@@ -50,7 +46,7 @@
           class="thy-transfer-list-content-item text-truncate"
           cdkDrag
           [cdkDragData]="item"
-          [ngClass]="{ active: item.checked, disabled: disabled() && item.direction === 'left' }">
+          [class]="{ active: item.checked, disabled: disabled() && item.direction === 'left' }">
           <ng-template [ngTemplateOutlet]="template()" [ngTemplateOutletContext]="{ $implicit: item }"></ng-template>
         </thy-list-item>
       }

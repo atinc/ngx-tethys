@@ -1,7 +1,7 @@
 <div
   class="thy-table-body"
   cdkScrollable
-  [ngClass]="{
+  [class]="{
     'thy-table-fixed': hasFixed,
     'thy-table-bordered-theme': theme === 'bordered' && hasFixed,
     'thy-table-body-empty': loadingDone && model?.length === 0 && groups?.length === 0
@@ -9,14 +9,14 @@
   <table
     #table
     class="table"
-    [ngClass]="[className]"
+    [class]="className"
     [class.table-fixed]="thyLayoutFixed"
     [class.table-draggable]="draggable"
     [class.table-group]="variant === 'group'"
-    [ngStyle]="{ 'min-width': thyMinWidth }">
+    [style.min-width]="thyMinWidth">
     <colgroup>
       @for (column of columns; track $index) {
-        <col [width]="column.width" [ngStyle]="{ minWidth: hasFixed ? column.width : column.minWidth }" />
+        <col [width]="column.width" [style.minWidth]="hasFixed ? column.width : column.minWidth" />
       }
     </colgroup>
 
@@ -25,11 +25,11 @@
         <tr>
           @for (column of columns; track $index) {
             <th
-              [ngClass]="column.headerClassName"
+              [class]="column.headerClassName"
               [class.thy-table-column-sortable]="column.sortable"
               [class.thy-table-fixed-column-left]="column.fixed === fixedDirection.left"
               [class.thy-table-fixed-column-right]="column.fixed === fixedDirection.right"
-              [ngStyle]="{ left: column.left + 'px', right: column.right + 'px' }"
+              [style]="{ left: column.left + 'px', right: column.right + 'px' }"
               (click)="onColumnHeaderClick($event, column)">
               @if (!column.headerTemplateRef()) {
                 <span>{{ column.title }}</span>
@@ -40,8 +40,7 @@
                   [ngTemplateOutletContext]="{ $implicit: column }"></ng-template>
               }
               @if (column.sortable) {
-                <thy-icon [ngClass]="['thy-table-column-sortable-icon', 'px-1', column.sortDirection]" thyName="sort-vertical-tt">
-                </thy-icon>
+                <thy-icon [class]="['thy-table-column-sortable-icon', 'px-1', column.sortDirection]" thyName="sort-vertical-tt"> </thy-icon>
               }
             </th>
           }
@@ -106,7 +105,7 @@
               [cdkDragData]="row"
               [cdkDragDisabled]="row | tableRowDragDisabled: thyDragDisabledPredicate"
               (cdkDragStarted)="onDragStarted($event)"
-              [ngClass]="renderRowClassName(row, i)"
+              [class]="renderRowClassName(row, i)"
               (click)="onRowClick($event, row)"
               (thyContextMenu)="onRowContextMenu($event, row)">
               <ng-template
@@ -133,7 +132,7 @@
             [cdkDragData]="row"
             (cdkDragStarted)="onDragStarted($event)"
             [cdkDragDisabled]="row | tableRowDragDisabled: thyDragDisabledPredicate"
-            [ngClass]="renderRowClassName(row, i)"
+            [class]="renderRowClassName(row, i)"
             (click)="onRowClick($event, row)"
             (thyContextMenu)="onRowContextMenu($event, row)">
             <ng-template
@@ -155,13 +154,13 @@
         <ng-template #tdsTemplate let-row="row" let-i="index" let-level="level">
           @for (column of columns; track $index; let j = $index) {
             <td
-              [ngClass]="column.className"
+              [class]="column.className"
               [class.thy-operation-links]="!!column.operational"
               [class.thy-table-column-secondary]="!!column.secondary"
               [class.thy-table-checkbox-column]="column.type === customType.checkbox"
               [class.thy-table-fixed-column-left]="column.fixed === fixedDirection.left"
               [class.thy-table-fixed-column-right]="column.fixed === fixedDirection.right"
-              [ngStyle]="
+              [style]="
                 variant === 'tree' && column.expand
                   ? tdIndentComputed(level, column)
                   : { left: column.left + 'px', right: column.right + 'px' }

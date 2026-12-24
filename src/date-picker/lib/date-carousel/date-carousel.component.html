@@ -26,7 +26,7 @@
           (click)="selectDate(type, item)"
           (mouseenter)="onMouseenter($event, type, item)"
           (mouseleave)="onMouseleave($event, type, item)"
-          [ngClass]="item.classMap">
+          [class]="item.classMap">
           @if (item | showYearTip: type) {
             <span class="year-tip">{{ item?.startValue?.getYear() }}</span>
           }

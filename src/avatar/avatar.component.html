@@ -2,13 +2,13 @@
   <img
     [src]="src() | thyAvatarSrc: size()"
     class="avatar-avatar"
-    [ngClass]="thyImgClass()"
+    [class]="thyImgClass()"
     alt="{{ avatarName() || '' }}"
     [attr.loading]="thyLoading()"
     [attr.fetchpriority]="thyFetchPriority()"
     (error)="avatarImgError($event)" />
 } @else {
-  <span class="avatar-default" [ngStyle]="avatarName() | avatarBgColor">
+  <span class="avatar-default" [style]="avatarName() | avatarBgColor">
     <div>{{ avatarName() | avatarShortName }}</div>
   </span>
 }

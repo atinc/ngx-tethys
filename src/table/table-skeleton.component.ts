@@ -1,4 +1,3 @@
-import { NgClass, NgStyle } from '@angular/common';
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, ViewChild, ViewEncapsulation, inject } from '@angular/core';
 import { InputCssPixel } from 'ngx-tethys/core';
 import { ThySkeletonCircle, ThySkeletonRectangle } from 'ngx-tethys/skeleton';
@@ -21,7 +20,7 @@ const COLUMN_COUNT = 5;
         class: 'thy-table-skeleton'
     },
     encapsulation: ViewEncapsulation.None,
-    imports: [NgClass, NgStyle, ThyViewOutletDirective, ThySkeletonRectangle, ThySkeletonCircle]
+    imports: [ThyViewOutletDirective, ThySkeletonRectangle, ThySkeletonCircle]
 })
 export class ThyTableSkeleton implements AfterViewInit {
     private cdr = inject(ChangeDetectorRef);

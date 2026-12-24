@@ -1,14 +1,14 @@
 import { Component } from '@angular/core';
 import { ThyTimePicker } from 'ngx-tethys/time-picker';
 import { ThyButton, ThyButtonGroup } from 'ngx-tethys/button';
-import { NgClass } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { TinyDate } from 'ngx-tethys/util';
 
 @Component({
     selector: 'thy-time-picker-size-example',
     templateUrl: './size.component.html',
-    imports: [ThyTimePicker, ThyButtonGroup, ThyButton, NgClass, FormsModule]
+    imports: [ThyTimePicker, ThyButtonGroup, ThyButton, FormsModule]
 })
 export class ThyTimePickerSizeExampleComponent {
     date: Date = new TinyDate()?.nativeDate;

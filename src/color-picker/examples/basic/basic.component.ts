@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NgStyle } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ThyColorPickerDirective } from 'ngx-tethys/color-picker';
 
@@ -16,7 +16,7 @@ import { ThyColorPickerDirective } from 'ngx-tethys/color-picker';
             }
         `
     ],
-    imports: [ThyColorPickerDirective, NgStyle, FormsModule]
+    imports: [ThyColorPickerDirective, FormsModule]
 })
 export class ThyBasicExampleComponent {
     color = '#6698FF';

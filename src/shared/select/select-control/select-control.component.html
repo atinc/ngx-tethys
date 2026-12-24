@@ -5,7 +5,7 @@
     (compositionstart)="compositionChange(true)"
     (compositionend)="compositionChange(false)"
     autocomplete="something-new"
-    [ngClass]="searchInputControlClass"
+    [class]="searchInputControlClass"
     (input)="updateWidth()"
     [ngModel]="inputValue()"
     [ngModelOptions]="{ standalone: true }"
@@ -17,7 +17,7 @@
 
 <div class="select-control-rendered">
   @if (!isSelectedValue()) {
-    <div class="text-placeholder text-truncate" [ngStyle]="placeholderStyle()">
+    <div class="text-placeholder text-truncate" [style]="placeholderStyle()">
       {{ thyPlaceholder() }}
     </div>
   }
@@ -25,7 +25,7 @@
     <div thyFlex thyWrap="wrap" thyGap="4" thyAlignItems="center" class="w-100" #tagsContainer>
       @if (thyPreset() === 'tag') {
         @for (item of selectedTags(); track trackValue($index, item)) {
-          <div thyFlexItem class="custom-choice-item text-truncate" [ngClass]="{ hidden: $index > visibleTagCount() - 1 }">
+          <div thyFlexItem class="custom-choice-item text-truncate" [class.hidden]="$index > visibleTagCount() - 1">
             <ng-template
               [ngTemplateOutlet]="customDisplayTemplate()"
               [ngTemplateOutletContext]="{ $implicit: item.thyRawValue || item.thyValue || item }">
@@ -45,7 +45,7 @@
             thyFlexItem
             thyTag
             class="choice-item selected"
-            [ngClass]="{ disabled: thyDisabled() === true, hidden: $index > visibleTagCount() - 1 }"
+            [class]="{ disabled: thyDisabled() === true, hidden: $index > visibleTagCount() - 1 }"
             [thySize]="tagSize()">
             <div class="text-truncate h-100 d-flex align-items-center">
               @if (!customDisplayTemplate()) {
@@ -77,7 +77,7 @@
           class="choice-item max-tag-count-choice"
           thyTag
           [thySize]="tagSize()"
-          [ngClass]="{ disabled: thyDisabled() === true }"
+          [class.disabled]="thyDisabled() === true"
           [thyTooltip]="maxTagTooltip">
           <div class="text-truncate">+{{ collapsedSelectedTags()?.length }}</div>
         </div>
@@ -88,7 +88,7 @@
     </div>
   } @else {
     @if (isSelectedValue()) {
-      <div class="selected-value text-truncate" [ngStyle]="selectedValueStyle()">
+      <div class="selected-value text-truncate" [style]="selectedValueStyle()">
         @if (!customDisplayTemplate()) {
           @if (thySelectedOptions()?.thyIcon) {
             <thy-icon class="prefix-icon" [thyName]="thySelectedOptions().thyIcon"></thy-icon>

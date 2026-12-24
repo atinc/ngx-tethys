@@ -3,13 +3,12 @@ import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ThyAvatarList, ThyAvatarListMode, ThyAvatar, ThyAvatarModule } from 'ngx-tethys/avatar';
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { NgStyle } from '@angular/common';
 
 const userNameList = [{ name: 'Abigail' }, { name: 'Belle' }, { name: 'Camilla' }, { name: 'Abigail' }, { name: 'Belle' }];
 
 @Component({
     template: `
-        <div [ngStyle]="{ width: '300px' }">
+        <div [style.width]="'300px'">
             <thy-avatar-list>
                 <thy-avatar thyName="Abigail"></thy-avatar>
                 <thy-avatar thyName="Belle"></thy-avatar>
@@ -23,7 +22,7 @@ const userNameList = [{ name: 'Abigail' }, { name: 'Belle' }, { name: 'Camilla' 
         </div>
     `,
     styleUrls: ['../styles/avatar.scss'],
-    imports: [ThyAvatarModule, NgStyle]
+    imports: [ThyAvatarModule]
 })
 export class AvatarListBasicTestComponent implements OnInit {
     ngOnInit(): void {}
@@ -31,7 +30,7 @@ export class AvatarListBasicTestComponent implements OnInit {
 
 @Component({
     template: `
-        <div [ngStyle]="{ width: '300px' }">
+        <div [style.width]="'300px'">
             <thy-avatar-list [thyAvatarSize]="size" [thyMode]="mode">
                 @for (item of data; track $index) {
                     <thy-avatar [thyName]="item.name"></thy-avatar>
@@ -40,7 +39,7 @@ export class AvatarListBasicTestComponent implements OnInit {
         </div>
     `,
     styleUrls: ['../styles/avatar.scss'],
-    imports: [ThyAvatarModule, NgStyle]
+    imports: [ThyAvatarModule]
 })
 export class AvatarListTestComponent implements OnInit {
     public size: number | string;

@@ -12,7 +12,6 @@ import {
 } from '@angular/core';
 import { useHostRenderer } from '@tethys/cdk/dom';
 import { ThyProgressColor } from './interfaces';
-import { NgStyle } from '@angular/common';
 
 export interface ThyParentProgress {
     readonly max: Signal<number>;
@@ -31,7 +30,7 @@ export function isProgressPresetColor(color?: string) {
     selector: 'thy-progress-bar',
     templateUrl: './progress-strip.component.html',
     encapsulation: ViewEncapsulation.None,
-    imports: [NgStyle],
+    imports: [],
     host: {
         class: 'progress-bar',
         '[style.width.%]': 'percent()'

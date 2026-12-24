@@ -1,4 +1,4 @@
-<div [ngClass]="{ 'col-sm-10 offset-sm-2 col-form-control': isHorizontal }">
+<div [class]="{ 'col-sm-10': isHorizontal, 'offset-sm-2': isHorizontal, 'col-form-control': isHorizontal }">
   @for (error of thyErrors; track $index) {
     <thy-alert thyType="danger" [thyMessage]="error"></thy-alert>
   }

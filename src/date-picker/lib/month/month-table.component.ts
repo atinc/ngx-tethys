@@ -3,7 +3,6 @@ import { TinyDate } from 'ngx-tethys/util';
 import { DateHelperService } from '../../date-helper.service';
 import { CalendarTable } from '../calendar/calendar-table.component';
 import { DateCell, DateBodyRow } from '../date/types';
-import { NgClass } from '@angular/common';
 
 /**
  * @private
@@ -13,7 +12,7 @@ import { NgClass } from '@angular/common';
     selector: 'month-table',
     exportAs: 'monthTable',
     templateUrl: 'month-table.component.html',
-    imports: [NgClass]
+    imports: []
 })
 export class MonthTable extends CalendarTable {
     private dateHelper = inject(DateHelperService);

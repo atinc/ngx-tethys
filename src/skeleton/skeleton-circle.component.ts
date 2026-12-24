@@ -1,4 +1,3 @@
-import { NgStyle } from '@angular/common';
 import { Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
 import { coerceBooleanProperty, coerceCssPixelValue, helpers, isUndefinedOrNull, ThyBooleanInput } from 'ngx-tethys/util';
 import { ThySkeleton } from './skeleton.component';
@@ -18,9 +17,9 @@ import { THY_SKELETON_CONFIG } from './skeleton.config';
         '[style.width]': 'thySize()',
         '[style.height]': 'thySize()'
     },
-    template: ` <div class="thy-skeleton-after" [ngStyle]="afterStyles()"></div> `,
+    template: ` <div class="thy-skeleton-after" [style]="afterStyles()"></div> `,
     encapsulation: ViewEncapsulation.None,
-    imports: [NgStyle]
+    imports: []
 })
 export class ThySkeletonCircle {
     private skeletonConfigModel = inject(THY_SKELETON_CONFIG, { optional: true })!;

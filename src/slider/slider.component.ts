@@ -1,4 +1,3 @@
-import { NgStyle } from '@angular/common';
 import {
     AfterViewInit,
     ChangeDetectorRef,
@@ -64,7 +63,7 @@ function isSliderPresetColor(color: string | undefined) {
         '[class.thy-slider]': 'true',
         '[class.cursor-pointer]': 'true'
     },
-    imports: [NgStyle]
+    imports: []
 })
 export class ThySlider
     extends TabIndexDisabledControlValueAccessorMixin

@@ -1,6 +1,6 @@
 <thy-button-group thySize="sm" thyAppearance="outline">
   @for (item of appearances; track $index) {
-    <button thyButton (click)="appearance = item" [ngClass]="{ active: appearance === item }">
+    <button thyButton (click)="appearance = item" [class.active]="appearance === item">
       {{ item }}
     </button>
   }

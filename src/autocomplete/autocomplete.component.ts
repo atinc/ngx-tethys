@@ -18,7 +18,7 @@ import {
 import { ThyOption, ThyOptionRender, ThyOptionSelectionChangeEvent, ThyStopPropagationDirective } from 'ngx-tethys/shared';
 import { ActiveDescendantKeyManager } from '@angular/cdk/a11y';
 import { ThyEmpty } from 'ngx-tethys/empty';
-import { NgClass } from '@angular/common';
+
 import { coerceBooleanProperty } from 'ngx-tethys/util';
 import { injectLocale, ThyAutoCompleteLocale } from 'ngx-tethys/i18n';
 import { injectPanelEmptyIcon } from 'ngx-tethys/core';
@@ -41,7 +41,7 @@ export interface ThyAutocompleteActivatedEvent {
 @Component({
     selector: 'thy-autocomplete',
     templateUrl: 'autocomplete.component.html',
-    imports: [ThyStopPropagationDirective, NgClass, ThyEmpty, ThyOptionRender]
+    imports: [ThyStopPropagationDirective, ThyEmpty, ThyOptionRender]
 })
 export class ThyAutocomplete {
     private changeDetectorRef = inject(ChangeDetectorRef);

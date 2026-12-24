@@ -4,7 +4,7 @@
     @for (row of bodyRows; track trackByBodyRow($index, row)) {
       <tr role="row">
         @for (monthCell of row.dateCells; track trackByBodyColumn($index, monthCell)) {
-          <td role="gridcell" title="{{ monthCell.title }}" (click)="monthCellClick($event, monthCell)" [ngClass]="monthCell.classMap">
+          <td role="gridcell" title="{{ monthCell.title }}" (click)="monthCellClick($event, monthCell)" [class]="monthCell.classMap">
             @switch (prefixClass) {
               @case ('thy-calendar') {
                 <div class="{{ prefixClass }}-month-panel-month">{{ monthCell.content }}</div>
