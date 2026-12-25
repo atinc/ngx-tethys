@@ -1,6 +1,6 @@
 {
   "name": "ngx-tethys",
-  "version": "22.0.12",
+  "version": "22.0.13",
   "license": "MIT",
   "packageManager": "pnpm@11.4.0",
   "engines": {

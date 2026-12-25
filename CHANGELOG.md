@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [22.0.13](github.com/atinc/ngx-tethys/compare/22.0.12...22.0.13) (2026-12-25)
+
+
+### Bug Fixes
+
+* **color-picker:** ignore popup selections after disabling ([09986d2](github.com/atinc/ngx-tethys/commits/09986d2c86430ee1566f4e7f726d7fc71d7f8cf2))
+
+
+### Features
+
+* #TINFR-4247 fill system second on optional seconds focus ([#4066](/github.com/atinc/ngx-tethys/issues/4066)) ([42c4924](github.com/atinc/ngx-tethys/commits/42c49247f4c60dd2ef9c3f392143d0b394530e3f)), closes [#TINFR-4247](github.com/atinc/ngx-tethys/issues/TINFR-4247) [#TINFR-4247](github.com/atinc/ngx-tethys/issues/TINFR-4247)
+
 ## [22.0.12](github.com/atinc/ngx-tethys/compare/22.0.11...22.0.12) (2026-12-18)
 
 
