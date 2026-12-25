@@ -1341,6 +1341,56 @@ describe('ThyDatePickerComponent', () => {
             expect(result.with_time).toBe(2);
         }));
 
+        it('should save second precision after focusing empty seconds', fakeAsync(() => {
+            spyOn(Date, 'now').and.returnValue(new Date('2024-06-01 08:09:07').getTime());
+            const initial = new Date('2018-11-11 11:22:00');
+            fixtureInstance.thyValue = { date: new TinyDate(initial).getUnixTime(), with_time: 1 } as DateEntry;
+            fixtureInstance.thyShowTime = true;
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
+            flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
+            openPickerByClickTrigger();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
+            tick(500);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
+
+            const timeFields = () =>
+                overlayContainerElement.querySelectorAll('calendar-footer .thy-time-picker-field') as NodeListOf<HTMLInputElement>;
+            expect(timeFields()[2].value).toBe('');
+
+            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            dispatchFakeEvent(timeFields()[2], 'focus');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
+            flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
+            expect(timeFields()[2].value).toBe('07');
+            expect(timeFields()[0].value).toBe('11');
+            expect(timeFields()[1].value).toBe('22');
+
+            dispatchFakeEvent(timeFields()[2], 'blur');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
+            dispatchMouseEvent(queryFromOverlay('.time-picker-btn-wrap > .time-picker-ok-btn')!, 'click');
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
+            flush();
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
+
+            const result = thyOnChange.calls.mostRecent().args[0] as { date: number; with_time: number };
+            const saved = new TinyDate(result.date * 1000);
+            expect(saved.getHours()).toBe(11);
+            expect(saved.getMinutes()).toBe(22);
+            expect(saved.getSeconds()).toBe(7);
+            expect(result.with_time).toBe(2);
+        }));
+
         it('should support thyPlacement', fakeAsync(() => {
             const placement = 'top';
             fixtureInstance.thyPlacement = placement;
