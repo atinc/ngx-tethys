@@ -237,7 +237,7 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
     }
 
     blurSeconds(): void {
-        if (!this.showSeconds() || !this.optionalSeconds()) {
+        if (!this.showSeconds() || !this.optionalSeconds() || !this.isEditable()) {
             return;
         }
         if ((this.seconds ?? '').trim()) {

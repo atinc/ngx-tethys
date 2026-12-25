@@ -413,6 +413,21 @@ describe('ThyInnerTimePickerComponent', () => {
                 expect(getSecondsContainer().value).toBe('30');
                 expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(true);
             }));
+
+            it('should not commit when blurring empty optional seconds in readonly mode', fakeAsync(() => {
+                setupOptionalSeconds(new Date('2013-11-05 12:22:30'));
+                fixtureInstance.readonly = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                fixture.detectChanges();
+                flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                fixture.detectChanges();
+
+                const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
+                blurSecondsInput();
+                expect(dateChangeSpy).not.toHaveBeenCalled();
+                expect(getSecondsContainer().value).toBe('');
+            }));
         });
 
         it('should show custom placeholder when set placeholder', fakeAsync(() => {
