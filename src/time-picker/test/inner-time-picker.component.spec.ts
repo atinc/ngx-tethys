@@ -352,6 +352,84 @@ describe('ThyInnerTimePickerComponent', () => {
             expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(false);
         }));
 
+        describe('optional seconds focus and blur', () => {
+            beforeEach(() => {
+                spyOn(Date, 'now').and.returnValue(new Date('2024-06-01 08:09:07').getTime());
+            });
+
+            function setupOptionalSeconds(startDate: Date, prefillSeconds = false): void {
+                fixtureInstance.showMeridian = false;
+                fixtureInstance.showSeconds = true;
+                fixtureInstance.optionalSeconds = true;
+                fixtureInstance.prefillSeconds = prefillSeconds;
+                fixtureInstance.startDate = startDate;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                fixture.detectChanges();
+                flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                fixture.detectChanges();
+            }
+
+            function focusSecondsInput(): void {
+                dispatchFakeEvent(getSecondsContainer(), 'focus');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                fixture.detectChanges();
+                flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                fixture.detectChanges();
+            }
+
+            function blurSecondsInput(): void {
+                dispatchFakeEvent(getSecondsContainer(), 'blur');
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                fixture.detectChanges();
+                flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                fixture.detectChanges();
+            }
+
+            it('should fill system seconds on focus when seconds are empty and keep them after blur', fakeAsync(() => {
+                setupOptionalSeconds(new Date('2013-11-05 12:22:30'));
+                expect(getSecondsContainer().value).toBe('');
+
+                focusSecondsInput();
+                expect(getSecondsContainer().value).toBe('07');
+                expect(getHoursContainer().value).toBe('12');
+                expect(getMinutesContainer().value).toBe('22');
+                expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(true);
+
+                blurSecondsInput();
+                expect(getSecondsContainer().value).toBe('07');
+                expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(true);
+            }));
+
+            it('should keep existing seconds when focusing a prefilled seconds field', fakeAsync(() => {
+                setupOptionalSeconds(new Date('2013-11-05 12:22:30'), true);
+                expect(getSecondsContainer().value).toBe('30');
+
+                focusSecondsInput();
+                blurSecondsInput();
+
+                expect(getSecondsContainer().value).toBe('30');
+                expect(fixtureInstance.timePicker().hasSecondsValue()).toBe(true);
+            }));
+
+            it('should not commit when blurring empty optional seconds in readonly mode', fakeAsync(() => {
+                setupOptionalSeconds(new Date('2013-11-05 12:22:30'));
+                fixtureInstance.readonly = true;
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                fixture.detectChanges();
+                flush();
+                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                fixture.detectChanges();
+
+                const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
+                blurSecondsInput();
+                expect(dateChangeSpy).not.toHaveBeenCalled();
+                expect(getSecondsContainer().value).toBe('');
+            }));
+        });
+
         it('should show custom placeholder when set placeholder', fakeAsync(() => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();

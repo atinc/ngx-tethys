@@ -19,6 +19,7 @@ import {
 } from '../time-picker.utils';
 
 import { Subscription } from 'rxjs';
+import { TinyDate } from 'ngx-tethys/util';
 
 import { ThyTimePickerStore } from './inner-time-picker.store';
 
@@ -208,6 +209,45 @@ export class ThyInnerTimePicker implements ControlValueAccessor, TimePickerCompo
         }
         this.markFieldInvalid('seconds', false);
         this.writeInputValue(input, this.seconds);
+    }
+
+    focusSeconds(): void {
+        if (!this.showSeconds() || !this.optionalSeconds() || !this.isEditable()) {
+            return;
+        }
+        if ((this.seconds ?? '').trim()) {
+            return;
+        }
+
+        const previousSeconds = this.seconds;
+        const previousTouched = this.secondsTouched;
+        const previousCleared = this.secondsCleared;
+        this.seconds = padNumber(new TinyDate(undefined, this.timeZone()).getSeconds());
+        this.secondsTouched = true;
+        this.secondsCleared = false;
+        this.invalidSeconds = false;
+        if (!this.commitTime()) {
+            this.seconds = previousSeconds;
+            this.secondsTouched = previousTouched;
+            this.secondsCleared = previousCleared;
+            this._cd.markForCheck();
+            return;
+        }
+        this._cd.markForCheck();
+    }
+
+    blurSeconds(): void {
+        if (!this.showSeconds() || !this.optionalSeconds() || !this.isEditable()) {
+            return;
+        }
+        if ((this.seconds ?? '').trim()) {
+            return;
+        }
+        this.seconds = '';
+        this.secondsTouched = false;
+        this.secondsCleared = true;
+        this.commitTime();
+        this._cd.markForCheck();
     }
 
     validateFields(): boolean {
