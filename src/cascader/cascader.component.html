@@ -50,8 +50,7 @@
     [class]="menuCls"
     [style]="thyMenuStyle()"
     (mouseleave)="toggleMouseLeave($event)"
-    [animate.enter]="animateEnterClass"
-    [class.thy-cascader-loading]="!thyLoadingDone()">
+    [animate.enter]="animateEnterClass">
     @if (thyLoadingDone()) {
       @if (!isShowSearchPanel) {
         @if (columns.length > 0) {
