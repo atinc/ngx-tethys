@@ -1,3 +1,10 @@
+import { registerLocaleData } from '@angular/common';
+import localeDe from '@angular/common/locales/de';
+import localeEn from '@angular/common/locales/en';
+import localeJa from '@angular/common/locales/ja';
+import localeZh from '@angular/common/locales/zh';
+import localeZhHans from '@angular/common/locales/zh-Hans';
+import localeZhHant from '@angular/common/locales/zh-Hant';
 import { MutationObserverFactory } from '@angular/cdk/observers';
 import { DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -8,6 +15,13 @@ import { ThyIconRegistry } from 'ngx-tethys/icon';
 import { ThyTheme, ThyThemeStore } from 'ngx-tethys/core';
 import { TinyDate } from 'ngx-tethys/util';
 import { Observable, Subject } from 'rxjs';
+
+registerLocaleData(localeZh, 'zh');
+registerLocaleData(localeZhHans, 'zh-Hans');
+registerLocaleData(localeZhHant, 'zh-Hant');
+registerLocaleData(localeEn, 'en');
+registerLocaleData(localeJa, 'ja');
+registerLocaleData(localeDe, 'de');
 
 export function initializeApp() {
     const iconRegistry = inject(ThyIconRegistry);

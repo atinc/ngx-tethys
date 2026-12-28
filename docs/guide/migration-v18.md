@@ -2,6 +2,7 @@
 title: 18.x 升级指南
 path: 'migration-v18'
 order: 989
+hidden: true
 ---
 
 <alert>本文档将帮助你从 ngx-tethys 17.x 版本升级到 18.x 版本。</alert>

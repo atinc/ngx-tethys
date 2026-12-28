@@ -65,30 +65,7 @@ import { ThyUploadModule } from 'ngx-tethys/upload';
 import { ThyVoteModule } from 'ngx-tethys/vote';
 import { ThyWatermarkModule } from 'ngx-tethys/watermark';
 
-import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { RouterModule } from '@angular/router';
-import { DocgeniTemplateModule } from '@docgeni/template';
-import { EXAMPLE_MODULES } from './content/example-modules';
-import { DOCGENI_SITE_PROVIDERS } from './content/index';
-
-import { registerLocaleData } from '@angular/common';
-import localeDe from '@angular/common/locales/de';
-import localeEn from '@angular/common/locales/en';
-import localeJa from '@angular/common/locales/ja';
-import localeZh from '@angular/common/locales/zh';
-import localeZhHans from '@angular/common/locales/zh-Hans';
-import localezhHant from '@angular/common/locales/zh-Hant';
-
-registerLocaleData(localeZh, 'zh');
-registerLocaleData(localeZhHans, 'zh-Hans');
-registerLocaleData(localezhHant, 'zh-Hant');
-registerLocaleData(localeEn, 'en');
-registerLocaleData(localeJa, 'ja');
-registerLocaleData(localeDe, 'de');
-
-const TETHYS_MODULES = [
+export const TETHYS_MODULES = [
     ThyLayoutModule,
     ThyButtonModule,
     ThyBackTopModule,
@@ -158,17 +135,3 @@ const TETHYS_MODULES = [
     ThyDotModule,
     ThyWatermarkModule
 ];
-
-@NgModule({
-    declarations: [],
-    imports: [
-        BrowserModule,
-        BrowserAnimationsModule,
-        DocgeniTemplateModule,
-        RouterModule.forRoot([]),
-        ...TETHYS_MODULES,
-        ...EXAMPLE_MODULES
-    ],
-    providers: [...DOCGENI_SITE_PROVIDERS]
-})
-export class AppModule {}
