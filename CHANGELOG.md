@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [22.0.14](github.com/atinc/ngx-tethys/compare/22.0.13...22.0.14) (2026-12-28)
+
+
+### Bug Fixes
+
+* **table:** 修复 [class] 与 [class.xxx] 同名绑定导致类名被移除 #NEXUS-6997 ([#4069](/github.com/atinc/ngx-tethys/issues/4069)) ([8fa737b](github.com/atinc/ngx-tethys/commits/8fa737b35801fd8e1ade63ad11834fa04923be53)), closes [#NEXUS-6997](github.com/atinc/ngx-tethys/issues/NEXUS-6997) [#NEXUS-6997](github.com/atinc/ngx-tethys/issues/NEXUS-6997) [#NEXUS-6997](github.com/atinc/ngx-tethys/issues/NEXUS-6997)
+
 ## [22.0.13](github.com/atinc/ngx-tethys/compare/22.0.12...22.0.13) (2026-12-25)
 
 
