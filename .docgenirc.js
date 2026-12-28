@@ -4,7 +4,16 @@
 module.exports = {
     mode: 'full',
     title: 'TETHYS',
-    siteProjectName: 'site',
+    outputDir: 'dist/site',
+    build: {
+        assets: [
+            {
+                input: './node_modules/@tethys/icons',
+                output: 'assets/icons'
+            }
+        ],
+        styleIncludePaths: ['./.docgeni/public/styles']
+    },
     repoUrl: 'https://github.com/atinc/ngx-tethys',
     logoUrl: './assets/images/logo.png',
     // renderMode: 'ssr',

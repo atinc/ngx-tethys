@@ -51,6 +51,6 @@ ng add ngx-tethys
 
 开发者可以通过增加参数来完成个性化的初始化配置，例如样式或者图标引入等。
 
-点击 [快速上手](/ngx-tethys/docs/getting-started) 了解更多。
+点击 [快速上手](docs/getting-started) 了解更多。
 
 

@@ -2,7 +2,7 @@
 title: 17.x 升级指南
 path: 'migration-v17'
 order: 990
-hidden: false
+hidden: true
 ---
 
 <alert>本文档将帮助你从 ngx-tethys 和 @tethys/cdk 的 16.x 版本升级到 17.x 版本。</alert>

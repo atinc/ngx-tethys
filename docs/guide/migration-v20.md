@@ -2,6 +2,7 @@
 title: 20.x 升级指南
 path: 'migration-v20'
 order: 987
+hidden: true
 ---
 
 <alert>本文档将帮助你从 ngx-tethys 19.x 版本升级到 20.x 版本。</alert>
