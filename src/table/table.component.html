@@ -9,7 +9,12 @@
   <table
     #table
     class="table"
-    [class]="className + (thyLayoutFixed ? ' table-fixed' : '') + (draggable ? ' table-draggable' : '') + (variant === 'group' ? ' table-group' : '')"
+    [class]="
+      className +
+      (thyLayoutFixed ? ' table-fixed' : '') +
+      (draggable ? ' table-draggable' : '') +
+      (variant === 'group' ? ' table-group' : '')
+    "
     [style.min-width]="thyMinWidth">
     <colgroup>
       @for (column of columns; track $index) {
