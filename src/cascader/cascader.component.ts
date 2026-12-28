@@ -388,7 +388,18 @@ export class ThyCascader
 
     public triggerRect!: DOMRect;
 
-    public menuCls!: { [name: string]: any };
+    /**
+     * 菜单的 class，包含加载态；与 [class] 绑定同源，避免与 [class.xxx] 绑定同名互相覆盖
+     */
+    get menuCls(): { [name: string]: any } {
+        return {
+            [`${this.prefixCls}-menus`]: true,
+            [`${this.prefixCls}-menus-hidden`]: !this.menuVisible,
+            [`${this.thyMenuClassName()}`]: this.thyMenuClassName(),
+            [`w-100`]: this.columns.length === 0,
+            [`${this.prefixCls}-loading`]: !this.thyLoadingDone()
+        };
+    }
 
     public labelCls!: { [name: string]: any };
 
@@ -459,10 +470,6 @@ export class ThyCascader
 
         effect(() => {
             this.setCascaderOptions();
-        });
-
-        effect(() => {
-            this.setMenuClass();
         });
 
         effect(() => {
@@ -603,7 +610,6 @@ export class ThyCascader
 
             this.thyCascaderService.initActivatedOptions(this.menuVisible);
             this.setClassMap();
-            this.setMenuClass();
             if (this.menuVisible) {
                 this.triggerRect = this.trigger().nativeElement.getBoundingClientRect();
                 this.subscribeTriggerResize();
@@ -612,15 +618,6 @@ export class ThyCascader
             }
             this.thyExpandStatusChange.emit(menuVisible);
         }
-    }
-
-    private setMenuClass(): void {
-        this.menuCls = {
-            [`${this.prefixCls}-menus`]: true,
-            [`${this.prefixCls}-menus-hidden`]: !this.menuVisible,
-            [`${this.thyMenuClassName()}`]: this.thyMenuClassName(),
-            [`w-100`]: this.columns.length === 0
-        };
     }
 
     private setLabelClass(): void {
