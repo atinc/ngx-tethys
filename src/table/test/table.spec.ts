@@ -1551,3 +1551,141 @@ describe('ThyTable: skeleton columns', () => {
         expect(skeletonColWidths()).toEqual(['15%', '40%', '20%']);
     });
 });
+
+@Component({
+    selector: 'thy-demo-dynamic-column-table',
+    template: `
+        <thy-table [thyModel]="model" thyRowKey="id">
+            <thy-table-column thyModelKey="checked" thyType="checkbox" [thySelections]="selections"></thy-table-column>
+            <thy-table-column [thyTitle]="title" thyModelKey="name"></thy-table-column>
+        </thy-table>
+    `,
+    imports: [ThyTable, ThyTableColumnComponent]
+})
+class ThyDemoDynamicColumnTableComponent {
+    title = 'Old Title';
+    selections: string[] = [];
+    model = [{ id: '1', name: 'A', checked: false }];
+}
+
+describe('ThyTable: dynamic column inputs', () => {
+    let fixture: ComponentFixture<ThyDemoDynamicColumnTableComponent>;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [provideHttpClient(withXhr()), provideNoopAnimations()]
+        });
+        fixture = TestBed.createComponent(ThyDemoDynamicColumnTableComponent);
+        fixture.detectChanges();
+    });
+
+    it('should update header title when thyTitle changes', () => {
+        expect(fixture.nativeElement.querySelectorAll('th')[1].innerText.trim()).toBe('Old Title');
+        fixture.componentInstance.title = 'New Title';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelectorAll('th')[1].innerText.trim()).toBe('New Title');
+    });
+
+    it('should update row checkbox when thySelections changes', fakeAsync(() => {
+        const checkbox = fixture.nativeElement.querySelector('tbody input[type="checkbox"]') as HTMLInputElement;
+        expect(checkbox.checked).toBe(false);
+        fixture.componentInstance.selections = ['1'];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        expect(checkbox.checked).toBe(true);
+    }));
+});
+
+@Component({
+    selector: 'thy-demo-selections-getter-table',
+    template: `
+        <thy-table [thyModel]="model" thyRowKey="id">
+            <thy-table-column thyModelKey="checked" thyType="checkbox" [thySelections]="selectedRows"></thy-table-column>
+            <thy-table-column thyModelKey="name" thyTitle="Name"></thy-table-column>
+        </thy-table>
+    `,
+    imports: [ThyTable, ThyTableColumnComponent]
+})
+class ThyDemoSelectionsGetterTableComponent {
+    model = [
+        { id: '1', name: 'A', checked: false },
+        { id: '2', name: 'B', checked: false }
+    ];
+
+    get selectedRows() {
+        return this.model.filter(row => row.id === '1');
+    }
+}
+
+@Component({
+    selector: 'thy-demo-selections-fixed-table',
+    template: `
+        <thy-table [thyModel]="model" thyRowKey="id">
+            <thy-table-column thyModelKey="checked" thyType="checkbox" [thySelections]="selections" [thyExpand]="expand"></thy-table-column>
+            <thy-table-column thyModelKey="name" thyTitle="Name" [thyFixed]="fixed"></thy-table-column>
+        </thy-table>
+    `,
+    imports: [ThyTable, ThyTableColumnComponent]
+})
+class ThyDemoSelectionsFixedTableComponent {
+    selections = ['1'];
+    fixed: 'left' | 'right' | undefined = undefined;
+    expand = false;
+    model = [{ id: '1', name: 'A', checked: false }];
+}
+
+describe('ThyTable: selections edge cases', () => {
+    it('should not throw infinite change detection when thySelections returns a new array each CD', fakeAsync(() => {
+        TestBed.configureTestingModule({
+            providers: [provideHttpClient(withXhr()), provideNoopAnimations()]
+        });
+        const fixture = TestBed.createComponent(ThyDemoSelectionsGetterTableComponent);
+        const appRef = TestBed.inject(ApplicationRef);
+        fixture.detectChanges();
+        tick();
+        expect(() => {
+            for (let i = 0; i < 3; i++) {
+                fixture.componentRef.changeDetectorRef.markForCheck();
+                appRef.tick();
+                tick();
+            }
+        }).not.toThrow();
+        const checkbox = fixture.nativeElement.querySelector('tbody input[type="checkbox"]') as HTMLInputElement;
+        expect(checkbox.checked).toBe(true);
+    }));
+
+    it('should keep user selection when fixed or expand changes', fakeAsync(() => {
+        TestBed.configureTestingModule({
+            providers: [provideHttpClient(withXhr()), provideNoopAnimations()]
+        });
+        const fixture = TestBed.createComponent(ThyDemoSelectionsFixedTableComponent);
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        const checkbox = fixture.nativeElement.querySelector('tbody input[type="checkbox"]') as HTMLInputElement;
+        expect(checkbox.checked).toBe(true);
+
+        checkbox.click();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        expect(checkbox.checked).toBe(false);
+
+        fixture.componentInstance.fixed = 'left';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        expect(checkbox.checked).toBe(false);
+
+        fixture.componentInstance.expand = true;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        expect(checkbox.checked).toBe(false);
+    }));
+});

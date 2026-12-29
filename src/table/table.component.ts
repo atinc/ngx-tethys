@@ -42,7 +42,8 @@ import {
     contentChildren,
     effect,
     computed,
-    input
+    input,
+    untracked
 } from '@angular/core';
 
 import { IThyTableColumnParentComponent, THY_TABLE_COLUMN_PARENT_COMPONENT, ThyTableColumnComponent } from './table-column.component';
@@ -574,7 +575,19 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
                 return item.fixed === this.fixedDirection.left || item.fixed === this.fixedDirection.right;
             });
             this._initializeColumns();
-            this._initializeDataModel();
+            this.cdr.markForCheck();
+        });
+
+        effect(() => {
+            const components = this.listOfColumnComponents();
+            this.columns = [...components];
+            components.forEach(column => {
+                column.type;
+                column.model;
+            });
+            untracked(() => {
+                this._initializeDataModel();
+            });
             this.cdr.markForCheck();
         });
     }
@@ -678,6 +691,11 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
         this.model.forEach(row => {
             this._initialSelections(row, column!);
         });
+        this.cdr.markForCheck();
+    }
+
+    public markForCheck(): void {
+        this.cdr.markForCheck();
     }
 
     public isTemplateRef(ref: SafeAny) {
@@ -880,7 +898,7 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
 
     onColumnHeaderClick(event: Event, column: ThyTableColumnComponent) {
         if (column.sortable) {
-            const { sortDirection, model, sortChange } = column;
+            const { sortDirection, sortChange } = column;
             let direction;
             if (sortDirection === ThyTableSortDirection.default) {
                 direction = ThyTableSortDirection.desc;
@@ -890,7 +908,7 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
                 direction = ThyTableSortDirection.default;
             }
             column.sortDirection = direction;
-            const sortEvent = { event, key: model, direction };
+            const sortEvent = { event, key: column.model, direction };
             sortChange.emit(sortEvent);
             this.thySortChange.emit(sortEvent);
         }

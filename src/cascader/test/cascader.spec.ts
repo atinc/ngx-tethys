@@ -709,6 +709,15 @@ describe('thy-cascader', () => {
             expect(menu.classList.contains(component.columnClassName)).toBe(true);
         }));
 
+        it('should open menu when setMenuVisible is called imperatively', fakeAsync(() => {
+            expect(debugElement.query(By.css('.thy-cascader-picker-open'))).toBeFalsy();
+            component.cascader.setMenuVisible(true);
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
+            tick(100);
+            expect(debugElement.query(By.css('.thy-cascader-picker-open'))).toBeTruthy();
+        }));
+
         it('should display loading when thyLoadingDone is false', fakeAsync(() => {
             component.loadingDone = false;
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);

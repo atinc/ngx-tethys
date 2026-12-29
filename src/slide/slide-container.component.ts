@@ -8,6 +8,7 @@ import { ViewportRuler } from '@angular/cdk/overlay';
 import { PortalModule } from '@angular/cdk/portal';
 
 import {
+    ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
     ElementRef,
@@ -29,6 +30,9 @@ import { slideAbstractOverlayOptions, ThySlideConfig, ThySlideFromTypes } from '
 @Component({
     selector: 'thy-slide-container',
     template: ` <ng-template thyPortalOutlet></ng-template> `,
+    // Temporarily keep Eager so content projected through TemplatePortal refreshes with consumer state.
+    // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
+    changeDetection: ChangeDetectionStrategy.Eager,
     animations: [thySlideAnimations.slideContainer],
     host: {
         class: 'thy-slide-container',

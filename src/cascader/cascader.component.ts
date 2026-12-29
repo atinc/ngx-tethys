@@ -553,6 +553,8 @@ export class ThyCascader
         this.thyCascaderService.writeCascaderValue(value);
         if (this.thyMultiple()) {
             this.cdr.detectChanges();
+        } else {
+            this.cdr.markForCheck();
         }
     }
 
@@ -617,6 +619,7 @@ export class ThyCascader
                 this.unsubscribeTriggerResize();
             }
             this.thyExpandStatusChange.emit(menuVisible);
+            this.cdr.markForCheck();
         }
     }
 
