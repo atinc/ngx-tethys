@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [22.0.15](github.com/atinc/ngx-tethys/compare/22.0.14...22.0.15) (2026-12-29)
+
+
+### Bug Fixes
+
+* 修复 22.0.14 OnPush 兼容问题并临时恢复浮层容器 Eager ([#4071](/github.com/atinc/ngx-tethys/issues/4071)) ([3dba4fb](github.com/atinc/ngx-tethys/commits/3dba4fb3b80f76e22bf4b14bd947108f59efc470))
+
 ## [22.0.14](github.com/atinc/ngx-tethys/compare/22.0.13...22.0.14) (2026-12-28)
 
 
