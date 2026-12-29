@@ -18,7 +18,7 @@
     [style.min-width]="thyMinWidth">
     <colgroup>
       @for (column of columns; track $index) {
-        <col [width]="column.width" [style.minWidth]="hasFixed ? column.width : column.thyMinWidth()" />
+        <col [width]="column.width" [style.minWidth]="hasFixed ? column.width : column.minWidth" />
       }
     </colgroup>
 
@@ -28,12 +28,12 @@
           @for (column of columns; track $index) {
             <th
               [class]="column.headerClassName + (column.sortable ? ' thy-table-column-sortable' : '')"
-              [class.thy-table-fixed-column-left]="column.thyFixed() === fixedDirection.left"
-              [class.thy-table-fixed-column-right]="column.thyFixed() === fixedDirection.right"
+              [class.thy-table-fixed-column-left]="column.fixed === fixedDirection.left"
+              [class.thy-table-fixed-column-right]="column.fixed === fixedDirection.right"
               [style]="{ left: column.left + 'px', right: column.right + 'px' }"
               (click)="onColumnHeaderClick($event, column)">
               @if (!column.headerTemplateRef()) {
-                <span>{{ column.thyTitle() }}</span>
+                <span>{{ column.title }}</span>
               }
               @if (column.headerTemplateRef()) {
                 <ng-template
@@ -157,12 +157,12 @@
             <td
               [class]="
                 column.className +
-                (column.thyOperational() ? ' thy-operation-links' : '') +
-                (column.thySecondary() ? ' thy-table-column-secondary' : '')
+                (column.operational ? ' thy-operation-links' : '') +
+                (column.secondary ? ' thy-table-column-secondary' : '')
               "
-              [class.thy-table-checkbox-column]="column.thyType() === customType.checkbox"
-              [class.thy-table-fixed-column-left]="column.thyFixed() === fixedDirection.left"
-              [class.thy-table-fixed-column-right]="column.thyFixed() === fixedDirection.right"
+              [class.thy-table-checkbox-column]="column.type === customType.checkbox"
+              [class.thy-table-fixed-column-left]="column.fixed === fixedDirection.left"
+              [class.thy-table-fixed-column-right]="column.fixed === fixedDirection.right"
               [style]="
                 variant === 'tree' && column.expand
                   ? tdIndentComputed(level, column)
@@ -185,7 +185,7 @@
               <!--not template-->
               @if (!isTemplateRef(column.cellTemplateRef())) {
                 <!-- default -->
-                @if (column.thyModelKey() && !column.thyType()) {
+                @if (column.model && !column.type) {
                   @if (variant === 'tree' && column.expand) {
                     <thy-icon
                       class="tree-expand-icon cursor-pointer"
@@ -193,55 +193,55 @@
                       [style.visibility]="showExpand(row) ? 'visible' : 'hidden'"
                       [style.marginLeft.px]="iconIndentComputed(level)"></thy-icon>
                   }
-                  @if (getModelValue(row, column.thyModelKey()) | isValidModelValue) {
-                    {{ getModelValue(row, column.thyModelKey()) }}
+                  @if (getModelValue(row, column.model) | isValidModelValue) {
+                    {{ getModelValue(row, column.model) }}
                   } @else {
-                    @if (column.thyDefaultText()) {
+                    @if (column.defaultText) {
                       <div class="text-desc">
-                        {{ column.thyDefaultText() }}
+                        {{ column.defaultText }}
                       </div>
                     }
                   }
                   <ng-template #default>
-                    @if (column.thyDefaultText()) {
+                    @if (column.defaultText) {
                       <div class="text-desc">
-                        {{ column.thyDefaultText() }}
+                        {{ column.defaultText }}
                       </div>
                     }
                   </ng-template>
                 }
                 <!-- index -->
-                @if (column.thyType() === customType.index) {
+                @if (column.type === customType.index) {
                   {{ i + 1 }}
                 }
                 <!-- checkbox -->
-                @if (column.thyType() === customType.checkbox) {
+                @if (column.type === customType.checkbox) {
                   <input
                     type="checkbox"
                     [(ngModel)]="row[column.key]"
                     [ngModelOptions]="{ standalone: true }"
                     (ngModelChange)="onCheckboxChange(row, column)"
                     (click)="onStopPropagation($event)"
-                    [disabled]="column.thyDisabled()" />
+                    [disabled]="column.disabled" />
                 }
                 <!-- radio -->
-                @if (column.thyType() === customType.radio) {
+                @if (column.type === customType.radio) {
                   <input
                     type="radio"
                     [(ngModel)]="selectedRadioRow"
                     [ngModelOptions]="{ standalone: true }"
                     [value]="row"
-                    [disabled]="column.thyDisabled()"
+                    [disabled]="column.disabled"
                     (click)="onStopPropagation($event)"
                     (change)="onRadioSelectChange($event, row)" />
                 }
                 <!-- switch -->
-                @if (column.thyType() === customType.switch) {
+                @if (column.type === customType.switch) {
                   <thy-switch
                     [(ngModel)]="row[column.key]"
                     [ngModelOptions]="{ standalone: true }"
                     (ngModelChange)="onModelChange(row, column)"
-                    [disabled]="column.thyDisabled()"
+                    [disabled]="column.disabled"
                     (thyChange)="onSwitchChange($event, row, column)"></thy-switch>
                 }
               }
