@@ -7,6 +7,7 @@ import { FocusTrap, FocusTrapFactory } from '@angular/cdk/a11y';
 import { PortalModule } from '@angular/cdk/portal';
 
 import {
+    ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
     DOCUMENT,
@@ -39,8 +40,9 @@ import { ThyDialogHeader } from './header/dialog-header.component';
         }
         <ng-template thyPortalOutlet></ng-template>
     `,
-    // Using OnPush for dialogs caused some sync issues, e.g. custom ngModel can't to detect changes
-    // Disabled until we can track them down.
+    // Using OnPush for dialogs caused some sync issues, e.g. custom ngModel can't to detect changes.
+    // Temporarily keep Eager until template/overlay content change detection is fully tracked.
+    changeDetection: ChangeDetectionStrategy.Eager,
     animations: [thyDialogAnimations.dialogContainer],
     host: {
         class: 'thy-dialog-container',

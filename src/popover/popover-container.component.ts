@@ -7,6 +7,7 @@ import { ContentObserver } from '@angular/cdk/observers';
 import { PortalModule } from '@angular/cdk/portal';
 import {
     AfterViewInit,
+    ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
     ElementRef,
@@ -29,6 +30,8 @@ import { popoverAbstractOverlayOptions } from './popover.options';
 @Component({
     selector: 'thy-popover-container',
     templateUrl: './popover-container.component.html',
+    // Temporarily keep Eager so content projected through TemplatePortal refreshes with consumer state.
+    changeDetection: ChangeDetectionStrategy.Eager,
     animations: [scaleXMotion, scaleYMotion, scaleMotion],
     host: {
         class: 'thy-popover-container',

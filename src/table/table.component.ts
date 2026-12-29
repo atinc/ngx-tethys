@@ -678,6 +678,11 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
         this.model.forEach(row => {
             this._initialSelections(row, column!);
         });
+        this.cdr.markForCheck();
+    }
+
+    public markForCheck(): void {
+        this.cdr.markForCheck();
     }
 
     public isTemplateRef(ref: SafeAny) {

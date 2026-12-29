@@ -298,7 +298,18 @@ export class ThySelect extends TabIndexDisabledControlValueAccessorMixin impleme
 
     readonly cdkConnectedOverlay = viewChild<CdkConnectedOverlay>(CdkConnectedOverlay);
 
-    panelOpen = false;
+    private _panelOpen = false;
+
+    get panelOpen(): boolean {
+        return this._panelOpen;
+    }
+
+    set panelOpen(value: boolean) {
+        if (this._panelOpen !== value) {
+            this._panelOpen = value;
+            this.changeDetectorRef?.markForCheck();
+        }
+    }
 
     /**
      * 搜索输入变化时回调

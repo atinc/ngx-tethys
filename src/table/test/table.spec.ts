@@ -1551,3 +1551,50 @@ describe('ThyTable: skeleton columns', () => {
         expect(skeletonColWidths()).toEqual(['15%', '40%', '20%']);
     });
 });
+
+@Component({
+    selector: 'thy-demo-dynamic-column-table',
+    template: `
+        <thy-table [thyModel]="model" thyRowKey="id">
+            <thy-table-column thyModelKey="checked" thyType="checkbox" [thySelections]="selections"></thy-table-column>
+            <thy-table-column [thyTitle]="title" thyModelKey="name"></thy-table-column>
+        </thy-table>
+    `,
+    imports: [ThyTable, ThyTableColumnComponent]
+})
+class ThyDemoDynamicColumnTableComponent {
+    title = 'Old Title';
+    selections: string[] = [];
+    model = [{ id: '1', name: 'A', checked: false }];
+}
+
+describe('ThyTable: dynamic column inputs', () => {
+    let fixture: ComponentFixture<ThyDemoDynamicColumnTableComponent>;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [provideHttpClient(withXhr()), provideNoopAnimations()]
+        });
+        fixture = TestBed.createComponent(ThyDemoDynamicColumnTableComponent);
+        fixture.detectChanges();
+    });
+
+    it('should update header title when thyTitle changes', () => {
+        expect(fixture.nativeElement.querySelectorAll('th')[1].innerText.trim()).toBe('Old Title');
+        fixture.componentInstance.title = 'New Title';
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelectorAll('th')[1].innerText.trim()).toBe('New Title');
+    });
+
+    it('should update row checkbox when thySelections changes', fakeAsync(() => {
+        const checkbox = fixture.nativeElement.querySelector('tbody input[type="checkbox"]') as HTMLInputElement;
+        expect(checkbox.checked).toBe(false);
+        fixture.componentInstance.selections = ['1'];
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        expect(checkbox.checked).toBe(true);
+    }));
+});
