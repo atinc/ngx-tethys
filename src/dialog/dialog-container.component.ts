@@ -42,6 +42,7 @@ import { ThyDialogHeader } from './header/dialog-header.component';
     `,
     // Using OnPush for dialogs caused some sync issues, e.g. custom ngModel can't to detect changes.
     // Temporarily keep Eager until template/overlay content change detection is fully tracked.
+    // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
     changeDetection: ChangeDetectionStrategy.Eager,
     animations: [thyDialogAnimations.dialogContainer],
     host: {

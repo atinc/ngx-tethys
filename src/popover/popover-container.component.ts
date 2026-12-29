@@ -31,6 +31,7 @@ import { popoverAbstractOverlayOptions } from './popover.options';
     selector: 'thy-popover-container',
     templateUrl: './popover-container.component.html',
     // Temporarily keep Eager so content projected through TemplatePortal refreshes with consumer state.
+    // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
     changeDetection: ChangeDetectionStrategy.Eager,
     animations: [scaleXMotion, scaleYMotion, scaleMotion],
     host: {

@@ -571,7 +571,7 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
             const components = this.listOfColumnComponents();
             this.columns = [...components];
             this.hasFixed = !!this.columns.find(item => {
-                return item.fixed === this.fixedDirection.left || item.fixed === this.fixedDirection.right;
+                return item.thyFixed() === this.fixedDirection.left || item.thyFixed() === this.fixedDirection.right;
             });
             this._initializeColumns();
             this._initializeDataModel();
@@ -587,12 +587,12 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
     }
 
     private _initializeColumnFixedPositions() {
-        const leftFixedColumns = this.columns.filter(item => item.fixed === ThyFixedDirection.left);
+        const leftFixedColumns = this.columns.filter(item => item.thyFixed() === ThyFixedDirection.left);
         leftFixedColumns.forEach((item, index) => {
             const previous = leftFixedColumns[index - 1];
             item.left = previous ? previous.left! + parseInt(previous.width.toString(), 10) : 0;
         });
-        const rightFixedColumns = this.columns.filter(item => item.fixed === ThyFixedDirection.right).reverse();
+        const rightFixedColumns = this.columns.filter(item => item.thyFixed() === ThyFixedDirection.right).reverse();
         rightFixedColumns.forEach((item, index) => {
             const previous = rightFixedColumns[index - 1];
             item.right = previous ? previous.right! + parseInt(previous.width.toString(), 10) : 0;
@@ -610,11 +610,11 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
 
     private _initialSelections(row: object, column: ThyTableColumnComponent) {
         if (column.selections) {
-            if (column.type === 'checkbox') {
+            if (column.thyType() === 'checkbox') {
                 helpers.set(row, column.key, column.selections.includes(helpers.get(row, this.rowKey)));
                 this.onModelChange(row, column);
             }
-            if (column.type === 'radio') {
+            if (column.thyType() === 'radio') {
                 if (column.selections.includes(helpers.get(row, this.rowKey))) {
                     this.selectedRadioRow = row;
                 }
@@ -623,8 +623,8 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
     }
 
     private _initialCustomModelValue(row: object, column: ThyTableColumnComponent) {
-        if (column.type === customType.switch) {
-            helpers.set(row, column.key, get(row, column.model));
+        if (column.thyType() === customType.switch) {
+            helpers.set(row, column.key, get(row, column.thyModelKey()));
         }
     }
 
@@ -705,8 +705,8 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
     }
 
     public onModelChange(row: SafeAny, column: ThyTableColumnComponent) {
-        if (column.model) {
-            set(row, column.model, row[column.key]);
+        if (column.thyModelKey()) {
+            set(row, column.thyModelKey(), row[column.key]);
         }
     }
 
@@ -760,7 +760,7 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
             refresh: (value: SafeAny) => {
                 value = value || row;
                 setTimeout(() => {
-                    value[column.key] = get(value, column.model);
+                    value[column.key] = get(value, column.thyModelKey());
                 });
             }
         };
@@ -885,7 +885,7 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
 
     onColumnHeaderClick(event: Event, column: ThyTableColumnComponent) {
         if (column.sortable) {
-            const { sortDirection, model, sortChange } = column;
+            const { sortDirection, sortChange } = column;
             let direction;
             if (sortDirection === ThyTableSortDirection.default) {
                 direction = ThyTableSortDirection.desc;
@@ -895,7 +895,7 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
                 direction = ThyTableSortDirection.default;
             }
             column.sortDirection = direction;
-            const sortEvent = { event, key: model, direction };
+            const sortEvent = { event, key: column.thyModelKey(), direction };
             sortChange.emit(sortEvent);
             this.thySortChange.emit(sortEvent);
         }
@@ -906,15 +906,15 @@ export class ThyTable implements OnInit, OnChanges, AfterViewInit, OnDestroy, IT
         if (next) {
             if (this.wholeRowSelect) {
                 const column = this.columns.find(item => {
-                    return item.type === customType.checkbox || item.type === customType.radio;
+                    return item.thyType() === customType.checkbox || item.thyType() === customType.radio;
                 });
-                if (column && !column.disabled) {
-                    if (column.type === customType.checkbox) {
+                if (column && !column.thyDisabled()) {
+                    if (column.thyType() === customType.checkbox) {
                         row[column.key] = !row[column.key];
                         this.onModelChange(row, column);
                         this.onMultiSelectChange(event, row, column);
                     }
-                    if (column.type === customType.radio) {
+                    if (column.thyType() === customType.radio) {
                         this.selectedRadioRow = row;
                         this.onRadioSelectChange(event, row);
                     }
