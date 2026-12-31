@@ -41,11 +41,6 @@ module.exports = {
             }
         },
         {
-            title: 'GitHub',
-            path: 'https://github.com/atinc/ngx-tethys',
-            isExternal: true
-        },
-        {
             title: '更新日志',
             path: 'https://github.com/atinc/ngx-tethys/blob/master/CHANGELOG.md',
             isExternal: true,
