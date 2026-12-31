@@ -20,6 +20,10 @@ export class ThyStep {
 
     readonly content = viewChild<TemplateRef<any>>(TemplateRef);
 
+    /**
+     * 步骤条中每个步骤的 label 文本（已废弃，将在 v23 中移除），请使用 thyLabel
+     * @deprecated please use thyLabel, will be removed in v23
+     */
     readonly label = input<string>();
 
     /**
