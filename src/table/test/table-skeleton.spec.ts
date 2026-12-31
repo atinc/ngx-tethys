@@ -106,13 +106,13 @@ describe('thy-table-skeleton', () => {
         testComponent.appearance = 'bordered';
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        expect(tableSkeletonInstance.thyAppearance).toBe('bordered');
+        expect(tableSkeletonInstance.thyAppearance()).toBe('bordered');
         expect(tableElement.classList).toContain('table-bordered');
 
         testComponent.appearance = 'boxed';
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        expect(tableSkeletonInstance.thyAppearance).toBe('boxed');
+        expect(tableSkeletonInstance.thyAppearance()).toBe('boxed');
         expect(tableElement.classList).toContain('table-boxed');
     });
 
@@ -121,13 +121,13 @@ describe('thy-table-skeleton', () => {
         testComponent.theme = 'bordered';
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        expect(tableSkeletonInstance.thyTheme).toBe('bordered');
+        expect(tableSkeletonInstance.thyTheme()).toBe('bordered');
         expect(tableElement.classList).toContain('table-bordered');
 
         testComponent.theme = 'boxed';
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        expect(tableSkeletonInstance.thyTheme).toBe('boxed');
+        expect(tableSkeletonInstance.thyTheme()).toBe('boxed');
         expect(tableElement.classList).toContain('table-boxed');
     });
 
@@ -136,13 +136,13 @@ describe('thy-table-skeleton', () => {
             testComponent.size = size;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            expect(tableSkeletonInstance.thySize).toBe(size);
+            expect(tableSkeletonInstance.thySize()).toBe(size);
             expect(tableElement.classList).toContain(`table-${size}`);
         });
     });
 
     it('should has correct default columns', () => {
-        expect(tableSkeletonInstance.columns).toEqual(defaultColumns);
+        expect(tableSkeletonInstance.columns()).toEqual(defaultColumns);
     });
 
     it('should support thyRowCount', () => {
@@ -165,11 +165,11 @@ describe('thy-table-skeleton', () => {
 
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        expect(tableSkeletonInstance.columns).toEqual(testComponent.columns);
+        expect(tableSkeletonInstance.columns()).toEqual(testComponent.columns);
     });
 
     it('should support thyHeadless', fakeAsync(() => {
-        expect(tableSkeletonInstance.thyHeadless).toBe(false);
+        expect(tableSkeletonInstance.thyHeadless()).toBe(false);
         const theadElement = fixture.debugElement.query(By.css('thead'));
         expect(theadElement).toBeTruthy();
 
@@ -179,18 +179,18 @@ describe('thy-table-skeleton', () => {
         tick();
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        expect(tableSkeletonInstance.thyHeadless).toBe(true);
+        expect(tableSkeletonInstance.thyHeadless()).toBe(true);
         const theadElement2 = fixture.debugElement.query(By.css('thead'));
         expect(theadElement2).toBeFalsy();
     }));
 
     it('should support thyMinWidth', () => {
-        expect(tableSkeletonInstance.thyMinWidth).toBe('');
+        expect(tableSkeletonInstance.thyMinWidth()).toBe('');
         expect(tableElement.style.minWidth).toBeFalsy();
 
         testComponent.minWidth = 700;
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        expect(tableSkeletonInstance.thyMinWidth).toBe('700px');
+        expect(tableSkeletonInstance.thyMinWidth()).toBe('700px');
     });
 });

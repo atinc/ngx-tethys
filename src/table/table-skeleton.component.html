@@ -1,35 +1,35 @@
-<table [class]="tableClassMap" [style.min-width]="thyMinWidth">
+<table [class]="tableClassMap()" [style.min-width]="thyMinWidth()">
   <colgroup>
-    @for (column of columns; track $index) {
+    @for (column of columns(); track $index) {
       <col [width]="column.width" />
     }
   </colgroup>
-  @if (!thyHeadless) {
+  @if (!thyHeadless()) {
     <thead>
       <tr>
-        @for (column of columns; track $index) {
+        @for (column of columns(); track $index) {
           <th>
             <thy-skeleton-rectangle
               [thyRowWidth]="column?.type === columnType.checkbox ? checkboxWidth : titleWidth"
               [thyRowHeight]="titleHeight"
-              [thyBorderRadius]="thyBorderRadius"
-              [thyAnimated]="thyAnimated"
-              [thyAnimatedInterval]="thyAnimatedInterval"
-              [thyPrimaryColor]="appearance === 'bordered' || appearance === 'boxed' ? 'var(--gray-200, #eee)' : thyPrimaryColor"
-              [thySecondaryColor]="thySecondaryColor"></thy-skeleton-rectangle>
+              [thyBorderRadius]="thyBorderRadius()"
+              [thyAnimated]="thyAnimated()"
+              [thyAnimatedInterval]="thyAnimatedInterval()"
+              [thyPrimaryColor]="appearance() === 'bordered' || appearance() === 'boxed' ? 'var(--gray-200, #eee)' : thyPrimaryColor()"
+              [thySecondaryColor]="thySecondaryColor()"></thy-skeleton-rectangle>
           </th>
         }
       </tr>
     </thead>
   }
   <tbody>
-    @for (item of rowCount; track $index; let i = $index) {
+    @for (item of rowCount(); track $index; let i = $index) {
       <tr>
-        @for (column of columns; track $index) {
+        @for (column of columns(); track $index) {
           <td>
             <ng-container
               *thyViewOutlet="
-                skeletonColumnsMap[column.type] || defaultTemplate;
+                skeletonColumnsMap()[column.type] || defaultTemplate;
                 context: {
                   trIndex: i
                 }
@@ -47,12 +47,12 @@
     <thy-skeleton-rectangle
       class="mr-2 flex-shrink-0"
       [thyRowWidth]="checkboxWidth"
-      [thyRowHeight]="thyRowHeight"
-      [thyBorderRadius]="thyBorderRadius"
-      [thyAnimated]="thyAnimated"
-      [thyAnimatedInterval]="thyAnimatedInterval"
-      [thyPrimaryColor]="thyPrimaryColor"
-      [thySecondaryColor]="thySecondaryColor"></thy-skeleton-rectangle>
+      [thyRowHeight]="thyRowHeight()"
+      [thyBorderRadius]="thyBorderRadius()"
+      [thyAnimated]="thyAnimated()"
+      [thyAnimatedInterval]="thyAnimatedInterval()"
+      [thyPrimaryColor]="thyPrimaryColor()"
+      [thySecondaryColor]="thySecondaryColor()"></thy-skeleton-rectangle>
 
     <ng-container
       *thyViewOutlet="
@@ -67,12 +67,12 @@
 <ng-template #checkboxTemplate>
   <thy-skeleton-rectangle
     [thyRowWidth]="checkboxWidth"
-    [thyRowHeight]="thyRowHeight"
-    [thyBorderRadius]="thyBorderRadius"
-    [thyAnimated]="thyAnimated"
-    [thyAnimatedInterval]="thyAnimatedInterval"
-    [thyPrimaryColor]="thyPrimaryColor"
-    [thySecondaryColor]="thySecondaryColor"></thy-skeleton-rectangle>
+    [thyRowHeight]="thyRowHeight()"
+    [thyBorderRadius]="thyBorderRadius()"
+    [thyAnimated]="thyAnimated()"
+    [thyAnimatedInterval]="thyAnimatedInterval()"
+    [thyPrimaryColor]="thyPrimaryColor()"
+    [thySecondaryColor]="thySecondaryColor()"></thy-skeleton-rectangle>
 </ng-template>
 
 <ng-template #memberTemplate>
@@ -80,10 +80,10 @@
     <thy-skeleton-circle
       class="mr-2 flex-shrink-0"
       [thySize]="avatarSize"
-      [thyAnimated]="thyAnimated"
-      [thyAnimatedInterval]="thyAnimatedInterval"
-      [thyPrimaryColor]="thyPrimaryColor"
-      [thySecondaryColor]="thySecondaryColor"></thy-skeleton-circle>
+      [thyAnimated]="thyAnimated()"
+      [thyAnimatedInterval]="thyAnimatedInterval()"
+      [thyPrimaryColor]="thyPrimaryColor()"
+      [thySecondaryColor]="thySecondaryColor()"></thy-skeleton-circle>
 
     <ng-container *thyViewOutlet="defaultTemplate"></ng-container>
   </div>
@@ -92,10 +92,10 @@
 <ng-template #defaultTemplate let-rowWidth="rowWidth">
   <thy-skeleton-rectangle
     [thyRowWidth]="rowWidth"
-    [thyRowHeight]="thyRowHeight"
-    [thyBorderRadius]="thyBorderRadius"
-    [thyAnimated]="thyAnimated"
-    [thyAnimatedInterval]="thyAnimatedInterval"
-    [thyPrimaryColor]="thyPrimaryColor"
-    [thySecondaryColor]="thySecondaryColor"></thy-skeleton-rectangle>
+    [thyRowHeight]="thyRowHeight()"
+    [thyBorderRadius]="thyBorderRadius()"
+    [thyAnimated]="thyAnimated()"
+    [thyAnimatedInterval]="thyAnimatedInterval()"
+    [thyPrimaryColor]="thyPrimaryColor()"
+    [thySecondaryColor]="thySecondaryColor()"></thy-skeleton-rectangle>
 </ng-template>
