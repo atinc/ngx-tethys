@@ -14,5 +14,5 @@
     "strictMetadataEmit": true,
     "enableResourceInlining": true
   },
-  "exclude": ["test.ts", "**/*.spec.ts"]
+  "exclude": ["test.ts", "test-setup.ts", "vitest.config.ts", "**/*.spec.ts"]
 }
