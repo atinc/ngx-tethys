@@ -17,7 +17,7 @@ module.exports = {
     },
     repoUrl: 'https://github.com/atinc/ngx-tethys',
     logoUrl: './assets/images/logo.png',
-    // renderMode: 'ssr',
+    renderMode: 'ssg',
     navs: [
         null,
         {
@@ -51,7 +51,7 @@ module.exports = {
             }
         }
     ],
-    libs: [
+    lib: [
         {
             name: 'ngx-tethys',
             abbrName: 'thy',
