@@ -47,7 +47,11 @@ import { ThyFormControlAppearance } from 'ngx-tethys/core';
     imports: [FormsModule, ThyOptionModule, ThyInputModule, ThyAutocompleteModule]
 })
 class BasicSelectComponent {
-    openedSpy = jasmine.createSpy('opened event spy callback');
+    openedSpy = vi.fn().mockName('opened event spy callback');
+
+    value = '';
+
+    placeholder = '';
 
     autoActiveFirstOption!: boolean;
 
@@ -90,7 +94,10 @@ class BasicSelectComponent {
 class AppearanceAutocompleteComponent {
     appearance: ThyFormControlAppearance | undefined = 'outline';
 
-    foods: { value: string; viewValue: string }[] = [
+    foods: {
+        value: string;
+        viewValue: string;
+    }[] = [
         { value: 'steak-0', viewValue: 'Steak' },
         { value: 'pizza-1', viewValue: 'Pizza' }
     ];
@@ -119,7 +126,10 @@ class InputSearchSelectComponent {
 
     isFocusOpen = true;
 
-    foods: { value: string; viewValue: string }[] = [
+    foods: {
+        value: string;
+        viewValue: string;
+    }[] = [
         { value: 'steak-0', viewValue: 'Steak' },
         { value: 'pizza-1', viewValue: 'Pizza' }
     ];
@@ -214,14 +224,16 @@ describe('ThyAutocomplete', () => {
                 fixture.detectChanges();
                 tick(500);
 
-                const keydownSpy = spyOn(fixture.componentInstance.autocompleteDirective(), 'onKeydown');
+                const keydownSpy = vi.spyOn(fixture.componentInstance.autocompleteDirective(), 'onKeydown').mockReturnValue(undefined);
                 dispatchKeyboardEvent(trigger, 'keydown', keycodes.DOWN_ARROW);
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 tick(500);
                 expect(keydownSpy).toHaveBeenCalled();
 
-                const clickOutsideSpy = spyOn<any>(fixture.componentInstance.autocompleteDirective(), 'setValueAndClose');
+                const clickOutsideSpy = vi
+                    .spyOn(fixture.componentInstance.autocompleteDirective() as any, 'setValueAndClose')
+                    .mockReturnValue(undefined);
                 dispatchFakeEvent(document, 'click', false);
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
@@ -251,8 +263,10 @@ describe('ThyAutocomplete', () => {
                 const newActiveItem = autocompleteDirective.thyAutocomplete()?.keyManager?.activeItem;
                 expect(newActiveItem?.thyLabelText()).toContain('Steak');
 
-                const selectViaInteractionSpy = spyOn<any>(autocompleteDirective.activeOption(), 'selectViaInteraction');
-                const resetActiveItemSpy = spyOn<any>(autocompleteDirective, 'resetActiveItem');
+                const selectViaInteractionSpy = vi
+                    .spyOn(autocompleteDirective.activeOption(), 'selectViaInteraction')
+                    .mockReturnValue(undefined);
+                const resetActiveItemSpy = vi.spyOn(autocompleteDirective as any, 'resetActiveItem').mockReturnValue(undefined);
                 dispatchKeyboardEvent(trigger, 'keydown', keycodes.ENTER);
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
@@ -285,7 +299,7 @@ describe('ThyAutocomplete', () => {
             }));
 
             it('should openPanel be called when keydown DOWN_ARROW not focusin', fakeAsync(() => {
-                const openPanelSpy = spyOn(fixture.componentInstance.autocompleteDirective(), 'openPanel');
+                const openPanelSpy = vi.spyOn(fixture.componentInstance.autocompleteDirective(), 'openPanel').mockReturnValue(undefined);
                 dispatchKeyboardEvent(trigger, 'keydown', keycodes.DOWN_ARROW);
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
@@ -300,7 +314,9 @@ describe('ThyAutocomplete', () => {
                 tick(500);
                 expect(fixture.componentInstance.autocompleteDirective().panelOpened).toBe(true);
 
-                const resetActiveItemSpy = spyOn<any>(fixture.componentInstance.autocompleteDirective(), 'resetActiveItem');
+                const resetActiveItemSpy = vi
+                    .spyOn(fixture.componentInstance.autocompleteDirective() as any, 'resetActiveItem')
+                    .mockReturnValue(undefined);
                 dispatchKeyboardEvent(trigger, 'keydown', keycodes.ESCAPE);
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
@@ -342,7 +358,7 @@ describe('ThyAutocomplete', () => {
             }));
 
             it('should emit closed event when the panel close', fakeAsync(() => {
-                const closedSpy = jasmine.createSpy('closed event spy callback');
+                const closedSpy = vi.fn().mockName('closed event spy callback');
                 fixture.componentInstance.autocomplete().thyClosed.subscribe(() => {
                     closedSpy();
                 });

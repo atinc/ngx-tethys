@@ -18,7 +18,7 @@ import { provideAnimations } from '@angular/platform-browser/animations';
     `,
     imports: [ThySegmentModule]
 })
-class TestSegmentBasicComponent {
+export class TestSegmentBasicComponent {
     selectedChange(event: ThySegmentEvent): void {}
 }
 
@@ -335,7 +335,7 @@ describe('segment', () => {
         });
 
         it('should disable segment successfully', () => {
-            const spy = spyOn(testInstance, 'selectedChange');
+            const spy = vi.spyOn(testInstance, 'selectedChange').mockReturnValue(undefined);
             testInstance.disabledAll = true;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -348,7 +348,7 @@ describe('segment', () => {
         });
 
         it('should disable segment item successfully', () => {
-            const spy = spyOn(testInstance, 'selectedChange');
+            const spy = vi.spyOn(testInstance, 'selectedChange').mockReturnValue(undefined);
             testInstance.disableItem = true;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -419,7 +419,7 @@ describe('segment', () => {
         }));
 
         it('should change selected value manually', fakeAsync(() => {
-            const spy = spyOn(fixture.componentInstance, 'selectedChange');
+            const spy = vi.spyOn(fixture.componentInstance, 'selectedChange').mockReturnValue(undefined);
             fixture.componentInstance.setSelectedItem(1);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -428,7 +428,7 @@ describe('segment', () => {
         }));
 
         it('should not change selected value manually when some segment item', () => {
-            const spy = spyOn(fixture.componentInstance, 'selectedChange');
+            const spy = vi.spyOn(fixture.componentInstance, 'selectedChange').mockReturnValue(undefined);
             fixture.componentInstance.setSelectedItem(2);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -436,7 +436,7 @@ describe('segment', () => {
         });
 
         it('should not change selected value manually when index less than zero', () => {
-            const spy = spyOn(fixture.componentInstance, 'selectedChange');
+            const spy = vi.spyOn(fixture.componentInstance, 'selectedChange').mockReturnValue(undefined);
             fixture.componentInstance.setSelectedItem(-1);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -444,7 +444,7 @@ describe('segment', () => {
         });
 
         it('should change active index when options is changed', async () => {
-            const spy = spyOn(fixture.componentInstance, 'selectedChange');
+            const spy = vi.spyOn(fixture.componentInstance, 'selectedChange').mockReturnValue(undefined);
             segmentedDebugElement.componentInstance.newActiveIndex = 3;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();

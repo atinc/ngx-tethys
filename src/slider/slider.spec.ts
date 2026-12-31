@@ -44,7 +44,7 @@ class ThyTestSliderComponent {
     type = '';
     color = '';
     size = 'sm';
-    spy = jasmine.createSpy('after change');
+    spy = vi.fn().mockName('after change');
     afterChange(result: { value: number }) {
         this.spy(result);
     }
@@ -194,7 +194,7 @@ describe('ThyTestSliderComponent', () => {
             expect(slider.getAttribute('tabindex')).toBe('-1');
         }));
 
-        it('slider should be vertical when thyVertical is true', () => {
+        it('slider should be vertical when thyVertical is true', fakeAsync(() => {
             fixtureInstance.vertical = true;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -210,7 +210,7 @@ describe('ThyTestSliderComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(fixtureInstance.value).toBe(fixtureInstance.max);
-        });
+        }));
 
         it('slider should be warning color when thyType is warning', () => {
             const type = 'warning';

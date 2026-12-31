@@ -82,51 +82,51 @@ describe('is', () => {
 
     it('should get correct value for isNumber', () => {
         [1, -10, 0, NaN].forEach(value => {
-            expect(isNumber(value)).toBeTruthy(`${value} is not number`);
+            expect(isNumber(value), `${value} is not number`).toBeTruthy();
         });
 
         ['0', '', undefined, null].forEach(value => {
-            expect(isNumber(value)).toBeFalsy(`${value} is number`);
+            expect(isNumber(value), `${value} is number`).toBeFalsy();
         });
     });
 
     it('should get correct value for isObject', () => {
         [{}, { name: 1 }, new Object()].forEach(value => {
-            expect(isObject(value)).toBeTruthy(`${value} is not object`);
+            expect(isObject(value), `${value} is not object`).toBeTruthy();
         });
 
         [1, 'xxx', false, true, undefined, null, NaN].forEach(value => {
-            expect(isObject(value)).toBeFalsy(`${value} is object`);
+            expect(isObject(value), `${value} is object`).toBeFalsy();
         });
     });
 
     it('should get correct value for isDate', () => {
         [new Date(), new Date('2020-10-24')].forEach(value => {
-            expect(isDate(value)).toBeTruthy(`${value} is not date`);
+            expect(isDate(value), `${value} is not date`).toBeTruthy();
         });
 
         [1, 'xxx', false, true, undefined, null, NaN].forEach(value => {
-            expect(isDate(value)).toBeFalsy(`${value} is date`);
+            expect(isDate(value), `${value} is date`).toBeFalsy();
         });
     });
 
     it('should get correct value for isBoolean', () => {
         [true, false].forEach(value => {
-            expect(isBoolean(value)).toBeTruthy(`${value} is not boolean`);
+            expect(isBoolean(value), `${value} is not boolean`).toBeTruthy();
         });
 
         [1, 'xxx', undefined, null, NaN, {}].forEach(value => {
-            expect(isBoolean(value)).toBeFalsy(`${value} is boolean`);
+            expect(isBoolean(value), `${value} is boolean`).toBeFalsy();
         });
     });
 
     it('should get correct value for isHTMLElement', () => {
         [document.createElement('div')].forEach(value => {
-            expect(isHTMLElement(value)).toBeTruthy(`${value} is not element`);
+            expect(isHTMLElement(value), `${value} is not element`).toBeTruthy();
         });
 
         [1, 'xxx', undefined, null, NaN, {}].forEach(value => {
-            expect(isHTMLElement(value)).toBeFalsy(`${value} is element`);
+            expect(isHTMLElement(value), `${value} is element`).toBeFalsy();
         });
     });
 
@@ -147,7 +147,7 @@ describe('is', () => {
             createInputElement('number'),
             new ElementRef(childContentEditableElement)
         ].forEach(value => {
-            expect(isFormElement<HTMLElement>(value)).toBeTruthy(`${value} is not form element`);
+            expect(isFormElement<HTMLElement>(value), `${value} is not form element`).toBeTruthy();
         });
         [
             document.createElement('div'),
@@ -157,7 +157,7 @@ describe('is', () => {
             createInputElement('radio'),
             createInputElement('file')
         ].forEach(value => {
-            expect(isFormElement<HTMLElement>(value)).toBeFalsy(`${value} is not form element`);
+            expect(isFormElement<HTMLElement>(value), `${value} is not form element`).toBeFalsy();
         });
     });
 
@@ -173,26 +173,26 @@ describe('is', () => {
         }
 
         [new MyTemplateRef()].forEach(value => {
-            expect(isTemplateRef(value)).toBeTruthy(`${value} is not TemplateRef`);
+            expect(isTemplateRef(value), `${value} is not TemplateRef`).toBeTruthy();
         });
 
         [1, 'xxx', undefined, null, NaN, {}].forEach(value => {
-            expect(isTemplateRef(value)).toBeFalsy(`${value} is TemplateRef`);
+            expect(isTemplateRef(value), `${value} is TemplateRef`).toBeFalsy();
         });
     });
 
     it('should get correct value for isElementRef', () => {
         [new ElementRef(null)].forEach(value => {
-            expect(isElementRef(value)).toBeTruthy(`${value} is not ElementRef`);
+            expect(isElementRef(value), `${value} is not ElementRef`).toBeTruthy();
         });
 
         [1, 'xxx', undefined, null, NaN, {}].forEach(value => {
-            expect(isElementRef(value)).toBeFalsy(`${value} is ElementRef`);
+            expect(isElementRef(value), `${value} is ElementRef`).toBeFalsy();
         });
     });
 
     it('should get correct value for isMacPlatform', () => {
-        spyOnProperty(window.navigator, 'userAgent').and.returnValue(
+        vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(
             'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/11.1.2 Safari/605.1.15'
         );
         expect(isMacPlatform()).toBeTruthy();

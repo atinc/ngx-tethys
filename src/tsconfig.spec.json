@@ -2,7 +2,9 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "outDir": "../out-tsc/spec",
-    "types": ["jasmine", "node", "ng-dev-mode"],
+    "isolatedModules": true,
+    "typeRoots": ["../node_modules/@types", "../node_modules", "../typings"],
+    "types": ["vitest/globals", "node", "ng-dev-mode"],
     "paths": {
       "ngx-tethys": ["./public-api"],
       "ngx-tethys/*": ["./*"],
@@ -10,7 +12,10 @@
     },
     "strict": false
   },
-  "files": ["test.ts", "polyfills.ts"],
+  "files": ["test-setup.ts", "polyfills.ts"],
   "include": ["**/*.ts", "**/*.d.ts"],
-  "angularCompilerOptions": {}
+  "exclude": ["**/examples/**"],
+  "angularCompilerOptions": {
+    "strictTemplates": false
+  }
 }

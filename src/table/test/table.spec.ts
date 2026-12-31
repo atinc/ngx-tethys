@@ -84,7 +84,8 @@ import { SafeAny } from 'ngx-tethys/types';
     imports: [ThyTable, ThyTableColumnComponent]
 })
 class ThyDemoDefaultTableComponent {
-    @ViewChild('table') table: ThyTable;
+    @ViewChild('table')
+    table: ThyTable;
 
     isCheckbox = true;
 
@@ -175,35 +176,36 @@ class ThyDemoDefaultTableComponent {
     tableHeaderFixed = false;
     tableHeight!: number | string;
 
-    @ViewChild('total', { static: true }) totalTemplate: TemplateRef<any>;
+    @ViewChild('total', { static: true })
+    totalTemplate: TemplateRef<any>;
 
     onRowClick(event: any) {
         return 'onRowClick is ok';
     }
 
-    onMultiSelectChange() {
+    onMultiSelectChange(_event?: unknown) {
         return 'onMultiSelectChange is ok';
     }
 
-    onRadioSelectChange() {}
+    onRadioSelectChange(_event?: unknown) {}
 
-    onPageChange() {
+    onPageChange(_event?: unknown) {
         return 'onPageChange is ok';
     }
 
-    onPageIndexChange() {}
+    onPageIndexChange(_event?: unknown) {}
 
-    onPageSizeChange() {}
+    onPageSizeChange(_event?: unknown) {}
 
-    onSwitchChange() {
+    onSwitchChange(_event?: unknown) {
         return 'onSwitchChange is ok';
     }
 
-    onRowContextMenu() {
+    onRowContextMenu(_event?: unknown) {
         return 'onRowContextMenu is ok';
     }
 
-    onDraggableChange() {}
+    onDraggableChange(_event?: unknown) {}
 }
 
 describe('ThyTable: basic', () => {
@@ -546,7 +548,7 @@ describe('ThyTable: basic', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
-        const rowClickSpy = spyOn(testComponent, 'onRowClick');
+        const rowClickSpy = vi.spyOn(testComponent, 'onRowClick').mockReturnValue(undefined);
         const event = dispatchFakeEvent(rows[1], 'click', true);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
@@ -563,7 +565,7 @@ describe('ThyTable: basic', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
-        const multiSelectSpy = spyOn(testComponent, 'onMultiSelectChange');
+        const multiSelectSpy = vi.spyOn(testComponent, 'onMultiSelectChange').mockReturnValue(undefined);
         const event = dispatchFakeEvent(rows[1], 'click', true);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
@@ -580,7 +582,7 @@ describe('ThyTable: basic', () => {
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         const column = rows[1].querySelector('input');
-        const multiSelectSpy = spyOn(testComponent, 'onMultiSelectChange');
+        const multiSelectSpy = vi.spyOn(testComponent, 'onMultiSelectChange').mockReturnValue(undefined);
         column.click();
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
@@ -596,7 +598,7 @@ describe('ThyTable: basic', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
-        const multiSelectSpy = spyOn(testComponent, 'onRadioSelectChange');
+        const multiSelectSpy = vi.spyOn(testComponent, 'onRadioSelectChange').mockReturnValue(undefined);
         const event = dispatchFakeEvent(rows[1], 'click', true);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
@@ -610,7 +612,7 @@ describe('ThyTable: basic', () => {
     it('should call onPageChange when call table onPageChange', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        const pageChangeSpy = spyOn(testComponent, 'onPageChange');
+        const pageChangeSpy = vi.spyOn(testComponent, 'onPageChange').mockReturnValue(undefined);
         const event = {
             itemsPerPage: 10,
             page: 1
@@ -623,7 +625,7 @@ describe('ThyTable: basic', () => {
     it('should call onPageIndexChange when call table onPageIndexChange', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        const pageIndexChangeSpy = spyOn(testComponent, 'onPageIndexChange');
+        const pageIndexChangeSpy = vi.spyOn(testComponent, 'onPageIndexChange').mockReturnValue(undefined);
         const event = 1;
         testComponent.table.onPageIndexChange(event);
         expect(pageIndexChangeSpy).toHaveBeenCalled();
@@ -645,7 +647,7 @@ describe('ThyTable: basic', () => {
     it('should call onPageSizeChange when call table onPageSizeChange', fakeAsync(() => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        const pageSizeChangeSpy = spyOn(testComponent, 'onPageSizeChange');
+        const pageSizeChangeSpy = vi.spyOn(testComponent, 'onPageSizeChange').mockReturnValue(undefined);
         const paginationElement = tableComponent.nativeElement.querySelector('thy-select .form-control-custom');
         paginationElement.click();
         flush();
@@ -672,7 +674,7 @@ describe('ThyTable: basic', () => {
         fixture.detectChanges();
         const switchComponent: DebugElement = (tableComponent as DebugElement).query(By.directive(ThySwitch));
         rows = tableComponent.nativeElement.querySelectorAll('tr');
-        const switchChangeSpy = spyOn(testComponent, 'onSwitchChange');
+        const switchChangeSpy = vi.spyOn(testComponent, 'onSwitchChange').mockReturnValue(undefined);
         (switchComponent.componentInstance as ThySwitch).toggle({} as Event);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
@@ -685,7 +687,7 @@ describe('ThyTable: basic', () => {
     it('should call thyOnRowContextMenu when contextmenu', fakeAsync(() => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        const contextmenuSpy = spyOn(testComponent, 'onRowContextMenu');
+        const contextmenuSpy = vi.spyOn(testComponent, 'onRowContextMenu').mockReturnValue(undefined);
         rows = tableComponent.nativeElement.querySelectorAll('tr');
         const event = dispatchFakeEvent(rows[1], 'contextmenu');
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -702,7 +704,7 @@ describe('ThyTable: basic', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
-        const spy = spyOn(testComponent, 'onDraggableChange');
+        const spy = vi.spyOn(testComponent, 'onDraggableChange').mockReturnValue(undefined);
 
         dispatchMouseEvent(rows[1], 'mousedown', 0, 50);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -809,7 +811,10 @@ describe('ThyTable: basic', () => {
     imports: [ThyTableModule]
 })
 class ThyDemoGroupTableComponent {
-    @ViewChild('table') innerTable: ThyTable;
+    @ViewChild('table')
+    innerTable: ThyTable;
+
+    selections: SafeAny[] = [];
 
     groups = [
         {
@@ -987,7 +992,7 @@ describe('ThyTable: group', () => {
         fixture.detectChanges();
         expect(tableComponent.componentInstance.groups[0].expand).toBe(true);
 
-        const buildGroupsSpy = spyOn(tableComponent.componentInstance, 'buildGroups');
+        const buildGroupsSpy = vi.spyOn(tableComponent.componentInstance, 'buildGroups').mockReturnValue(undefined);
         testComponent.groups = [
             ...testComponent.groups,
             {
@@ -1019,10 +1024,10 @@ describe('ThyTable: group', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const appRef = TestBed.inject(ApplicationRef);
-        spyOn(appRef, 'tick');
+        vi.spyOn(appRef, 'tick').mockReturnValue(undefined);
         const items = fixture.nativeElement.querySelectorAll('.thy-sortable-item');
         const event = new PointerEvent('pointerdown');
-        spyOn(event, 'stopPropagation');
+        vi.spyOn(event, 'stopPropagation').mockReturnValue(undefined);
         items[0].dispatchEvent(event);
         expect(appRef.tick).not.toHaveBeenCalled();
         expect(event.stopPropagation).toHaveBeenCalled();
@@ -1040,7 +1045,7 @@ describe('ThyTable: group', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
-        const spy = spyOn(testComponent, 'thyOnDraggableChange');
+        const spy = vi.spyOn(testComponent, 'thyOnDraggableChange').mockReturnValue(undefined);
 
         dispatchMouseEvent(rows[1], 'mousedown', 0, 50);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -1066,7 +1071,7 @@ describe('ThyTable: group', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         rows = tableComponent.nativeElement.querySelectorAll('tr');
-        const spy = spyOn(testComponent, 'thyOnDraggableChange');
+        const spy = vi.spyOn(testComponent, 'thyOnDraggableChange').mockReturnValue(undefined);
         const offset = {
             top: rows[4].offsetTop,
             left: rows[4].offsetLeft
@@ -1110,14 +1115,14 @@ describe('ThyTable: group', () => {
             [thyRowClassName]="tableRowClassName"
             [thyLoadingDone]="isLoadingDone"
             [thyHeadless]="!isShowHeader"
-            (thyOnRowClick)="onRowClick($event, row)"
-            (thyOnMultiSelectChange)="onMultiSelectChange($event, row)"
+            (thyOnRowClick)="onRowClick($event)"
+            (thyOnMultiSelectChange)="onMultiSelectChange($event)"
             [thyPageIndex]="pagination.index"
             [thyPageSize]="pagination.size"
             [thyPageTotal]="pagination.total"
             (thyOnPageChange)="onPageChange($event)"
             (thyOnSwitchChange)="onSwitchChange($event)"
-            (thyOnRowContextMenu)="onContextMenu($event)">
+            (thyOnRowContextMenu)="onRowContextMenu($event)">
             <ng-template #group let-group>{{ group.id }}</ng-template>
             <thy-table-column thyModelKey="selected" thyType="checkbox" [thySelections]="selections">
                 <ng-template #header>
@@ -1149,6 +1154,8 @@ describe('ThyTable: group', () => {
 class ThyDemoEmptyTableComponent {
     model: object[] = [];
 
+    groups: SafeAny[] = [];
+
     pagination = {
         index: 1,
         size: 3,
@@ -1168,21 +1175,22 @@ class ThyDemoEmptyTableComponent {
 
     variant = 'list';
 
-    @ViewChild('total', { static: true }) totalTemplate: TemplateRef<any>;
+    @ViewChild('total', { static: true })
+    totalTemplate: TemplateRef<any>;
 
-    onRowClick() {
+    onRowClick(_event?: unknown) {
         return 'onRowClick is ok';
     }
-    onMultiSelectChange() {
+    onMultiSelectChange(_event?: unknown) {
         return 'onMultiSelectChange is ok';
     }
-    onPageChange() {
+    onPageChange(_event?: unknown) {
         return 'onPageChange is ok';
     }
-    onSwitchChange() {
+    onSwitchChange(_event?: unknown) {
         return 'onSwitchChange is ok';
     }
-    onRowContextMenu() {
+    onRowContextMenu(_event?: unknown) {
         return 'onRowContextMenu is ok';
     }
 }
@@ -1233,6 +1241,10 @@ describe('ThyTable: empty', () => {
     imports: [ThyTableModule]
 })
 class ThyDemoFixedTableComponent {
+    data = [
+        { id: 1, name: 'Peter', age: 25, job: 'Engineer', address: 'Beijing' },
+        { id: 2, name: 'James', age: 26, job: 'Designer', address: 'Xian' }
+    ];
     fixedLeft = 'left';
     fixedRight = '';
 }
@@ -1306,7 +1318,7 @@ class ThyDemoSortTableComponent {
         { id: 5, name: 'Jill', age: 22, job: 'DevOps', address: 'Hangzhou' }
     ];
     sortable = false;
-    onThyTableColumnSortChange() {}
+    onThyTableColumnSortChange(_event?: unknown) {}
 }
 
 describe('ThyTable: sort', () => {
@@ -1357,22 +1369,22 @@ describe('ThyTable: sort', () => {
         testComponent.sortable = true;
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        const sortChangeSpy = spyOn(testComponent, 'onThyTableColumnSortChange');
+        const sortChangeSpy = vi.spyOn(testComponent, 'onThyTableColumnSortChange').mockReturnValue(undefined);
         expect(sortChangeSpy).toHaveBeenCalledTimes(0);
         const sortableColumnHeader = tableComponent.query(By.css('.thy-table-column-sortable'));
         sortableColumnHeader.nativeElement.dispatchEvent(createFakeEvent('click'));
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
-        const args = sortChangeSpy.calls.allArgs()[0][0];
+        const args = (vi.mocked(sortChangeSpy).mock.calls[0] as any[])[0];
         expect(args.direction).toEqual(ThyTableSortDirection.desc);
 
         sortableColumnHeader.nativeElement.dispatchEvent(createFakeEvent('click'));
-        const args2 = sortChangeSpy.calls.allArgs()[1][0];
+        const args2 = (vi.mocked(sortChangeSpy).mock.calls[1] as any[])[0];
         expect(args2.direction).toEqual(ThyTableSortDirection.asc);
 
         sortableColumnHeader.nativeElement.dispatchEvent(createFakeEvent('click'));
-        const args3 = sortChangeSpy.calls.allArgs()[2][0];
+        const args3 = (vi.mocked(sortChangeSpy).mock.calls[2] as any[])[0];
         expect(args3.direction).toEqual(ThyTableSortDirection.default);
     });
 });
@@ -1392,7 +1404,11 @@ class ThyDemoRowTrackingTableComponent {
 
     groups = [{ id: 'g1', expand: true }];
 
-    model: { id?: number; group_id: string; name: string }[] = [
+    model: {
+        id?: number;
+        group_id: string;
+        name: string;
+    }[] = [
         { id: 1, group_id: 'g1', name: 'A' },
         { id: 2, group_id: 'g1', name: 'B' },
         { id: 3, group_id: 'g1', name: 'C' },
@@ -1443,7 +1459,7 @@ describe('ThyTable: row tracking', () => {
     });
 
     it('should fall back to index when rows have no thyRowKey value', () => {
-        const warnSpy = spyOn(console, 'warn');
+        const warnSpy = vi.spyOn(console, 'warn').mockReturnValue(undefined);
         testComponent.model = testComponent.model.map(({ id, ...row }) => row);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
@@ -1452,7 +1468,7 @@ describe('ThyTable: row tracking', () => {
         fixture.detectChanges();
 
         expect(getRows().map(getText)).toEqual(['D', 'C', 'B', 'A']);
-        expect(warnSpy.calls.allArgs().some(args => String(args[0]).includes('NG0955'))).toBe(false);
+        expect(vi.mocked(warnSpy).mock.calls.some(args => String(args[0]).includes('NG0955'))).toBe(false);
     });
 
     it('should not duplicate group children when only thyModel changes', () => {

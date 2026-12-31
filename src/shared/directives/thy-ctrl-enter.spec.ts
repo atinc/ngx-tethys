@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { dispatchKeyboardEvent } from 'ngx-tethys/testing';
 import { ENTER } from 'ngx-tethys/util';
 import { Component, ElementRef, viewChild, ChangeDetectorRef } from '@angular/core';
@@ -18,7 +19,7 @@ class ThyCtrlEnterTestComponent {
 describe('ThyCtrlEnterDirective', () => {
     let fixture!: ComponentFixture<ThyCtrlEnterTestComponent>;
     let testComponent!: ThyCtrlEnterTestComponent;
-    let enterSpy!: jasmine.Spy;
+    let enterSpy!: Mock;
 
     beforeEach(waitForAsync(() => {
         TestBed.configureTestingModule({});
@@ -30,7 +31,7 @@ describe('ThyCtrlEnterDirective', () => {
         testComponent = fixture.componentInstance;
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        enterSpy = spyOn(testComponent, 'ok');
+        enterSpy = vi.spyOn(testComponent, 'ok').mockReturnValue(undefined);
     });
 
     it('should call thyCtrlEnter when enter', () => {

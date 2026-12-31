@@ -48,7 +48,7 @@ describe('thy-actions', () => {
             if (index === actions.length - 1) {
                 expect(action.style.marginRight).toEqual('');
             } else {
-                expect(action.style.marginRight).toEqual(marginRight, message);
+                expect(action.style.marginRight, message).toEqual(marginRight);
             }
         });
     }

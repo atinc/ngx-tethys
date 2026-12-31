@@ -205,10 +205,7 @@ describe('form basic directive', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(formElement.classList.contains('thy-form')).toBe(true);
-            expect(formElement.classList.contains(`thy-form-${layout}`)).toBe(
-                true,
-                `layout is ${layout}, classList is ${formElement.classList}`
-            );
+            expect(formElement.classList.contains(`thy-form-${layout}`), `layout is ${layout}, classList is ${formElement.classList}`).toBe(true);
         });
     });
 });
@@ -424,7 +421,7 @@ describe('form validate', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
-        const formSubmitSpy = spyOn(testComponent, 'submit');
+        const formSubmitSpy = vi.spyOn(testComponent, 'submit').mockReturnValue(undefined);
         expect(formSubmitDebugElement).toBeTruthy();
         expect(formSubmitSpy).not.toHaveBeenCalled();
         dispatchFakeEvent(formSubmitDebugElement.nativeElement, 'click');
@@ -562,14 +559,14 @@ describe('form validate', () => {
         }));
 
         it('should submit success when keydown is enter', fakeAsync(() => {
-            const formSubmitSpy = spyOn(testComponent, 'submit');
+            const formSubmitSpy = vi.spyOn(testComponent, 'submit').mockReturnValue(undefined);
             expect(formSubmitSpy).not.toHaveBeenCalled();
             dispatchKeyboardEvent(formElement, 'keydown', keycodes.ENTER);
             expect(formSubmitSpy).toHaveBeenCalled();
         }));
 
         it('should submit fail when keydown is a', fakeAsync(() => {
-            const formSubmitSpy = spyOn(testComponent, 'submit');
+            const formSubmitSpy = vi.spyOn(testComponent, 'submit').mockReturnValue(undefined);
             expect(formSubmitSpy).not.toHaveBeenCalled();
             dispatchKeyboardEvent(formElement, 'keydown', keycodes.A);
             expect(formSubmitSpy).not.toHaveBeenCalled();
@@ -577,7 +574,7 @@ describe('form validate', () => {
 
         it('should submit fail when keydown is enter and mode is submit', fakeAsync(() => {
             testComponent.enterKeyMode = ThyEnterKeyMode.submit;
-            const formSubmitSpy = spyOn(testComponent, 'submit');
+            const formSubmitSpy = vi.spyOn(testComponent, 'submit').mockReturnValue(undefined);
             expect(formSubmitSpy).not.toHaveBeenCalled();
             dispatchKeyboardEvent(formElement, 'keydown', keycodes.ENTER);
             expect(formSubmitSpy).toHaveBeenCalled();
@@ -587,14 +584,14 @@ describe('form validate', () => {
             testComponent.enterKeyMode = ThyEnterKeyMode.forbidSubmit;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const formSubmitSpy = spyOn(testComponent, 'submit');
+            const formSubmitSpy = vi.spyOn(testComponent, 'submit').mockReturnValue(undefined);
             expect(formSubmitSpy).not.toHaveBeenCalled();
             dispatchKeyboardEvent(formElement, 'keydown', keycodes.ENTER);
             expect(formSubmitSpy).not.toHaveBeenCalled();
         }));
 
         it('should submit fail when keydown is enter and current input is TEXTAREA', fakeAsync(() => {
-            const formSubmitSpy = spyOn(testComponent, 'submit');
+            const formSubmitSpy = vi.spyOn(testComponent, 'submit').mockReturnValue(undefined);
             focusTextarea();
             expect(formSubmitSpy).not.toHaveBeenCalled();
             dispatchKeyboardEvent(formElement, 'keydown', keycodes.ENTER);
@@ -605,7 +602,7 @@ describe('form validate', () => {
             testComponent.enterKeyMode = ThyEnterKeyMode.alwaysSubmit;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const formSubmitSpy = spyOn(testComponent, 'submit');
+            const formSubmitSpy = vi.spyOn(testComponent, 'submit').mockReturnValue(undefined);
             focusTextarea();
             expect(formSubmitSpy).not.toHaveBeenCalled();
             dispatchKeyboardEvent(formElement, 'keydown', keycodes.ENTER);
@@ -613,7 +610,7 @@ describe('form validate', () => {
         }));
 
         it('should submit success when keydown is ctrl + enter and current input is TEXTAREA', fakeAsync(() => {
-            const formSubmitSpy = spyOn(testComponent, 'submit');
+            const formSubmitSpy = vi.spyOn(testComponent, 'submit').mockReturnValue(undefined);
             focusTextarea();
             expect(formSubmitSpy).not.toHaveBeenCalled();
             dispatchKeyboardEvent(formElement, 'keydown', keycodes.ENTER, '', { control: true });
@@ -621,7 +618,7 @@ describe('form validate', () => {
         }));
 
         it('should submit success when keydown is meta + enter and current input is TEXTAREA', fakeAsync(() => {
-            const formSubmitSpy = spyOn(testComponent, 'submit');
+            const formSubmitSpy = vi.spyOn(testComponent, 'submit').mockReturnValue(undefined);
             focusTextarea();
             expect(formSubmitSpy).not.toHaveBeenCalled();
             dispatchKeyboardEvent(formElement, 'keydown', keycodes.ENTER, '', { meta: true });
@@ -782,7 +779,7 @@ describe('reactive form validate', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
-        const formSubmitSpy = spyOn(testComponent, 'submit');
+        const formSubmitSpy = vi.spyOn(testComponent, 'submit').mockReturnValue(undefined);
         expect(formSubmitDebugElement).toBeTruthy();
         expect(formSubmitSpy).not.toHaveBeenCalled();
         dispatchFakeEvent(formSubmitDebugElement.nativeElement, 'click');
@@ -875,7 +872,7 @@ describe(`enter keydown`, () => {
     it(`enter keydown, expect not throw error`, fakeAsync(() => {
         const usernameElement: HTMLInputElement = formElement.querySelector('[name=username]')!;
         usernameElement.focus();
-        const directiveSubmitSpy = spyOn(formDirective, 'submit');
+        const directiveSubmitSpy = vi.spyOn(formDirective, 'submit').mockReturnValue(undefined);
         dispatchKeyboardEvent(formElement, 'keydown', keycodes.ENTER);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();

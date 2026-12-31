@@ -108,7 +108,7 @@ class BasicSelectComponent {
     readonly select = viewChild.required<ThySelect>(ThySelect);
     readonly footerTemplate = viewChild<TemplateRef<any>>('footer');
     readonly origin = viewChild<ElementRef>('origin');
-    thyOnScrollToBottom = jasmine.createSpy('thyOnScrollToBottom callback');
+    thyOnScrollToBottom = vi.fn().mockName('thyOnScrollToBottom callback');
 }
 
 @Component({
@@ -138,7 +138,10 @@ class MultipleSelectComponent {
         { value: 'pasta-6', viewValue: 'Pasta' },
         { value: 'sushi-7', viewValue: 'Sushi' }
     ];
-    vegetables: { value: string; viewValue: string }[] = [{ value: 'potatoes', viewValue: 'Potatoes' }];
+    vegetables: {
+        value: string;
+        viewValue: string;
+    }[] = [{ value: 'potatoes', viewValue: 'Potatoes' }];
 
     selectedFoods: any[] = [];
 
@@ -318,7 +321,11 @@ class SelectWithSearchComponent {
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithSearchUseSearchKeyComponent {
-    teamMembers: { _id: string; name: string; pin_yin: string }[] = [
+    teamMembers: {
+        _id: string;
+        name: string;
+        pin_yin: string;
+    }[] = [
         {
             _id: 'sadfasdfasdfasfdasdfs5',
             name: '公告',
@@ -424,8 +431,8 @@ class SelectWithSearchAndServerSearchComponent {
     thyShowSearch = true;
     control = new UntypedFormControl();
     readonly select = viewChild<ThySelect>(ThySelect);
-    onInputChange = jasmine.createSpy('thyInputChange');
-    thyOnSearch = jasmine.createSpy('thyOnSearch');
+    onInputChange = vi.fn().mockName('thyInputChange');
+    thyOnSearch = vi.fn().mockName('thyOnSearch');
 }
 
 @Component({
@@ -484,7 +491,7 @@ class SelectEimtOptionsChangesComponent {
 class SelectWithExpandStatusComponent {
     foods: FoodsInfo[] = [{ value: 'pizza-1', viewValue: 'Pizza' }];
     control = new UntypedFormControl();
-    thyOnExpandStatusChange = jasmine.createSpy('thyOnExpandStatusChange callback');
+    thyOnExpandStatusChange = vi.fn().mockName('thyOnExpandStatusChange callback');
     readonly select = viewChild<ThySelect>(ThySelect);
 }
 
@@ -559,7 +566,10 @@ class SelectWithThySortComparatorComponent {
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithThyAutoExpendComponent implements OnInit {
-    listOfOption: Array<{ label: string; value: string }> = [];
+    listOfOption: Array<{
+        label: string;
+        value: string;
+    }> = [];
 
     isAutoExpend = true;
 
@@ -568,7 +578,10 @@ class SelectWithThyAutoExpendComponent implements OnInit {
     constructor() {}
 
     ngOnInit() {
-        const children: Array<{ label: string; value: string }> = [];
+        const children: Array<{
+            label: string;
+            value: string;
+        }> = [];
         for (let i = 10; i < 36; i++) {
             children.push({ label: i.toString(36) + i, value: i.toString(36) + i });
         }
@@ -588,7 +601,10 @@ class SelectWithThyAutoExpendComponent implements OnInit {
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithThyPlacementComponent implements OnInit {
-    listOfOption: Array<{ label: string; value: string }> = [];
+    listOfOption: Array<{
+        label: string;
+        value: string;
+    }> = [];
 
     thyPlacement: ThyPlacement = 'top';
 
@@ -611,7 +627,10 @@ class SelectWithThyPlacementComponent implements OnInit {
     imports: [ThySelect, ThyOption, ThyFormModule, FormsModule, ReactiveFormsModule]
 })
 class SelectWithThyFlexiblePositionComponent {
-    listOfOption: Array<{ label: string; value: string }> = [
+    listOfOption: Array<{
+        label: string;
+        value: string;
+    }> = [
         {
             label: 'label',
             value: 'value'
@@ -883,7 +902,7 @@ describe('ThyCustomSelect', () => {
                 const customSelectDebugElement = fixture.debugElement.query(By.directive(ThySelect));
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
-                const focusSpy = spyOn(fixture.componentInstance.select(), 'onFocus').and.callThrough();
+                const focusSpy = vi.spyOn(fixture.componentInstance.select(), 'onFocus');
 
                 dispatchFakeEvent(customSelectDebugElement.nativeElement, 'focus');
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -904,7 +923,7 @@ describe('ThyCustomSelect', () => {
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 let focusCalled = false;
-                spyOn(selectElement, 'focus').and.callFake(() => {
+                vi.spyOn(selectElement, 'focus').mockImplementation(() => {
                     focusCalled = true;
                     expect(fixture.componentInstance.select()['manualFocusing']).toBe(true);
                 });
@@ -918,7 +937,7 @@ describe('ThyCustomSelect', () => {
                 fixture.detectChanges();
                 const input: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('input');
                 expect(input).toBeTruthy();
-                const focusSpy = spyOn(input, 'focus');
+                const focusSpy = vi.spyOn(input, 'focus').mockReturnValue(undefined);
                 fixture.componentInstance.select()['manualFocusing'] = true;
                 fixture.componentInstance.select().onFocus({ relatedTarget: input } as unknown as FocusEvent);
                 expect(focusSpy).not.toHaveBeenCalled();
@@ -931,7 +950,7 @@ describe('ThyCustomSelect', () => {
                 const customSelectDebugElement = fixture.debugElement.query(By.directive(ThySelect));
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
-                const blurSpy = spyOn(fixture.componentInstance.select(), 'onBlur').and.callThrough();
+                const blurSpy = vi.spyOn(fixture.componentInstance.select(), 'onBlur');
 
                 dispatchFakeEvent(customSelectDebugElement.nativeElement, 'blur');
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -943,7 +962,7 @@ describe('ThyCustomSelect', () => {
             }));
 
             it('should call blur and not call onTouchFn when blur', fakeAsync(() => {
-                const blurSpy = spyOn<any>(fixture.componentInstance.select(), 'onTouchedFn');
+                const blurSpy = vi.spyOn(fixture.componentInstance.select() as any, 'onTouchedFn').mockReturnValue(undefined);
                 const trigger = fixture.debugElement.query(By.css('.select-control-search input')).nativeElement;
                 fixture.componentInstance.select().onBlur({ relatedTarget: trigger } as FocusEvent);
 
@@ -963,7 +982,7 @@ describe('ThyCustomSelect', () => {
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
-                const blurSpy = spyOn<any>(fixture.componentInstance.select(), 'onTouchedFn');
+                const blurSpy = vi.spyOn(fixture.componentInstance.select() as any, 'onTouchedFn').mockReturnValue(undefined);
                 const optionInstances = fixture.componentInstance.select().optionRenders.toArray();
                 optionInstances[1].select();
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -988,7 +1007,7 @@ describe('ThyCustomSelect', () => {
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
-                const blurSpy = spyOn<any>(fixture.componentInstance.select(), 'onTouchedFn');
+                const blurSpy = vi.spyOn(fixture.componentInstance.select() as any, 'onTouchedFn').mockReturnValue(undefined);
                 const optionInstances = fixture.componentInstance.select().optionRenders.toArray();
                 optionInstances[1].select();
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -1249,9 +1268,8 @@ describe('ThyCustomSelect', () => {
 
             it('should update the width of the panel on resize', fakeAsync(() => {
                 const selectSelectCustomComponentDebugElement = fixture.debugElement.query(By.directive(ThySelect));
-                const resizedSpy = spyOn(selectSelectCustomComponentDebugElement.componentInstance, 'getOriginRectWidth');
+                const resizedSpy = vi.spyOn(selectSelectCustomComponentDebugElement.componentInstance, 'getOriginRectWidth');
                 trigger.style.width = '300px';
-                resizedSpy.and.callThrough();
 
                 trigger.click();
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -1267,7 +1285,6 @@ describe('ThyCustomSelect', () => {
                 setTimeout(() => {
                     fixture.whenStable().then(() => {
                         trigger.style.width = '400px';
-                        resizedSpy.and.callThrough();
                         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                         fixture.detectChanges();
                         setTimeout(() => {
@@ -1356,10 +1373,7 @@ describe('ThyCustomSelect', () => {
                 tick(100);
                 groupFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 groupFixture.detectChanges();
-                expect(document.querySelectorAll('.cdk-overlay-container thy-option-render').length).toBeGreaterThan(
-                    0,
-                    'Expected at least one option to be rendered.'
-                );
+                expect(document.querySelectorAll('.cdk-overlay-container thy-option-render').length, 'Expected at least one option to be rendered.').toBeGreaterThan(0);
             }));
 
             it('should custom origin effected when origin is elementRef', fakeAsync(() => {
@@ -1811,8 +1825,8 @@ describe('ThyCustomSelect', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
-            expect(overlayContainerElement.textContent).toEqual('', `Expected select panel to stay closed.`);
-            expect(fixture.componentInstance.select().panelOpen).toBe(false, `Expected select panelOpen property to stay false.`);
+            expect(overlayContainerElement.textContent, `Expected select panel to stay closed.`).toEqual('');
+            expect(fixture.componentInstance.select().panelOpen, `Expected select panelOpen property to stay false.`).toBe(false);
 
             fixture.componentInstance.isDisabled = false;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -1828,8 +1842,8 @@ describe('ThyCustomSelect', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
-            expect(overlayContainerElement.textContent).toContain('Steak', `Expected select panel to open normally on re-enabled control`);
-            expect(fixture.componentInstance.select().panelOpen).toBe(true, `Expected select panelOpen property to become true.`);
+            expect(overlayContainerElement.textContent, `Expected select panel to open normally on re-enabled control`).toContain('Steak');
+            expect(fixture.componentInstance.select().panelOpen, `Expected select panelOpen property to become true.`).toBe(true);
         }));
     });
 
@@ -2246,7 +2260,7 @@ describe('ThyCustomSelect', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
-            const blurSpy = spyOn<any>(fixture.componentInstance.select(), 'onTouchedFn');
+            const blurSpy = vi.spyOn(fixture.componentInstance.select() as any, 'onTouchedFn').mockReturnValue(undefined);
             const trigger = fixture.debugElement.query(By.css('.select-control-clear')).nativeElement;
             trigger.click();
             tick();
@@ -2263,7 +2277,7 @@ describe('ThyCustomSelect', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
-            const blurSpy = spyOn<any>(fixture.componentInstance.select(), 'onTouchedFn');
+            const blurSpy = vi.spyOn(fixture.componentInstance.select() as any, 'onTouchedFn').mockReturnValue(undefined);
             const trigger = fixture.debugElement.query(By.css('.select-control-clear')).nativeElement;
             trigger.click();
             tick();
@@ -2709,7 +2723,7 @@ describe('ThyCustomSelect', () => {
             fixture.detectChanges();
             flush();
 
-            const spy = jasmine.createSpy('keydown spy');
+            const spy = vi.fn().mockName('keydown spy');
             fromEvent(fixture.debugElement.nativeElement, 'keydown').subscribe(() => {
                 spy();
             });
@@ -2951,7 +2965,7 @@ describe('ThyCustomSelect', () => {
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
-                spyOn(fixture.componentInstance.select().cdkConnectedOverlay()!.overlayRef, 'detach');
+                vi.spyOn(fixture.componentInstance.select().cdkConnectedOverlay()!.overlayRef, 'detach').mockReturnValue(undefined);
 
                 expect(fixture.componentInstance.select().cdkConnectedOverlay()!.overlayRef.detach).toHaveBeenCalledTimes(0);
 
@@ -2989,7 +3003,7 @@ describe('ThyCustomSelect', () => {
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
-                spyOn(fixture.componentInstance.select().cdkConnectedOverlay()!.overlayRef, 'updatePosition');
+                vi.spyOn(fixture.componentInstance.select().cdkConnectedOverlay()!.overlayRef, 'updatePosition').mockReturnValue(undefined);
                 expect(fixture.componentInstance.select().cdkConnectedOverlay()!.overlayRef.updatePosition).toHaveBeenCalledTimes(0);
 
                 scrolledSubject.next();
@@ -3018,7 +3032,7 @@ describe('ThyCustomSelect', () => {
             fixture.detectChanges();
 
             expect(fixture.componentInstance.select().activatedValue()).toEqual(fixture.componentInstance.foods[0].value as any);
-            const spy = jasmine.createSpy('keydown spy');
+            const spy = vi.fn().mockName('keydown spy');
             fromEvent(fixture.debugElement.nativeElement, 'keydown').subscribe(() => {
                 spy();
             });
@@ -3044,7 +3058,7 @@ describe('ThyCustomSelect', () => {
             flush();
 
             expect(fixture.componentInstance.select().activatedValue()).toBeFalsy();
-            const spy = jasmine.createSpy('keydown spy');
+            const spy = vi.fn().mockName('keydown spy');
             fromEvent(fixture.debugElement.nativeElement, 'keydown').subscribe(() => {
                 spy();
             });

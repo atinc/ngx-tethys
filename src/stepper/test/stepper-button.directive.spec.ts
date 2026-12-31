@@ -38,7 +38,7 @@ describe('ThyStepperNext', () => {
     describe('nextDirective', () => {
         it('next function should be called', () => {
             const nextButton = fixture.debugElement.query(By.directive(ThyStepperNextDirective));
-            spyOn(thyStepperComponent, 'next');
+            vi.spyOn(thyStepperComponent, 'next').mockReturnValue(undefined);
             nextButton.nativeElement.click();
             expect(thyStepperComponent.next).toHaveBeenCalled();
         });
@@ -47,7 +47,7 @@ describe('ThyStepperNext', () => {
     describe('previousDirective', () => {
         it('previous function should be called', () => {
             const previousButton = fixture.debugElement.query(By.directive(ThyStepperPreviousDirective));
-            spyOn(thyStepperComponent, 'previous');
+            vi.spyOn(thyStepperComponent, 'previous').mockReturnValue(undefined);
             previousButton.nativeElement.click();
             expect(thyStepperComponent.previous).toHaveBeenCalled();
         });

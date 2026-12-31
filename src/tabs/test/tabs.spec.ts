@@ -168,8 +168,8 @@ class TestTabsDynamicAddComponent {
         }
     }
 
-    trackByFn(index: number, item: string) {
-        return item;
+    trackByFn(index: number, item: { id: string; title: string }) {
+        return item.id;
     }
 }
 
@@ -200,7 +200,8 @@ class TestTabsDisabledComponent {
     imports: [ThyTabsModule]
 })
 class TestTabsAnimatedComponent {
-    @ViewChild('tabs', { static: true }) tabComponent!: ElementRef<ThyTabs>;
+    @ViewChild('tabs', { static: true })
+    tabComponent!: ElementRef<ThyTabs>;
 }
 
 describe('tabs', () => {
@@ -246,7 +247,7 @@ describe('tabs', () => {
         });
 
         it('should emit correct data when change active tab', () => {
-            const activeTabChangeSpy = spyOn(fixture.debugElement.componentInstance, 'activeTabChange');
+            const activeTabChangeSpy = vi.spyOn(fixture.debugElement.componentInstance, 'activeTabChange').mockReturnValue(undefined);
             const tabElement = document.querySelectorAll('.thy-nav-item')[1];
             dispatchFakeEvent(tabElement, 'click');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -545,7 +546,7 @@ describe('tabs', () => {
         });
 
         it('should set thyDisabled successfully', fakeAsync(() => {
-            const spy = jasmine.createSpy('spy on tab click');
+            const spy = vi.fn().mockName('spy on tab click');
             const tabsInstance: ThyTabs = getDebugElement(fixture, ThyTabs).componentInstance;
             tabsInstance.thyActiveTab.subscribe((event: ThyTabActiveEvent) => {
                 spy();
@@ -582,7 +583,7 @@ describe('tabs', () => {
 
         it('should emit index when tab has no id', () => {
             const tabsInstance: ThyTabs = getDebugElement(fixture, ThyTabs).componentInstance;
-            const spy = jasmine.createSpy('active tab change');
+            const spy = vi.fn().mockName('active tab change');
             tabsInstance.thyActiveTab.subscribe(spy);
             const tabElement = fixture.debugElement.queryAll(By.css('.thy-nav-item'))[1].nativeElement;
             dispatchFakeEvent(tabElement, 'click');

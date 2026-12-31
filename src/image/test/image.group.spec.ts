@@ -73,7 +73,7 @@ describe('image-group', () => {
         expect(imageGroupElement.querySelectorAll('img').length).toBe(2);
     });
 
-    xit('should open the preview of the clicked image', () => {
+    it.skip('should open the preview of the clicked image', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const imageGroupElement = (debugElement.nativeElement as HTMLElement).querySelector('thy-image-group');

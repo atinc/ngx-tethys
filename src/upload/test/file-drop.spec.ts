@@ -126,8 +126,8 @@ describe('thyFileDrop', () => {
     });
 
     it('should invoke thyOnDrop success', () => {
-        const selectFilesSpy = spyOn(testComponent, 'selectFiles');
-        const filesRejectSpy = spyOn(testComponent, 'filesReject');
+        const selectFilesSpy = vi.spyOn(testComponent, 'selectFiles').mockReturnValue(undefined);
+        const filesRejectSpy = vi.spyOn(testComponent, 'filesReject').mockReturnValue(undefined);
 
         const fileDropElement: HTMLElement = fileDropDebugElement.nativeElement;
         const dragenterEvent = createDragEvent('dragenter', dataTransfer, true, true);
@@ -147,7 +147,7 @@ describe('thyFileDrop', () => {
     });
 
     it('should filter accept type files', () => {
-        const selectFilesSpy = spyOn(testComponent, 'selectFiles');
+        const selectFilesSpy = vi.spyOn(testComponent, 'selectFiles').mockReturnValue(undefined);
         testComponent.acceptType = '.doc';
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
@@ -167,7 +167,7 @@ describe('thyFileDrop', () => {
     });
 
     it('should support md type files', () => {
-        const selectFilesSpy = spyOn(testComponent, 'selectFiles');
+        const selectFilesSpy = vi.spyOn(testComponent, 'selectFiles').mockReturnValue(undefined);
         testComponent.acceptType = '.md';
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
@@ -205,7 +205,7 @@ describe('thyFileDrop', () => {
     });
 
     it('should invoke thyFilesReject when drops files rejected', () => {
-        const filesRejectSpy = spyOn(testComponent, 'filesReject');
+        const filesRejectSpy = vi.spyOn(testComponent, 'filesReject').mockReturnValue(undefined);
         testComponent.acceptType = '.png';
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
@@ -221,7 +221,7 @@ describe('thyFileDrop', () => {
     });
 
     it('should invoke thyFilesReject when file type is unknown("")', () => {
-        const filesRejectSpy = spyOn(testComponent, 'filesReject');
+        const filesRejectSpy = vi.spyOn(testComponent, 'filesReject').mockReturnValue(undefined);
         testComponent.acceptType = '.png';
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();

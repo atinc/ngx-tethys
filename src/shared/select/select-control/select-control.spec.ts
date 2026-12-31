@@ -189,7 +189,7 @@ describe('ThySelectControl', () => {
             let component!: ThySelectControl;
 
             function setTagsContainer(offsetWidth: number, tagWidths: number[]) {
-                spyOn(component, 'tagsContainer').and.returnValue({
+                vi.spyOn(component, 'tagsContainer').mockReturnValue({
                     nativeElement: {
                         offsetWidth,
                         querySelectorAll: () => tagWidths.map(w => ({ offsetWidth: w }))
@@ -219,7 +219,7 @@ describe('ThySelectControl', () => {
                 fixture.detectChanges();
 
                 const selectedOption1: SelectOptionBase = { thyLabelText: '', thyRawValue: {}, thyValue: '1' };
-                const search = spyOn(fixture.componentInstance, 'search');
+                const search = vi.spyOn(fixture.componentInstance, 'search').mockReturnValue(undefined);
                 fixture.componentInstance.selectedOptions = selectedOption1;
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
@@ -271,24 +271,24 @@ describe('ThySelectControl', () => {
 
             it('should set visibleTagCount to selectedOptions.length if maxTagCount <= 0', () => {
                 setTagsContainer(200, [60, 60]);
-                spyOn(component, 'thySelectedOptions').and.returnValue([{ thyValue: 1 }, { thyValue: 2 }]);
-                spyOn(component, 'thyMaxTagCount').and.returnValue(0);
+                vi.spyOn(component, 'thySelectedOptions').mockReturnValue([{ thyValue: 1 }, { thyValue: 2 }] as any);
+                vi.spyOn(component, 'thyMaxTagCount').mockReturnValue(0);
                 component['calculateVisibleTags']();
                 expect(component.visibleTagCount()).toBe(2);
             });
 
             it('should set visibleTagCount to maxTagCount - 1 if maxTagCount > 0', () => {
                 setTagsContainer(200, [60, 60, 60]);
-                spyOn(component, 'thySelectedOptions').and.returnValue([{ thyValue: 1 }, { thyValue: 2 }, { thyValue: 3 }]);
-                spyOn(component, 'thyMaxTagCount').and.returnValue(3);
+                vi.spyOn(component, 'thySelectedOptions').mockReturnValue([{ thyValue: 1 }, { thyValue: 2 }, { thyValue: 3 }] as any);
+                vi.spyOn(component, 'thyMaxTagCount').mockReturnValue(3);
                 component['calculateVisibleTags']();
                 expect(component.visibleTagCount()).toBe(2);
             });
 
             it('should calculate visibleTagCount based on available width when maxTagCount is auto', fakeAsync(() => {
                 setTagsContainer(200, [60, 60, 60]);
-                spyOn(component, 'thySelectedOptions').and.returnValue([{ thyValue: 1 }, { thyValue: 2 }, { thyValue: 3 }]);
-                spyOn(component, 'thyMaxTagCount').and.returnValue('auto');
+                vi.spyOn(component, 'thySelectedOptions').mockReturnValue([{ thyValue: 1 }, { thyValue: 2 }, { thyValue: 3 }] as any);
+                vi.spyOn(component, 'thyMaxTagCount').mockReturnValue('auto');
                 component['calculateVisibleTags']();
                 flushMicrotasks();
                 // 200 - 46 - 3 = 151, each tag 64, can show 2 tags
@@ -297,8 +297,8 @@ describe('ThySelectControl', () => {
 
             it('should always show at least one tag', fakeAsync(() => {
                 setTagsContainer(50, [60, 60]);
-                spyOn(component, 'thySelectedOptions').and.returnValue([{ thyValue: 1 }, { thyValue: 2 }]);
-                spyOn(component, 'thyMaxTagCount').and.returnValue('auto');
+                vi.spyOn(component, 'thySelectedOptions').mockReturnValue([{ thyValue: 1 }, { thyValue: 2 }] as any);
+                vi.spyOn(component, 'thyMaxTagCount').mockReturnValue('auto');
                 component['calculateVisibleTags']();
                 flushMicrotasks();
                 expect(component.visibleTagCount()).toBe(1);
@@ -307,8 +307,8 @@ describe('ThySelectControl', () => {
             it('should not change visibleTagCount if container width is 0 (keep previous value)', () => {
                 component.visibleTagCount.set(5);
                 setTagsContainer(0, [60]);
-                spyOn(component, 'thySelectedOptions').and.returnValue([{ thyValue: 1 }]);
-                spyOn(component, 'thyMaxTagCount').and.returnValue('auto');
+                vi.spyOn(component, 'thySelectedOptions').mockReturnValue([{ thyValue: 1 }] as any);
+                vi.spyOn(component, 'thyMaxTagCount').mockReturnValue('auto');
                 component['calculateVisibleTags']();
                 expect(component.visibleTagCount()).toBe(5);
             });
@@ -339,7 +339,7 @@ describe('ThySelectControl', () => {
                 fixture.detectChanges();
                 const typeValue = 'test';
                 fixture.componentInstance.selectControlComponent().inputValue.set(typeValue);
-                const search = spyOn(fixture.componentInstance, 'search');
+                const search = vi.spyOn(fixture.componentInstance, 'search').mockReturnValue(undefined);
                 fixture.componentInstance.thyPanelOpened = false;
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
@@ -351,7 +351,7 @@ describe('ThySelectControl', () => {
                 fixture.componentInstance.thyShowSearch = true;
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
-                const search = spyOn(fixture.componentInstance, 'search');
+                const search = vi.spyOn(fixture.componentInstance, 'search').mockReturnValue(undefined);
                 searchElement.nativeElement.value = '新值';
                 searchElement.nativeElement.dispatchEvent(new Event('input'));
                 expect(search).toHaveBeenCalledWith('新值');

@@ -155,7 +155,7 @@ describe('calendar', () => {
             fixture.detectChanges();
 
             fixture.whenStable().then(() => {
-                const calendarSpy = spyOn(debugElement.componentInstance, 'onDateSelect');
+                const calendarSpy = vi.spyOn(debugElement.componentInstance, 'onDateSelect').mockReturnValue(undefined);
                 const tableCells = Array.from(
                     (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-calendar-full-cell')
                 );
@@ -166,7 +166,7 @@ describe('calendar', () => {
         }));
 
         it('should selectedChange was beCalled when click cell', () => {
-            const selectedChangeSpy = spyOn(component, 'selectedChange');
+            const selectedChangeSpy = vi.spyOn(component, 'selectedChange').mockReturnValue(undefined);
             const tableCells = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-calendar-full-cell'));
             dispatchFakeEvent(tableCells[0], 'click', true);
             expect(selectedChangeSpy).toHaveBeenCalledTimes(1);
@@ -174,7 +174,7 @@ describe('calendar', () => {
         });
 
         it('should dateRangeChange was beCalled when icon-nav was clicked', () => {
-            const dateRangeChangeSpy = spyOn(component, 'dateRangeChange');
+            const dateRangeChangeSpy = vi.spyOn(component, 'dateRangeChange').mockReturnValue(undefined);
             const dateRangeSelect = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-calendar-full-header-left');
             const dateRangeIcons = dateRangeSelect[0].querySelectorAll('.thy-action');
             dispatchFakeEvent(dateRangeIcons[0], 'click', true);
@@ -234,7 +234,7 @@ describe('calendar', () => {
         });
 
         it('should onDateSelect was beCalled when thyDisabledDate is false', () => {
-            const calendarSpy = spyOn(debugElement.componentInstance, 'onDateSelect');
+            const calendarSpy = vi.spyOn(debugElement.componentInstance, 'onDateSelect').mockReturnValue(undefined);
             const tableCells = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.thy-calendar-full-cell'));
             dispatchFakeEvent(tableCells[0], 'click', true);
             expect(calendarSpy).toHaveBeenCalledTimes(0);
@@ -265,7 +265,7 @@ describe('calendar-header', () => {
         });
 
         it('should backToday was be called', fakeAsync(() => {
-            const rangeChangeSpy = spyOn(debugElement.componentInstance, 'onChangeRange');
+            const rangeChangeSpy = vi.spyOn(debugElement.componentInstance, 'onChangeRange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const todaySelect = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll(
@@ -293,10 +293,10 @@ describe('calendar-header', () => {
             fixture.detectChanges();
 
             fixture.whenStable().then(() => {
-                const isCurrentDateSpy = spyOn(debugElement.componentInstance, 'isCurrentDate');
-                const onChangeYearSpy = spyOn(debugElement.componentInstance, 'onChangeYear');
-                const onChangeMonthSpy = spyOn(debugElement.componentInstance, 'onChangeMonth');
-                const dateRangeChangeSpy = spyOn(component, 'onDateRangeSelect');
+                const isCurrentDateSpy = vi.spyOn(debugElement.componentInstance, 'isCurrentDate').mockReturnValue(undefined);
+                const onChangeYearSpy = vi.spyOn(debugElement.componentInstance, 'onChangeYear').mockReturnValue(undefined);
+                const onChangeMonthSpy = vi.spyOn(debugElement.componentInstance, 'onChangeMonth').mockReturnValue(undefined);
+                const dateRangeChangeSpy = vi.spyOn(component, 'onDateRangeSelect').mockReturnValue(undefined);
 
                 const leftSelect = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll(
                     '.select-date-range .thy-action'
@@ -332,7 +332,7 @@ describe('calendar-header', () => {
             fixture.detectChanges();
 
             fixture.whenStable().then(() => {
-                const onMonthSelectSpy = spyOn(component, 'onMonthSelect');
+                const onMonthSelectSpy = vi.spyOn(component, 'onMonthSelect').mockReturnValue(undefined);
                 const leftSelect = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll(
                     '.select-date-range .thy-action'
                 )[0];
@@ -350,7 +350,7 @@ describe('calendar-header', () => {
             fixture.detectChanges();
 
             fixture.whenStable().then(() => {
-                const onYearSelectSpy = spyOn(component, 'onYearSelect');
+                const onYearSelectSpy = vi.spyOn(component, 'onYearSelect').mockReturnValue(undefined);
                 const leftSelect = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll(
                     '.select-date-range .thy-action'
                 )[0];

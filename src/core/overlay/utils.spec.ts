@@ -116,7 +116,9 @@ describe(`overlay`, () => {
     });
 
     describe('getFlexiblePositions', () => {
-        const connectionFallbackPositionsMap: { [key: string]: ThyPlacement[] } = {
+        const connectionFallbackPositionsMap: {
+            [key: string]: ThyPlacement[];
+        } = {
             top: ['topLeft', 'topRight', 'bottom', 'bottomLeft', 'bottomRight'],
             topLeft: ['top', 'topRight', 'bottomLeft', 'bottom', 'bottomRight'],
             topRight: ['top', 'topLeft', 'bottomRight', 'bottom', 'bottomLeft'],

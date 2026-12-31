@@ -62,16 +62,10 @@ describe('ThyBreadcrumb', () => {
         expect(iconElement).toBeTruthy();
         if (expectedIconClass.includes('wtf')) {
             expect(iconElement.classList.contains(`wtf`)).toBe(true);
-            expect(iconElement.classList.contains(expectedIconClass)).toBe(
-                true,
-                `expectedIconClass is ${expectedIconClass}, but actual is ${iconElement.classList}`
-            );
+            expect(iconElement.classList.contains(expectedIconClass), `expectedIconClass is ${expectedIconClass}, but actual is ${iconElement.classList}`).toBe(true);
         } else {
             expect(iconElement.classList.contains(`thy-icon`)).toBe(true);
-            expect(iconElement.classList.contains(`thy-icon-${expectedIconClass}`)).toBe(
-                true,
-                `expectedIconClass is thy-icon-${expectedIconClass}, but actual is ${iconElement.classList}`
-            );
+            expect(iconElement.classList.contains(`thy-icon-${expectedIconClass}`), `expectedIconClass is thy-icon-${expectedIconClass}, but actual is ${iconElement.classList}`).toBe(true);
         }
     }
 

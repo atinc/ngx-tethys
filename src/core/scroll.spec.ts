@@ -17,11 +17,11 @@ describe('ThyScrollService', () => {
     }
 
     class MockDocumentElement {
-        scrollTop = jasmine.createSpy('scrollTop');
+        scrollTop = vi.fn().mockName('scrollTop');
     }
 
     class MockElement {
-        scrollTop = jasmine.createSpy('scrollTop');
+        scrollTop = vi.fn().mockName('scrollTop');
     }
 
     class MockPlatformLocation {
@@ -29,7 +29,7 @@ describe('ThyScrollService', () => {
     }
 
     beforeEach(() => {
-        spyOn(window, 'scrollBy');
+        vi.spyOn(window, 'scrollBy').mockReturnValue(undefined);
     });
 
     beforeEach(() => {

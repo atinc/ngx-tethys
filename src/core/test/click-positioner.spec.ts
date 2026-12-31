@@ -41,7 +41,7 @@ describe('ClickDispatcher', () => {
         dispatchMouseEvent(document, 'click', 100, 200);
         expect(clickPositioner.lastClickPosition).toBeTruthy();
 
-        const completeSpy = jasmine.createSpy('complete spy');
+        const completeSpy = vi.fn().mockName('complete spy');
         clickPositioner.runTaskUseLastPosition(position => {
             expect(position).toEqual({
                 x: 100,

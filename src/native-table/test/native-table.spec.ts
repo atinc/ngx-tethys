@@ -49,7 +49,8 @@ import { SelectionModel } from '@angular/cdk/collections';
     imports: [ThyNativeTableModule, FormsModule]
 })
 class ThyNativeTableTestComponent {
-    @ViewChild('nativeTable') nativeTable!: ThyNativeTableComponent;
+    @ViewChild('nativeTable')
+    nativeTable!: ThyNativeTableComponent;
 
     data = [
         { id: 1, name: 'Peter', age: 25, job: 'Engineer', address: 'Beijing Dong Sheng Technology' },
@@ -226,7 +227,8 @@ describe('ThyNativeTable: basic', () => {
     imports: [ThyNativeTableModule, FormsModule]
 })
 class ThyNativeTableCheckboxTestComponent {
-    @ViewChild('nativeTable') nativeTable!: ThyNativeTableComponent;
+    @ViewChild('nativeTable')
+    nativeTable!: ThyNativeTableComponent;
 
     data = [
         { id: 1, name: 'Peter', age: 25, job: 'Engineer', address: 'Beijing Dong Sheng Technology' },
@@ -279,7 +281,7 @@ describe('ThyNativeTable: checkbox', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const checkboxTh = tableComponent.nativeElement.querySelector('tr th[thyheadercell="checkbox"] label input');
-        const checkboxThSpy = spyOn(testComponent, 'onCheckedAllChange');
+        const checkboxThSpy = vi.spyOn(testComponent, 'onCheckedAllChange').mockReturnValue(undefined);
         checkboxTh.click();
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
@@ -293,7 +295,7 @@ describe('ThyNativeTable: checkbox', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const checkboxTd = tableComponent.nativeElement.querySelector('tr td[thycell="checkbox"] label input');
-        const checkboxTdSpy = spyOn(testComponent, 'onCheckedRowChange');
+        const checkboxTdSpy = vi.spyOn(testComponent, 'onCheckedRowChange').mockReturnValue(undefined);
         checkboxTd.click();
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
@@ -341,7 +343,8 @@ describe('ThyNativeTable: checkbox', () => {
     imports: [ThyNativeTableModule, FormsModule]
 })
 class ThyNativeTableFixedTestComponent {
-    @ViewChild('nativeTable') nativeTable!: ThyNativeTableComponent;
+    @ViewChild('nativeTable')
+    nativeTable!: ThyNativeTableComponent;
 
     data = [
         { id: 1, name: 'Peter', age: 25, job: 'Engineer', address: 'Beijing Dong Sheng Technology' },

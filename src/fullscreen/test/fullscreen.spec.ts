@@ -53,7 +53,7 @@ describe('ThyFullscreen', () => {
 
     it('should call fullscreen change when click fullscreen button', () => {
         const buttonEle = fixture.debugElement.query(By.css('.fullscreen-button')).nativeElement;
-        const spy = spyOn(fixture.componentInstance, 'changeFullscreen');
+        const spy = vi.spyOn(fixture.componentInstance, 'changeFullscreen').mockReturnValue(undefined);
         // 第一次点击打开
         dispatchFakeEvent(buttonEle, 'click');
         expect(spy).toHaveBeenCalledTimes(1);
@@ -69,7 +69,7 @@ describe('ThyFullscreen', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const buttonEle = fixture.debugElement.query(By.css('.fullscreen-button')).nativeElement;
-        const spy = spyOn(fixture.componentInstance, 'changeFullscreen');
+        const spy = vi.spyOn(fixture.componentInstance, 'changeFullscreen').mockReturnValue(undefined);
         // 第一次点击打开
         dispatchFakeEvent(buttonEle, 'click');
         expect(spy).toHaveBeenCalledTimes(1);
@@ -143,7 +143,7 @@ describe('Container ThyFullscreen', () => {
 
     it('should call container fullscreen change when click fullscreen button', fakeAsync(() => {
         const buttonEle = fixture.debugElement.query(By.css('.fullscreen-container-button')).nativeElement;
-        const spy = spyOn(fixture.componentInstance, 'changeFullscreen');
+        const spy = vi.spyOn(fixture.componentInstance, 'changeFullscreen').mockReturnValue(undefined);
         // 第一次点击打开
         dispatchFakeEvent(buttonEle, 'click');
         expect(spy).toHaveBeenCalledTimes(1);
@@ -159,7 +159,7 @@ describe('Container ThyFullscreen', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const buttonEle = fixture.debugElement.query(By.css('.fullscreen-container-button')).nativeElement;
-        const spy = spyOn(fixture.componentInstance, 'changeFullscreen');
+        const spy = vi.spyOn(fixture.componentInstance, 'changeFullscreen').mockReturnValue(undefined);
         // 第一次点击打开
         dispatchFakeEvent(buttonEle, 'click');
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();

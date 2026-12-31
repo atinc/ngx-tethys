@@ -32,10 +32,10 @@ describe('ThyUploadService', () => {
 
     it('should upload file success', fakeAsync(() => {
         const file = createFile();
-        const startedSpy = jasmine.createSpy('started spy');
-        const doneSpy = jasmine.createSpy('done spy');
-        const pendingSpy = jasmine.createSpy('pending spy');
-        const uploadingSpy = jasmine.createSpy('uploading spy');
+        const startedSpy = vi.fn().mockName('started spy');
+        const doneSpy = vi.fn().mockName('done spy');
+        const pendingSpy = vi.fn().mockName('pending spy');
+        const uploadingSpy = vi.fn().mockName('uploading spy');
 
         const uploadFile: ThyUploadFile = {
             url: UPLOAD_URL,
@@ -133,9 +133,9 @@ describe('ThyUploadService', () => {
         uploader.upload = (uploadFile: ThyUploadFile) => {
             return mockUploads.get(uploadFile).asObservable();
         };
-        const uploadBulkSpy = jasmine.createSpy(`upload bulk spy`);
-        const onStartedSpy = jasmine.createSpy(`upload started spy`);
-        const onDoneSpy = jasmine.createSpy(`upload bulk spy`);
+        const uploadBulkSpy = vi.fn().mockName(`upload bulk spy`);
+        const onStartedSpy = vi.fn().mockName(`upload started spy`);
+        const onDoneSpy = vi.fn().mockName(`upload bulk spy`);
 
         uploader
             .uploadBulk([uploadFile1, uploadFile2], 5, {
@@ -177,8 +177,8 @@ describe('ThyUploadService', () => {
 
     it('should throw error when upload file', () => {
         const file = createFile();
-        const uploadSpy = jasmine.createSpy('upload spy');
-        const uploadErrorSpy = jasmine.createSpy('upload error spy');
+        const uploadSpy = vi.fn().mockName('upload spy');
+        const uploadErrorSpy = vi.fn().mockName('upload error spy');
 
         const uploadFile: ThyUploadFile = {
             url: UPLOAD_URL,

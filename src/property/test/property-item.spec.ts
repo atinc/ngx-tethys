@@ -41,7 +41,7 @@ class ThyPropertyTestBasicComponent {
 
     editTrigger = 'hover';
 
-    editingChangeSpy = jasmine.createSpy('editing change');
+    editingChangeSpy = vi.fn().mockName('editing change');
 
     editingChange(event: boolean) {
         this.editingChangeSpy(event);

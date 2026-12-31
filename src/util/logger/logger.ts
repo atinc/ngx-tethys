@@ -2,9 +2,19 @@ import { isDevMode } from '@angular/core';
 
 const record: Record<string, boolean> = {};
 
-let logWarnDeprecation = true;
+const warnDeprecationKey = '__ngxTethysWarnDeprecation';
 
 export const PREFIX = '[NGX-TETHYS]:';
+
+/**
+ * Angular unit-test builds the setup file and each spec as separate bundles,
+ * so a module variable set in setup is not visible to components. The flag
+ * lives on globalThis and defaults to true when unset.
+ */
+function isWarnDeprecationEnabled() {
+    const value = (globalThis as unknown as Record<string, boolean | undefined>)[warnDeprecationKey];
+    return value === undefined ? true : value;
+}
 
 function notRecorded(...args: any[]): boolean {
     const asRecord = args.reduce((acc, c) => acc + c.toString(), '');
@@ -31,7 +41,7 @@ export function createWarnDeprecation(prefix: string): (...args: any[]) => void 
         const stack = new Error().stack;
         return consoleCommonBehavior(
             (...arg: any[]) => {
-                if (logWarnDeprecation) {
+                if (isWarnDeprecationEnabled()) {
                     console.warn(prefix, 'deprecated:', ...arg, stack);
                 }
             },
@@ -50,5 +60,5 @@ export const log = (...args: any[]) => {
 };
 
 export function setWarnDeprecation(enabled: boolean) {
-    logWarnDeprecation = enabled;
+    (globalThis as unknown as Record<string, boolean>)[warnDeprecationKey] = enabled;
 }

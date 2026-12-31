@@ -70,7 +70,7 @@ describe('ThySlide', () => {
         }
 
         it('should open a slide with a component when mode is none', () => {
-            const querySelectorSpy = spyOn(document, 'querySelector');
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
                 from: 'right'
@@ -81,8 +81,8 @@ describe('ThySlide', () => {
 
         it('should open a slide and close latest slideRef', fakeAsync(() => {
             const element = document.createElement('div');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -90,7 +90,7 @@ describe('ThySlide', () => {
                 mode: 'side',
                 drawerContainer: '#demo-host'
             });
-            const slideCloseSpy = spyOn(slideRef, 'close');
+            const slideCloseSpy = vi.spyOn(slideRef, 'close').mockReturnValue(undefined);
             assertSlideSimpleContentComponent(slideRef);
             viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
@@ -109,8 +109,8 @@ describe('ThySlide', () => {
 
         it('should open a slide but not close latest slideRef', fakeAsync(() => {
             const element = document.createElement('div');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -118,7 +118,7 @@ describe('ThySlide', () => {
                 mode: 'side',
                 drawerContainer: '#demo-host'
             });
-            const slideCloseSpy = spyOn(slideRef, 'close');
+            const slideCloseSpy = vi.spyOn(slideRef, 'close').mockReturnValue(undefined);
             assertSlideSimpleContentComponent(slideRef);
             viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
@@ -130,7 +130,7 @@ describe('ThySlide', () => {
                 drawerContainer: '#demo-host',
                 disableCloseLatest: true
             });
-            const anotherCloseSpy = spyOn(anotherSlideRef, 'close');
+            const anotherCloseSpy = vi.spyOn(anotherSlideRef, 'close').mockReturnValue(undefined);
             assertSlideSimpleContentComponent(anotherSlideRef);
             viewContainerFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             viewContainerFixture.detectChanges();
@@ -152,8 +152,8 @@ describe('ThySlide', () => {
 
         it('should open a slide with "side" mode when mode="side" and have drawerContainer', fakeAsync(() => {
             const element = document.createElement('div');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -175,8 +175,8 @@ describe('ThySlide', () => {
         }));
 
         it('should open a slide with "side" mode when mode="side" and not drawerContainer', fakeAsync(() => {
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(null);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(null);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -193,8 +193,8 @@ describe('ThySlide', () => {
 
         it('should open a slide with "push" mode when mode="push" and have drawerContainer', fakeAsync(() => {
             const element = document.createElement('div');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -217,8 +217,8 @@ describe('ThySlide', () => {
 
         it('should open a slide with "push" mode when mode="push" and have drawerContainer when drawerContainer is ElementRef', fakeAsync(() => {
             const element = document.createElement('div');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
 
             const drawerContainerElement = new ElementRef<HTMLDivElement>(document.querySelector('#demo-host'));
 
@@ -242,8 +242,8 @@ describe('ThySlide', () => {
 
         it('should open a slide with "push" mode when mode="push" and have drawerContainer when drawerContainer is HTMLElement', fakeAsync(() => {
             const element = document.createElement('div');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
 
             const drawerContainerElement: HTMLElement = document.querySelector('#demo-host');
 
@@ -267,8 +267,8 @@ describe('ThySlide', () => {
 
         it('drawerContainerElement transform style should correct', fakeAsync(() => {
             const element = document.createElement('div');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -289,8 +289,8 @@ describe('ThySlide', () => {
 
         it('drawerContainerElement transform style should correct when from is top', fakeAsync(() => {
             const element = document.createElement('div');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -311,8 +311,8 @@ describe('ThySlide', () => {
 
         it('drawerContainerElement transform style should correct when from is bottom', fakeAsync(() => {
             const element = document.createElement('div');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -332,8 +332,8 @@ describe('ThySlide', () => {
         }));
 
         it('should open a slide with "side" mode when mode="side" and not drawerContainer', fakeAsync(() => {
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(null);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(null);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -349,8 +349,8 @@ describe('ThySlide', () => {
         }));
 
         it('should open a slide with width="300px" when width="300px"', fakeAsync(() => {
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(null);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(null);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -366,8 +366,8 @@ describe('ThySlide', () => {
         }));
 
         it('should open a slide with width="300px" when width="300px" and panelClass="thy-slide"', fakeAsync(() => {
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(null);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(null);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -385,8 +385,8 @@ describe('ThySlide', () => {
         }));
 
         it('should open a slide with width="350px" when width is null and panelClass="thy-slide"', fakeAsync(() => {
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(null);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(null);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -456,13 +456,13 @@ describe('ThySlide', () => {
 
         it('should has bottom: 60px when open slide from bottom offset=60, drawerContainer="#container" ', fakeAsync(() => {
             const element = document.createElement('div');
-            const getBoundingClientRect = spyOn(element, 'getBoundingClientRect');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
-            getBoundingClientRect.and.returnValue({
+            const getBoundingClientRect = vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(undefined);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
+            getBoundingClientRect.mockReturnValue({
                 top: 40,
                 left: 50
-            });
+            } as DOMRect);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -480,13 +480,13 @@ describe('ThySlide', () => {
 
         it('should has top: 60px when open slide from top offset=60, drawerContainer="#container" ', fakeAsync(() => {
             const element = document.createElement('div');
-            const getBoundingClientRect = spyOn(element, 'getBoundingClientRect');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
-            getBoundingClientRect.and.returnValue({
+            const getBoundingClientRect = vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(undefined);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
+            getBoundingClientRect.mockReturnValue({
                 top: 40,
                 left: 50
-            });
+            } as DOMRect);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -503,13 +503,13 @@ describe('ThySlide', () => {
 
         it('should has left: 60px when open slide from left offset=60, drawerContainer="#container" ', fakeAsync(() => {
             const element = document.createElement('div');
-            const getBoundingClientRect = spyOn(element, 'getBoundingClientRect');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
-            getBoundingClientRect.and.returnValue({
+            const getBoundingClientRect = vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(undefined);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
+            getBoundingClientRect.mockReturnValue({
                 top: 40,
                 left: 50
-            });
+            } as DOMRect);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -526,13 +526,13 @@ describe('ThySlide', () => {
 
         it('should has right: 60px when open slide from right offset=60, drawerContainer="#container" ', fakeAsync(() => {
             const element = document.createElement('div');
-            const getBoundingClientRect = spyOn(element, 'getBoundingClientRect');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
-            getBoundingClientRect.and.returnValue({
+            const getBoundingClientRect = vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(undefined);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
+            getBoundingClientRect.mockReturnValue({
                 top: 40,
                 left: 50
-            });
+            } as DOMRect);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -549,23 +549,22 @@ describe('ThySlide', () => {
 
         it('should change height when the window is resized', fakeAsync(() => {
             const element = document.createElement('div');
-            const getBoundingClientRect = spyOn(element, 'getBoundingClientRect');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
-            getBoundingClientRect.and.returnValues(
-                {
+            const getBoundingClientRect = vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(undefined);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
+            getBoundingClientRect
+                .mockReturnValueOnce({
                     height: 10,
                     width: 20,
                     top: 30,
                     left: 40
-                },
-                {
+                } as DOMRect)
+                .mockReturnValueOnce({
                     height: 50,
                     width: 60,
                     top: 70,
                     left: 80
-                }
-            );
+                } as DOMRect);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -591,23 +590,22 @@ describe('ThySlide', () => {
 
         it('should change width when the window is resized', fakeAsync(() => {
             const element = document.createElement('div');
-            const getBoundingClientRect = spyOn(element, 'getBoundingClientRect');
-            const querySelectorSpy = spyOn(document, 'querySelector');
-            querySelectorSpy.and.returnValue(element as Element);
-            getBoundingClientRect.and.returnValues(
-                {
+            const getBoundingClientRect = vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(undefined);
+            const querySelectorSpy = vi.spyOn(document, 'querySelector').mockReturnValue(undefined);
+            querySelectorSpy.mockReturnValue(element as Element);
+            getBoundingClientRect
+                .mockReturnValueOnce({
                     height: 10,
                     width: 20,
                     top: 30,
                     left: 40
-                },
-                {
+                } as DOMRect)
+                .mockReturnValueOnce({
                     height: 50,
                     width: 60,
                     top: 70,
                     left: 80
-                }
-            );
+                } as DOMRect);
 
             const slideRef = thySlideService.open(SlideLayoutTestComponent, {
                 id: '1',
@@ -828,7 +826,7 @@ class SlideLayoutTestComponent {
 
     public thyDividerBorder = false;
 
-    save() {
+    save(_event?: unknown) {
         this.data = 1;
     }
 }

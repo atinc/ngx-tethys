@@ -108,8 +108,8 @@ describe('Strength component', () => {
 
     it('should have correct class when change strength', fakeAsync(() => {
         testStrengthComponent.strength = 3;
-        const changeSpy = spyOn(strengthDebugComponent.componentInstance, '_onChange');
-        const touchSpy = spyOn(strengthDebugComponent.componentInstance, '_onTouched');
+        const changeSpy = vi.spyOn(strengthDebugComponent.componentInstance, '_onChange').mockReturnValue(undefined);
+        const touchSpy = vi.spyOn(strengthDebugComponent.componentInstance, '_onTouched').mockReturnValue(undefined);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(500);

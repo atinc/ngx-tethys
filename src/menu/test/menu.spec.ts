@@ -291,7 +291,7 @@ describe('ThyMenu', () => {
             fixture.detectChanges();
             const group = fixture.debugElement.query(By.directive(ThyMenuGroup));
             const groupHeader = group.nativeElement.querySelector('.thy-menu-group-header');
-            const spy = spyOn(fixture.componentInstance, 'toggle');
+            const spy = vi.spyOn(fixture.componentInstance, 'toggle').mockReturnValue(undefined);
             groupHeader.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();

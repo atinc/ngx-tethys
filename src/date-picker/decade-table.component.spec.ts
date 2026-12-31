@@ -37,7 +37,7 @@ describe('DecadeTableComponent', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const event = new Event('mouseenter');
-        spyOn(event, 'stopPropagation').and.callThrough();
+        vi.spyOn(event, 'stopPropagation');
         decadeComponent.componentInstance.cellClick(event, decadeComponent.componentInstance.bodyRows[0].dateCells[0]);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();

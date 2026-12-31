@@ -14,7 +14,7 @@ import { ThyFlexibleTextModule } from 'ngx-tethys/flexible-text';
 import { ThyIconModule } from 'ngx-tethys/icon';
 import { dispatchFakeEvent, typeInElement } from 'ngx-tethys/testing';
 import { SafeAny } from 'ngx-tethys/types';
-import { Subject, of } from 'rxjs';
+import { firstValueFrom, Subject, of } from 'rxjs';
 import { delay, take } from 'rxjs/operators';
 
 registerLocaleData(zh);
@@ -221,7 +221,12 @@ const emptyOptions = [
     }
 ];
 
-const loadDataOption: { [key: string]: { children?: any[]; [key: string]: any }[] } = {
+const loadDataOption: {
+    [key: string]: {
+        children?: any[];
+        [key: string]: any;
+    }[];
+} = {
     root: [
         {
             value: 'zhejiang',
@@ -360,8 +365,9 @@ const customLabelPropertyOptions = [
     ],
     imports: [FormsModule, OverlayModule, ThyCascaderModule, ThyFlexibleTextModule, ThyIconModule]
 })
-class CascaderBasicComponent {
-    @ViewChild(ThyCascader, { static: false }) cascader!: ThyCascader;
+export class CascaderBasicComponent {
+    @ViewChild(ThyCascader, { static: false })
+    cascader!: ThyCascader;
 
     public thyTriggerAction: ThyCascaderTriggerType = 'click';
     public thyExpandTriggerAction: ThyCascaderExpandTrigger = 'click';
@@ -385,13 +391,14 @@ class CascaderBasicComponent {
     public width!: number;
     public loadingDone = true;
 
-    @ViewChild('cascader', { static: true }) cascaderRef!: ThyCascader;
+    @ViewChild('cascader', { static: true })
+    cascaderRef!: ThyCascader;
 
-    thyExpandStatusChange = jasmine.createSpy('thyExpandStatusChange callback');
+    thyExpandStatusChange = vi.fn().mockName('thyExpandStatusChange callback');
 
-    onInputChange = jasmine.createSpy('thyInputChange');
+    onInputChange = vi.fn().mockName('thyInputChange');
 
-    onLegacySearch = jasmine.createSpy('thyOnSearch');
+    onLegacySearch = vi.fn().mockName('thyOnSearch');
 
     // onChanges = jasmine.createSpy('onChanges callback');
 
@@ -418,6 +425,8 @@ class CascaderBasicComponent {
         return customOptions;
     }
 }
+let cascaderLoadSucceeds = true;
+
 @Component({
     selector: 'thy-cascader-load',
     template: ` <thy-cascader [thyLoadData]="thyLoadData" [(ngModel)]="curVal" style="width:400px;"> </thy-cascader> `,
@@ -437,14 +446,13 @@ class CascaderBasicComponent {
     imports: [FormsModule, OverlayModule, ThyCascaderModule, ThyFlexibleTextModule, ThyIconModule]
 })
 class CascaderLoadComponent {
-    success = true;
     public curVal: string | string[] = 'zhejiang';
 
     constructor() {}
 
     thyLoadData = (option: any) => {
         return new Promise<void>((res, rej) => {
-            if (this.success) {
+            if (cascaderLoadSucceeds) {
                 option.children = clone(customerOptions);
                 res(option);
             } else {
@@ -554,7 +562,7 @@ class CascaderMultipleComponent {
         ['beijing', 'shixiaqu', 'haidianqu'],
         ['tianjinshi', 'shixiaqu', 'hepingqu']
     ];
-    public selectSpy = jasmine.createSpy('multiple select option');
+    public selectSpy = vi.fn().mockName('multiple select option');
 
     public isShowSearch: boolean = false;
 
@@ -616,7 +624,7 @@ class CascaderCustomLabelPropertyComponent {
 
     public multipleVal: string[][] = [['65518b58c012b3be15145d4d']];
 
-    public selectSpy = jasmine.createSpy('multiple select option');
+    public selectSpy = vi.fn().mockName('multiple select option');
 
     public customOptions: SafeAny[] | undefined = [
         { text: '白天', _id: 'day', children: [], isLeaf: true },
@@ -624,6 +632,8 @@ class CascaderCustomLabelPropertyComponent {
     ];
 
     public isOnlySelectLeaf = true;
+
+    public disabled = false;
 
     constructor() {}
 
@@ -1079,24 +1089,23 @@ describe('thy-cascader', () => {
             expect(pane.style.minWidth).toEqual('122px');
         }));
 
-        xit('should change height when the window is resized', fakeAsync(() => {
+        it.skip('should change height when the window is resized', fakeAsync(() => {
             const element = component.cascaderRef.trigger().nativeElement as Element;
-            const getBoundingClientRect = spyOn(element, 'getBoundingClientRect');
+            const getBoundingClientRect = vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(undefined);
 
-            getBoundingClientRect.and.returnValues(
-                {
+            getBoundingClientRect
+                .mockReturnValueOnce({
                     height: 10,
                     width: 20,
                     top: 30,
                     left: 4
-                },
-                {
+                } as DOMRect)
+                .mockReturnValueOnce({
                     height: 50,
                     width: 60,
                     top: 70,
                     left: 80
-                }
-            );
+                } as DOMRect);
             dispatchFakeEvent(debugElement.query(By.css('input')).nativeElement, 'click', true);
             const event = new Event('resize');
             window.dispatchEvent(event);
@@ -1219,7 +1228,7 @@ describe('thy-cascader', () => {
         it('should call onFocus methods when focus', fakeAsync(() => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const focusSpy = spyOn<any>(fixture.componentInstance.cascader, 'onFocus').and.callThrough();
+            const focusSpy = vi.spyOn(fixture.componentInstance.cascader, 'onFocus');
             const cascaderElement = fixture.debugElement.query(By.directive(ThyCascader)).nativeElement;
             dispatchFakeEvent(cascaderElement, 'focus');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -1231,7 +1240,7 @@ describe('thy-cascader', () => {
         it('should call onBlur methods when blur', fakeAsync(() => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const blurSpy = spyOn<any>(fixture.componentInstance.cascader, 'onBlur').and.callThrough();
+            const blurSpy = vi.spyOn(fixture.componentInstance.cascader, 'onBlur');
             const cascaderElement = fixture.debugElement.query(By.directive(ThyCascader)).nativeElement;
             dispatchFakeEvent(cascaderElement, 'blur');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -1307,8 +1316,8 @@ describe('thy-cascader', () => {
 
         it('should emit thyInputChange and thyOnSearch when searching with thySearchable', fakeAsync(() => {
             fixture.componentInstance.isSearchable = true;
-            fixture.componentInstance.onInputChange.calls.reset();
-            fixture.componentInstance.onLegacySearch.calls.reset();
+            fixture.componentInstance.onInputChange.mockClear();
+            fixture.componentInstance.onLegacySearch.mockClear();
             const trigger = fixture.debugElement.query(By.css('.form-control-custom')).nativeElement;
             trigger.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -1603,13 +1612,13 @@ describe('thy-cascader', () => {
         let debugElement!: DebugElement;
 
         beforeEach(() => {
+            cascaderLoadSucceeds = true;
             fixture = TestBed.createComponent(CascaderLoadComponent);
             component = fixture.componentRef.instance;
             debugElement = fixture.debugElement;
         });
 
         it('should load data', async () => {
-            component.success = true;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
@@ -1623,7 +1632,11 @@ describe('thy-cascader', () => {
         });
 
         it('should load data error', async () => {
-            component.success = false;
+            fixture.destroy();
+            cascaderLoadSucceeds = false;
+            fixture = TestBed.createComponent(CascaderLoadComponent);
+            component = fixture.componentRef.instance;
+            debugElement = fixture.debugElement;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             await fixture.whenStable();
@@ -1664,32 +1677,23 @@ describe('thy-cascader', () => {
             expect(component).toBeTruthy();
         });
 
-        it('should display custom label', done => {
+        it('should display custom label', async () => {
+            const displayed = firstValueFrom(component.isDisplayName$);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            component.isDisplayName$
-                .pipe(take(1))
-                .toPromise()
-                .then(() => {
-                    const el = debugElement.query(By.css('.thy-cascader-picker-label .display-name-last'));
-                    expect(el).toBeTruthy();
-                    done();
-                });
+            await displayed;
+            const el = debugElement.query(By.css('.thy-cascader-picker-label .display-name-last'));
+            expect(el).toBeTruthy();
         });
 
-        it('should display custom label multi', done => {
+        it('should display custom label multi', async () => {
             component.curVal = ['zhejiang', 'hangzhou', 'xihu'];
+            const displayed = firstValueFrom(component.isDisplayName$);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-
-            component.isDisplayName$
-                .pipe(take(1))
-                .toPromise()
-                .then(() => {
-                    expect(debugElement.queryAll(By.css('.thy-cascader-picker-label .display-name-last')).length === 1).toBeTruthy();
-                    expect(debugElement.queryAll(By.css('.thy-cascader-picker-label .display-name-no-last')).length === 2).toBeTruthy();
-                    done();
-                });
+            await displayed;
+            expect(debugElement.queryAll(By.css('.thy-cascader-picker-label .display-name-last')).length === 1).toBeTruthy();
+            expect(debugElement.queryAll(By.css('.thy-cascader-picker-label .display-name-no-last')).length === 2).toBeTruthy();
         });
 
         it('should display custom option', fakeAsync(() => {
@@ -1887,13 +1891,17 @@ describe('thy-cascader', () => {
             expect(originFirstLevelItemLength).toBe(updateFirstLevelItem.length);
         });
 
-        it('should show nothing when ngModel is []', fakeAsync(() => {
+        it('should show nothing when ngModel is []', async () => {
+            await fixture.whenStable();
             component.multipleVal = [];
+            fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            fixture.detectChanges();
+            await fixture.whenStable();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const labels = debugElement.queryAll(By.css('.choice-item'));
             expect(labels.length).toBe(0);
-        }));
+        });
 
         it('should show selected value in form-control when options is disabled', async () => {
             component.multipleOptions = setDisabledOptions(component.multipleVal);

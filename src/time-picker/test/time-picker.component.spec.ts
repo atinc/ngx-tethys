@@ -132,7 +132,7 @@ describe('ThyTimePickerComponent', () => {
             fixture.detectChanges();
             expect(debugElementQuery(clearBtnSelector)).not.toBeNull();
 
-            const valueChange = spyOn(fixtureInstance, 'onValueChange');
+            const valueChange = vi.spyOn(fixtureInstance, 'onValueChange').mockReturnValue(undefined);
             debugElementQuery(`${clearBtnSelector} thy-icon`).nativeElement.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -325,7 +325,7 @@ describe('ThyTimePickerComponent', () => {
         }));
 
         it('should emit openChange on open/close overlay', fakeAsync(() => {
-            const openChange = spyOn(fixtureInstance, 'onOpenChange');
+            const openChange = vi.spyOn(fixtureInstance, 'onOpenChange').mockReturnValue(undefined);
 
             openOverlay();
             expect(openChange).toHaveBeenCalledWith(true);
@@ -337,7 +337,7 @@ describe('ThyTimePickerComponent', () => {
 
         it('should change value when custom input', fakeAsync(() => {
             const fakeInputValue = '10:20:03';
-            const valueChange = spyOn(fixtureInstance, 'onValueChange');
+            const valueChange = vi.spyOn(fixtureInstance, 'onValueChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             getTimePickerInput().value = fakeInputValue;
@@ -349,7 +349,7 @@ describe('ThyTimePickerComponent', () => {
             fixture.detectChanges();
             expect(valueChange).toHaveBeenCalled();
             tick();
-            expect(valueChange.calls.mostRecent().args[0].getTime() === new Date().setHours(10, 20, 3)).toBeTruthy();
+            expect((vi.mocked(valueChange).mock.lastCall as any[])[0].getTime() === new Date().setHours(10, 20, 3)).toBeTruthy();
 
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -360,7 +360,7 @@ describe('ThyTimePickerComponent', () => {
             tick();
             expect(valueChange).toHaveBeenCalled();
             tick();
-            expect(valueChange.calls.mostRecent().args[0]).toBeNull();
+            expect((vi.mocked(valueChange).mock.lastCall as any[])[0]).toBeNull();
         }));
 
         it('should roll back only the illegal hour, minute, or second', fakeAsync(() => {
@@ -456,26 +456,26 @@ describe('ThyTimePickerComponent', () => {
 
             openOverlay();
 
-            const valueChange = spyOn(fixtureInstance, 'onValueChange');
+            const valueChange = vi.spyOn(fixtureInstance, 'onValueChange').mockReturnValue(undefined);
 
             getHourColumnChildren(5).click();
             newDate.setHours(5);
             expect(valueChange).toHaveBeenCalled();
-            expect(valueChange.calls.mostRecent().args[0].getTime() === newDate.getTime()).toBeTruthy();
+            expect((vi.mocked(valueChange).mock.lastCall as any[])[0].getTime() === newDate.getTime()).toBeTruthy();
 
             tick(200);
 
             getMinuteColumnChildren(10).click();
             newDate.setMinutes(10);
             expect(valueChange).toHaveBeenCalled();
-            expect(valueChange.calls.mostRecent().args[0].getTime() === newDate.getTime()).toBeTruthy();
+            expect((vi.mocked(valueChange).mock.lastCall as any[])[0].getTime() === newDate.getTime()).toBeTruthy();
 
             tick(200);
 
             getSecondColumnChildren(30).click();
             newDate.setSeconds(30);
             expect(valueChange).toHaveBeenCalled();
-            expect(valueChange.calls.mostRecent().args[0].getTime() === newDate.getTime()).toBeTruthy();
+            expect((vi.mocked(valueChange).mock.lastCall as any[])[0].getTime() === newDate.getTime()).toBeTruthy();
 
             expect(getTimePickerPanel()).not.toBeNull();
         }));
@@ -489,17 +489,17 @@ describe('ThyTimePickerComponent', () => {
 
             openOverlay();
 
-            const valueChange = spyOn(fixtureInstance, 'onValueChange');
+            const valueChange = vi.spyOn(fixtureInstance, 'onValueChange').mockReturnValue(undefined);
 
             overlayQuery('.thy-time-picker-panel-time-confirm').click();
             expect(valueChange).toHaveBeenCalled();
-            expect(valueChange.calls.mostRecent().args[0].getTime() === date.getTime()).toBeTruthy();
+            expect((vi.mocked(valueChange).mock.lastCall as any[])[0].getTime() === date.getTime()).toBeTruthy();
 
             tick(200);
 
             getTimePickerInput().dispatchEvent(new KeyboardEvent('keyup', { key: 'enter' }));
             expect(valueChange).toHaveBeenCalled();
-            expect(valueChange.calls.mostRecent().args[0].getTime() === date.getTime()).toBeTruthy();
+            expect((vi.mocked(valueChange).mock.lastCall as any[])[0].getTime() === date.getTime()).toBeTruthy();
         }));
     });
 

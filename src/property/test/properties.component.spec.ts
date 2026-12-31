@@ -70,7 +70,7 @@ class ThyPropertiesTestBasicComponent {
 
     showAddress = false;
 
-    editingChangeSpy = jasmine.createSpy('editing change');
+    editingChangeSpy = vi.fn().mockName('editing change');
 
     editingChange(event: boolean) {
         this.editingChangeSpy(event);
@@ -221,7 +221,7 @@ describe(`thy-properties`, () => {
             fixture.detectChanges();
 
             const itemContentElement = basicComponent.agePropertyItemComponent().itemContent().nativeElement;
-            const setEditingSpy = spyOn(basicComponent.agePropertyItemComponent(), 'setEditing');
+            const setEditingSpy = vi.spyOn(basicComponent.agePropertyItemComponent(), 'setEditing').mockReturnValue(undefined);
             itemContentElement.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -242,7 +242,9 @@ describe(`thy-properties`, () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
-            const unsubscribeSpy = spyOn((basicComponent.agePropertyItemComponent() as SafeAny).clickEventSubscription, 'unsubscribe');
+            const unsubscribeSpy = vi
+                .spyOn((basicComponent.agePropertyItemComponent() as SafeAny).clickEventSubscription, 'unsubscribe')
+                .mockReturnValue(undefined);
             basicComponent.editable = false;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -365,7 +367,7 @@ describe(`thy-properties`, () => {
             expect(propertyItemContent.children.length).toEqual(2);
             const operation = propertyItemContent.children[1];
             expect(operation.classList.contains('thy-property-item-operation')).toBeTruthy();
-            expect(operation.textContent).toBeTruthy('Add');
+            expect(operation.textContent, 'Add').toBeTruthy();
         });
 
         it('should create operation with vertical layout', () => {
@@ -383,7 +385,7 @@ describe(`thy-properties`, () => {
             expect(label.children.length).toEqual(2);
             const operation = label.children[1];
             expect(operation.classList.contains('thy-property-item-operation')).toBeTruthy();
-            expect(operation.textContent).toBeTruthy('Add');
+            expect(operation.textContent, 'Add').toBeTruthy();
 
             const content = propertyItemElement.children[1];
             expect(content).toBeTruthy();

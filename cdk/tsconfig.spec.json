@@ -1,11 +1,14 @@
-/* To learn more about this file see: https://angular.io/config/tsconfig. */
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "outDir": "../out-tsc/spec",
-    "types": ["jasmine", "ng-dev-mode"]
+    "isolatedModules": true,
+    "typeRoots": ["../node_modules/@types", "../node_modules", "../typings"],
+    "types": ["vitest/globals", "ng-dev-mode"]
   },
-  "files": ["test.ts"],
+  "files": ["test-setup.ts"],
   "include": ["**/*.ts", "**/*.spec.ts"],
-  "angularCompilerOptions": {}
+  "angularCompilerOptions": {
+    "strictTemplates": false
+  }
 }

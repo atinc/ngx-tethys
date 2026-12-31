@@ -103,7 +103,7 @@ describe('input search', () => {
     }));
 
     it('should trigger ngModel change', fakeAsync(() => {
-        const modelChangeSpy = spyOn(basicTestComponent, 'modelChange');
+        const modelChangeSpy = vi.spyOn(basicTestComponent, 'modelChange').mockReturnValue(undefined);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         expect(modelChangeSpy).not.toHaveBeenCalled();
@@ -212,7 +212,7 @@ describe('input search', () => {
         const closeIcon = debugSearchElement.nativeElement.querySelector('.input-append');
         expect(closeIcon).toBeTruthy();
 
-        const afterClearSpy = jasmine.createSpy('after clear spy');
+        const afterClearSpy = vi.fn().mockName('after clear spy');
         debugSearchElement.componentInstance.thyClear.subscribe(() => {
             afterClearSpy();
         });
@@ -269,7 +269,7 @@ describe('input search', () => {
         expect(searchElement.querySelector('.close')).toBeFalsy();
         expect(searchElement.classList.contains('thy-input-search-before-with-clear')).toBe(false);
 
-        const afterClearSpy = jasmine.createSpy('after clear spy');
+        const afterClearSpy = vi.fn().mockName('after clear spy');
         debugSearchElement.componentInstance.thyClear.subscribe(() => {
             afterClearSpy();
         });
@@ -297,7 +297,7 @@ describe('input search', () => {
     it('should call blur methods when blur', fakeAsync(() => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        const touchSpy = spyOn<any>(fixture.componentInstance.inputSearchComponent(), 'onTouchedFn');
+        const touchSpy = vi.spyOn(fixture.componentInstance.inputSearchComponent() as any, 'onTouchedFn').mockReturnValue(undefined);
         const trigger = fixture.debugElement.query(By.css('.input-search-control')).nativeElement;
         dispatchFakeEvent(trigger, 'blur');
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -318,10 +318,12 @@ describe('input search', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
-        const onBlurValidationSpy = spyOn(
-            fixture.componentInstance.inputSearchComponent() as unknown as { __onBlurValidation: Function },
-            '__onBlurValidation'
-        );
+        const onBlurValidationSpy = vi
+            .spyOn(
+                fixture.componentInstance.inputSearchComponent() as any,
+                '__onBlurValidation'
+            )
+            .mockReturnValue(undefined);
 
         dispatchFakeEvent(fixture.componentInstance.inputSearchComponent().inputElement()?.nativeElement, 'focus');
 
@@ -336,15 +338,16 @@ describe('input search', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
-        const onBlurValidationSpy = spyOn(
-            fixture.componentInstance.inputSearchComponent() as unknown as { __onBlurValidation: Function },
-            '__onBlurValidation'
-        );
+        const onBlurValidationSpy = vi
+            .spyOn(
+                fixture.componentInstance.inputSearchComponent() as unknown as {
+                    __onBlurValidation: Function;
+                } as any,
+                '__onBlurValidation'
+            )
+            .mockReturnValue(undefined);
 
-        const inputAutoFocusSpy = spyOn(
-            fixture.componentInstance.inputSearchComponent().inputElement()?.nativeElement,
-            'focus'
-        ).and.callThrough();
+        const inputAutoFocusSpy = vi.spyOn(fixture.componentInstance.inputSearchComponent().inputElement()?.nativeElement, 'focus');
 
         const inputSearchTrigger = fixture.debugElement.query(By.css('.thy-input-search')).nativeElement;
         dispatchFakeEvent(inputSearchTrigger, 'focus');

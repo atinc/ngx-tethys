@@ -21,7 +21,7 @@ describe('HotkeyDispatcher', () => {
         }));
 
         it('should be correctly subscribed hotkey event', fakeAsync(() => {
-            const spy = jasmine.createSpy('hotkey callback');
+            const spy = vi.fn().mockName('hotkey callback');
             const subscription = hotkeyDispatcher.keydown(metaEnterCode).subscribe(spy);
             expect(spy).not.toHaveBeenCalled();
             document.dispatchEvent(metaEnterCodeEvent);
@@ -35,7 +35,7 @@ describe('HotkeyDispatcher', () => {
 
         it('should be correctly subscribed hotkey event with scope', fakeAsync(() => {
             const scope = document.createElement('div');
-            const spy = jasmine.createSpy('hotkey callback');
+            const spy = vi.fn().mockName('hotkey callback');
             const subscription = hotkeyDispatcher.keydown(metaEnterCode, scope).subscribe(spy);
             expect(spy).not.toHaveBeenCalled();
             scope.dispatchEvent(metaEnterCodeEvent);
@@ -53,7 +53,7 @@ describe('HotkeyDispatcher', () => {
             input.type = 'text';
             document.body.appendChild(input);
             // bind hotkey to document
-            const spy1 = jasmine.createSpy('hotkey callback');
+            const spy1 = vi.fn().mockName('hotkey callback');
             hotkeyDispatcher.keydown(metaEnterCode).subscribe(spy1);
             input.focus();
             document.dispatchEvent(metaEnterCodeEvent);
@@ -65,7 +65,7 @@ describe('HotkeyDispatcher', () => {
             expect(spy1).toHaveBeenCalledTimes(1);
 
             // bind hotkey to input
-            const spy2 = jasmine.createSpy('hotkey callback');
+            const spy2 = vi.fn().mockName('hotkey callback');
             hotkeyDispatcher.keydown(controlEnterCode, input).subscribe(spy2);
             input.dispatchEvent(controlEnterCodeEvent);
             tick();

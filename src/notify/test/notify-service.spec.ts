@@ -27,7 +27,8 @@ const DEFAULT_DURATION_TIME = 4500;
 export class ThyNotifyBasicComponent implements OnInit {
     private notifyService = coreInject(ThyNotifyService);
 
-    @ViewChild('content') contentTemplate!: TemplateRef<any>;
+    @ViewChild('content')
+    contentTemplate!: TemplateRef<any>;
 
     option!: ThyNotifyConfig;
 
@@ -245,7 +246,7 @@ describe('ThyNotify', () => {
         }));
 
         it('When detail is an object, it should be a clickable link', fakeAsync(() => {
-            const actionSpy = jasmine.createSpy('inside event');
+            const actionSpy = vi.fn().mockName('inside event');
             const detail = {
                 link: 'Preview',
                 content: 'Preview Content'
@@ -461,8 +462,8 @@ describe('ThyNotify', () => {
         }));
 
         it('should render actions correctly', fakeAsync(() => {
-            const action1Spy = jasmine.createSpy('action1');
-            const action2Spy = jasmine.createSpy('action2');
+            const action1Spy = vi.fn().mockName('action1');
+            const action2Spy = vi.fn().mockName('action2');
 
             componentInstance.option = {
                 title: 'ngx tethys notify',
@@ -489,7 +490,7 @@ describe('ThyNotify', () => {
         }));
 
         it('should call onClick when action button is clicked', fakeAsync(() => {
-            const actionSpy = jasmine.createSpy('action');
+            const actionSpy = vi.fn().mockName('action');
 
             componentInstance.option = {
                 title: 'ngx tethys notify',

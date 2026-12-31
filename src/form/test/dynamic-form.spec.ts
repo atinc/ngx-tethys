@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { Component, viewChild, ChangeDetectionStrategy, input, ChangeDetectorRef } from '@angular/core';
-import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Field, FormField, ValidationError } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -30,7 +30,7 @@ import { SafeAny } from 'ngx-tethys/types';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormField]
 })
-class TestMemberFieldComponent {
+export class TestMemberFieldComponent {
     readonly field = input.required<Field<SafeAny>>();
     readonly fieldSchema = input.required<ThyDynamicFormFieldSchema>();
     readonly size = input('md');
@@ -131,6 +131,15 @@ describe('dynamic-form', () => {
 
     function setValue(value: ThyDynamicFormValue) {
         testComponent.value = value;
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+        fixture.detectChanges();
+    }
+
+    async function settleForm() {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+        fixture.detectChanges();
+        TestBed.tick();
+        await fixture.whenStable();
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     }
@@ -241,7 +250,7 @@ describe('dynamic-form', () => {
         });
     }));
 
-    it('should not emit when the initial async validation settles', fakeAsync(() => {
+    it('should not emit when the initial async validation settles', async () => {
         let resolveValidation: ((errors: ValidationError | ValidationError[] | null) => void) | undefined;
         setFields([
             {
@@ -256,7 +265,7 @@ describe('dynamic-form', () => {
                 ]
             }
         ]);
-        tick();
+        TestBed.tick();
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
@@ -264,13 +273,11 @@ describe('dynamic-form', () => {
         expect(testComponent.statusChanges).toEqual([]);
 
         resolveValidation?.(null);
-        flushMicrotasks();
-        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
-        fixture.detectChanges();
+        await settleForm();
 
         expect(testComponent.dynamicForm().getField('code')().pending()).toBe(false);
         expect(testComponent.statusChanges).toEqual([]);
-    }));
+    });
 
     it('should reject duplicate field keys before building the form', () => {
         expect(() =>
@@ -458,7 +465,7 @@ describe('dynamic-form', () => {
         ).toEqual(['passwordMismatch', 'firstCustomError', 'secondCustomError']);
     }));
 
-    it('should show custom validator payload when the validator returns a Promise', fakeAsync(() => {
+    it('should show custom validator payload when the validator returns a Promise', async () => {
         setFields([
             {
                 key: 'code',
@@ -478,16 +485,12 @@ describe('dynamic-form', () => {
         input.value = 'no';
         dispatchFakeEvent(input, 'input');
         dispatchFakeEvent(input, 'blur');
-        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
-        fixture.detectChanges();
-        tick();
-        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
-        fixture.detectChanges();
+        await settleForm();
         expect(formElement.textContent).toContain('必须输入 ok');
         expect(formElement.querySelector('input')?.classList.contains('is-invalid')).toBe(true);
-    }));
+    });
 
-    it('should aggregate asynchronous validator errors and preserve rejected validators', fakeAsync(() => {
+    it('should aggregate asynchronous validator errors and preserve rejected validators', async () => {
         setFields([
             {
                 key: 'code',
@@ -503,17 +506,14 @@ describe('dynamic-form', () => {
             { key: 'expectedCode', kind: 'input' }
         ]);
         setValue({ code: 'wrong', expectedCode: 'ok' });
-        tick();
-        flushMicrotasks();
-        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
-        fixture.detectChanges();
+        await settleForm();
 
         const errors = testComponent.dynamicForm().getField('code')().errors();
         expect(errors.map(error => error.kind)).toEqual(['firstAsyncError', 'secondAsyncError', 'asyncValidation']);
         expect(errors[2].message).toBe('validation failed');
-    }));
+    });
 
-    it('should emit only when the final stable status changes after async validation', fakeAsync(() => {
+    it('should emit only when the final stable status changes after async validation', async () => {
         const validationResolvers: Array<(errors: ValidationError | ValidationError[] | null) => void> = [];
         setFields([
             {
@@ -529,11 +529,9 @@ describe('dynamic-form', () => {
                 ]
             }
         ]);
-        tick();
+        TestBed.tick();
         validationResolvers.shift()?.(null);
-        flushMicrotasks();
-        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
-        fixture.detectChanges();
+        await settleForm();
 
         expect(testComponent.dynamicForm().status().valid).toBe(true);
         expect(testComponent.statusChanges).toEqual([]);
@@ -543,15 +541,13 @@ describe('dynamic-form', () => {
         dispatchFakeEvent(input, 'input');
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        tick();
+        TestBed.tick();
 
         expect(testComponent.dynamicForm().getField('code')().pending()).toBe(true);
         expect(testComponent.statusChanges).toEqual([]);
 
         validationResolvers.shift()?.(null);
-        flushMicrotasks();
-        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
-        fixture.detectChanges();
+        await settleForm();
 
         expect(testComponent.dynamicForm().getField('code')().pending()).toBe(false);
         expect(testComponent.dynamicForm().status().valid).toBe(true);
@@ -561,14 +557,12 @@ describe('dynamic-form', () => {
         dispatchFakeEvent(input, 'input');
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        tick();
+        TestBed.tick();
 
         expect(testComponent.statusChanges).toEqual([]);
 
         validationResolvers.shift()?.({ kind: 'unavailable', message: '该值已被占用' });
-        flushMicrotasks();
-        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
-        fixture.detectChanges();
+        await settleForm();
 
         expect(testComponent.dynamicForm().status().invalid).toBe(true);
         expect(testComponent.statusChanges).toEqual([
@@ -578,7 +572,7 @@ describe('dynamic-form', () => {
                 submitting: false
             }
         ]);
-    }));
+    });
 
     it('should update select disabled state when fields change', fakeAsync(() => {
         const options = [{ value: 'organization-a', label: 'Organization A' }];
@@ -714,7 +708,7 @@ describe('dynamic-form', () => {
         expect(testComponent.dynamicForm().getField('name')().value()).toBe('Ada');
     });
 
-    it('should update the model after a numeric debounce', fakeAsync(() => {
+    it('should update the model after a numeric debounce', async () => {
         setFields([{ key: 'name', kind: 'input', debounce: 300 }]);
         const input = formElement.querySelector('input')!;
         input.value = 'Ada';
@@ -723,11 +717,10 @@ describe('dynamic-form', () => {
         fixture.detectChanges();
         expect(testComponent.dynamicForm().getField('name')().value()).toBe('');
 
-        tick(300);
-        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
-        fixture.detectChanges();
+        await new Promise(resolve => setTimeout(resolve, 300));
+        await settleForm();
         expect(testComponent.dynamicForm().getField('name')().value()).toBe('Ada');
-    }));
+    });
 
     it('should update and show errors after blur when debounce is blur', () => {
         setFields([{ key: 'name', kind: 'input', debounce: 'blur', props: { required: true, minlength: 2 } }]);

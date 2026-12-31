@@ -251,7 +251,7 @@ describe('ThyInnerTimePickerComponent', () => {
             flush();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
+            const dateChangeSpy = vi.spyOn(fixtureInstance, 'onDateChange').mockReturnValue(undefined);
 
             const secondsContainer = getSecondsContainer();
             secondsContainer.value = '99';
@@ -291,7 +291,7 @@ describe('ThyInnerTimePickerComponent', () => {
             expect(getHoursContainer().value).toBe('12');
             expect(getMinutesContainer().value).toBe('22');
             expect(dateChangeSpy).toHaveBeenCalledTimes(1);
-            const emitted = dateChangeSpy.calls.mostRecent().args[0] as Date;
+            const emitted = (vi.mocked(dateChangeSpy).mock.lastCall as any[])[0] as unknown as Date;
             expect(emitted.getHours()).toBe(12);
             expect(emitted.getMinutes()).toBe(22);
             expect(emitted.getSeconds()).toBe(30);
@@ -354,7 +354,7 @@ describe('ThyInnerTimePickerComponent', () => {
 
         describe('optional seconds focus and blur', () => {
             beforeEach(() => {
-                spyOn(Date, 'now').and.returnValue(new Date('2024-06-01 08:09:07').getTime());
+                vi.spyOn(Date, 'now').mockReturnValue(new Date('2024-06-01 08:09:07').getTime());
             });
 
             function setupOptionalSeconds(startDate: Date, prefillSeconds = false): void {
@@ -423,7 +423,7 @@ describe('ThyInnerTimePickerComponent', () => {
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
-                const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
+                const dateChangeSpy = vi.spyOn(fixtureInstance, 'onDateChange').mockReturnValue(undefined);
                 blurSecondsInput();
                 expect(dateChangeSpy).not.toHaveBeenCalled();
                 expect(getSecondsContainer().value).toBe('');
@@ -595,7 +595,7 @@ describe('ThyInnerTimePickerComponent', () => {
             flush();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
+            const dateChangeSpy = vi.spyOn(fixtureInstance, 'onDateChange').mockReturnValue(undefined);
             const hoursContainer = getHoursContainer();
             const minutesContainer = getMinutesContainer();
             const secondsContainer = getSecondsContainer();
@@ -653,7 +653,7 @@ describe('ThyInnerTimePickerComponent', () => {
             flush();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
+            const dateChangeSpy = vi.spyOn(fixtureInstance, 'onDateChange').mockReturnValue(undefined);
             const meridianBtn = getMeridianBtn();
             dispatchMouseEvent(meridianBtn, 'click');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -678,7 +678,7 @@ describe('ThyInnerTimePickerComponent', () => {
             flush();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
+            const dateChangeSpy = vi.spyOn(fixtureInstance, 'onDateChange').mockReturnValue(undefined);
             const hoursContainer = getHoursContainer();
             hoursContainer.value = '10';
             dispatchFakeEvent(hoursContainer, 'change');
@@ -705,7 +705,7 @@ describe('ThyInnerTimePickerComponent', () => {
             flush();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const dateChangeSpy = spyOn(fixtureInstance, 'onDateChange');
+            const dateChangeSpy = vi.spyOn(fixtureInstance, 'onDateChange').mockReturnValue(undefined);
             const hoursContainer = getHoursContainer();
             hoursContainer.value = '10';
             fixtureInstance.timePicker().minutes = '66';
@@ -716,7 +716,7 @@ describe('ThyInnerTimePickerComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(dateChangeSpy).toHaveBeenCalledTimes(1);
-            const emitted = dateChangeSpy.calls.mostRecent().args[0] as Date;
+            const emitted = (vi.mocked(dateChangeSpy).mock.lastCall as any[])[0] as unknown as Date;
             expect(emitted.getHours()).toBe(10);
             expect(emitted.getMinutes()).toBe(5);
             expect(emitted.getSeconds()).toBe(2);

@@ -26,7 +26,7 @@ export function createMouseEvent(
         type,
         /* canBubble */ true,
         /* cancelable */ true,
-        /* view */ window,
+        /* view */ null as any,
         /* detail */ 0,
         /* screenX */ screenX,
         /* screenY */ screenY,
@@ -67,7 +67,7 @@ export function createPointerEvent(type: string, clientX = 0, clientY = 0, optio
     return new PointerEvent(type, {
         bubbles: true,
         cancelable: true,
-        view: window,
+        view: null,
         clientX,
         clientY,
         ...options
@@ -85,7 +85,7 @@ export function createTouchEvent(type: string, pageX = 0, pageY = 0) {
     const touchDetails = { pageX, pageY };
 
     // TS3.6 removes the initUIEvent method and suggests porting to "new UIEvent()".
-    (event as any).initUIEvent(type, true, true, window, 0);
+    (event as any).initUIEvent(type, true, true, null, 0);
 
     // Most of the browsers don't have a "initTouchEvent" method that can be used to define
     // the touch details.
@@ -107,7 +107,7 @@ export function createKeyboardEvent(type: string, keyCode: number = 0, key: stri
     // Firefox does not support `initKeyboardEvent`, but supports `initKeyEvent`.
     // https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/initKeyEvent.
     if ((event as any).initKeyEvent !== undefined) {
-        (event as any).initKeyEvent(type, true, true, window, modifiers.control, modifiers.alt, modifiers.shift, modifiers.meta, keyCode);
+        (event as any).initKeyEvent(type, true, true, null, modifiers.control, modifiers.alt, modifiers.shift, modifiers.meta, keyCode);
     } else {
         // `initKeyboardEvent` expects to receive modifiers as a whitespace-delimited string
         // See https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/initKeyboardEvent
@@ -136,7 +136,7 @@ export function createKeyboardEvent(type: string, keyCode: number = 0, key: stri
             type,
             true /* canBubble */,
             true /* cancelable */,
-            window /* view */,
+            null /* view */,
             0 /* char */,
             key /* key */,
             0 /* location */,

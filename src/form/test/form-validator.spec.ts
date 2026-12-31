@@ -158,7 +158,7 @@ describe('form-validator-loader', () => {
 
     it('should invoke custom showElementError function success', () => {
         const [_group, element] = createFromGroup();
-        const showElementErrorSpy = jasmine.createSpy('show element error spy');
+        const showElementErrorSpy = vi.fn().mockName('show element error spy');
 
         TestBed.resetTestingModule();
         TestBed.configureTestingModule({
@@ -180,7 +180,7 @@ describe('form-validator-loader', () => {
 
     it('should invoke custom removeElementError function success', () => {
         const [_group, element] = createFromGroup();
-        const removeElementErrorSpy = jasmine.createSpy('remove element error spy');
+        const removeElementErrorSpy = vi.fn().mockName('remove element error spy');
 
         TestBed.resetTestingModule();
         TestBed.configureTestingModule({

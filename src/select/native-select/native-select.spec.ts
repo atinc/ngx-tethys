@@ -32,7 +32,7 @@ class BasicNativeSelectComponent {
     size = 'md';
     appearance: ThyFormControlAppearance = 'outline';
     disabled = true;
-    change(): void {}
+    change(_event?: unknown): void {}
 }
 
 describe(`select`, () => {
@@ -172,7 +172,7 @@ describe(`select`, () => {
         }));
 
         it('show clear value when click remove btn', fakeAsync(() => {
-            const spy = spyOn(fixture.componentInstance, 'change');
+            const spy = vi.spyOn(fixture.componentInstance, 'change').mockReturnValue(undefined);
             fixture.componentInstance.allowClear = true;
             fixture.componentInstance.value = '有值了';
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -199,7 +199,7 @@ describe(`select`, () => {
             fixture.detectChanges();
             const selectNativeElement = fixture.debugElement.query(By.css('select')).nativeElement;
             const component = debugComponent.componentInstance;
-            const changeSpy = spyOn(testComponent, 'change');
+            const changeSpy = vi.spyOn(testComponent, 'change').mockReturnValue(undefined);
 
             expect(component.disabled()).toBe(false);
             expect(selectNativeElement.disabled).toBe(false);
@@ -216,7 +216,7 @@ describe(`select`, () => {
             fixture.detectChanges();
             tick();
             expect(selectNativeElement.disabled).toBe(true);
-            changeSpy.calls.reset();
+            changeSpy.mockClear();
             const previousValue = testComponent.value;
             selectNativeElement.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -229,8 +229,8 @@ describe(`select`, () => {
         it('should call blur methods when blur', fakeAsync(() => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const touchSpy = spyOn<any>(fixture.componentInstance.selectComponent(), 'onTouchedFn');
-            const blurSpy = spyOn<any>(fixture.componentInstance.selectComponent(), 'onBlur').and.callThrough();
+            const touchSpy = vi.spyOn(fixture.componentInstance.selectComponent() as any, 'onTouchedFn').mockReturnValue(undefined);
+            const blurSpy = vi.spyOn(fixture.componentInstance.selectComponent(), 'onBlur');
             const trigger = fixture.debugElement.query(By.css('select')).nativeElement;
             dispatchFakeEvent(trigger, 'blur');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -243,7 +243,7 @@ describe(`select`, () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
-            const blurSpy = spyOn<any>(fixture.componentInstance.selectComponent(), 'onTouchedFn');
+            const blurSpy = vi.spyOn(fixture.componentInstance.selectComponent() as any, 'onTouchedFn').mockReturnValue(undefined);
             const trigger = fixture.debugElement.query(By.css('select')).nativeElement;
             fixture.componentInstance.selectComponent().onBlur({ relatedTarget: trigger } as FocusEvent);
 
@@ -256,7 +256,7 @@ describe(`select`, () => {
         it('should call onFocus methods when focus', fakeAsync(() => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const focusSpy = spyOn<any>(fixture.componentInstance.selectComponent(), 'onFocus').and.callThrough();
+            const focusSpy = vi.spyOn(fixture.componentInstance.selectComponent(), 'onFocus');
 
             dispatchFakeEvent(selectElement, 'focus');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();

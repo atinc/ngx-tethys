@@ -13,7 +13,7 @@ import { DateTableCell } from './date-table-cell.component';
         </ng-template>
     `
 })
-class TestHostComponent {
+export class TestHostComponent {
     readonly testTemplate = viewChild<TemplateRef<Date>>('testTemplate');
 
     sanitizer = inject(DomSanitizer);

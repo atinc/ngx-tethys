@@ -124,7 +124,7 @@ describe('thy-alpha', () => {
     describe('thy-alpha', () => {
         it('should called colorChangeEvent', fakeAsync(() => {
             const element = fixtureInstance.elementRef.nativeElement;
-            const colorChange = spyOn(fixtureInstance, 'colorChangeEvent');
+            const colorChange = vi.spyOn(fixtureInstance, 'colorChangeEvent').mockReturnValue(undefined);
             const grident = element.querySelector('.gradient-container') as HTMLElement;
             grident.style.height = '100px';
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -189,7 +189,7 @@ describe('thy-hue', () => {
     describe('thy-hue', () => {
         it('should called hue colorChangeEvent', fakeAsync(() => {
             const element = fixtureInstance.elementRef.nativeElement;
-            const colorChange = spyOn(fixtureInstance, 'colorChangeEvent');
+            const colorChange = vi.spyOn(fixtureInstance, 'colorChangeEvent').mockReturnValue(undefined);
             const grident = element.querySelector('.pointer-container') as HTMLElement;
             grident.style.height = '100px';
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -256,7 +256,7 @@ describe('thy-saturation', () => {
     describe('thy-saturation', () => {
         it('should called saturation colorChangeEvent', fakeAsync(() => {
             const element = fixtureInstance.elementRef.nativeElement;
-            const colorChange = spyOn(fixtureInstance, 'colorChangeEvent');
+            const colorChange = vi.spyOn(fixtureInstance, 'colorChangeEvent').mockReturnValue(undefined);
             const grident = element.querySelector('.color-panel') as HTMLElement;
             grident.style.height = '100px';
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -330,7 +330,7 @@ describe('thy-color-inputs', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const element = fixtureInstance.elementRef.nativeElement;
-            const colorChange = spyOn(fixtureInstance, 'colorChangeEvent');
+            const colorChange = vi.spyOn(fixtureInstance, 'colorChangeEvent').mockReturnValue(undefined);
             const rInput = element.querySelector('.input-number-input') as HTMLInputElement;
             dispatchFakeEvent(rInput, 'focus');
             rInput.value = '200';

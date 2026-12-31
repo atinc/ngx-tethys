@@ -229,7 +229,7 @@ describe('ThyTreeComponent', () => {
         });
 
         it(`test tree check state resolve`, () => {
-            const checkStateResolveSpy = jasmine.createSpy();
+            const checkStateResolveSpy = vi.fn();
             fixture.componentInstance.options.checkStateResolve = () => {
                 checkStateResolveSpy();
             };
@@ -245,7 +245,7 @@ describe('ThyTreeComponent', () => {
         });
 
         it('test click event', fakeAsync(() => {
-            const clickSpy = spyOn(treeInstance, 'onEvent');
+            const clickSpy = vi.spyOn(treeInstance, 'onEvent').mockReturnValue(undefined);
             const targetNode = treeElement.querySelectorAll('.thy-tree-node-wrapper')[1] as HTMLElement;
             targetNode.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -255,7 +255,7 @@ describe('ThyTreeComponent', () => {
         }));
 
         it('should exec checkbox when thyClickBehavior is `selectCheckbox`', () => {
-            const checkStateResolveSpy = jasmine.createSpy();
+            const checkStateResolveSpy = vi.fn();
             fixture.componentInstance.options.checkStateResolve = () => {
                 checkStateResolveSpy();
             };
@@ -280,7 +280,7 @@ describe('ThyTreeComponent', () => {
         });
 
         it('test click event', fakeAsync(() => {
-            const clickSpy = spyOn(treeInstance, 'onEvent');
+            const clickSpy = vi.spyOn(treeInstance, 'onEvent').mockReturnValue(undefined);
             const targetNode = treeElement.querySelectorAll('.thy-tree-node-wrapper')[1] as HTMLElement;
             targetNode.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -289,7 +289,7 @@ describe('ThyTreeComponent', () => {
         }));
 
         it('test expand event', fakeAsync(() => {
-            const expandSpy = spyOn(treeInstance, 'onEvent');
+            const expandSpy = vi.spyOn(treeInstance, 'onEvent').mockReturnValue(undefined);
             const targetNode = treeElement.querySelectorAll(expandSelector)[0] as HTMLElement;
             targetNode.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -298,7 +298,7 @@ describe('ThyTreeComponent', () => {
         }));
 
         it('test dbclick event', fakeAsync(() => {
-            const dbclickSpy = spyOn(treeInstance, 'onDbClickEvent');
+            const dbclickSpy = vi.spyOn(treeInstance, 'onDbClickEvent').mockReturnValue(undefined);
             const targetNode = treeElement.querySelectorAll(treeNodeContentSelector)[0] as HTMLElement;
             targetNode.dispatchEvent(new MouseEvent('dblclick'));
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -307,7 +307,7 @@ describe('ThyTreeComponent', () => {
         }));
 
         it('test checkboxChange event', fakeAsync(() => {
-            const checkChangeSpy = spyOn(treeInstance, 'onEvent');
+            const checkChangeSpy = vi.spyOn(treeInstance, 'onEvent').mockReturnValue(undefined);
             const targetNode = treeElement.querySelectorAll('.thy-tree-node-check')[0] as HTMLElement;
             targetNode.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -344,7 +344,7 @@ describe('ThyTreeComponent', () => {
         // });
 
         it('test ngOnChanges methods called when multiple or thyType or thySelectedKeys was modified after init', () => {
-            const selectionModelSpy = spyOn<any>(treeComponent, `instanceSelectionModel`);
+            const selectionModelSpy = vi.spyOn(treeComponent as any, `instanceSelectionModel`).mockReturnValue(undefined);
 
             treeInstance.options.multiple = true;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -352,7 +352,7 @@ describe('ThyTreeComponent', () => {
 
             expect(selectionModelSpy).toHaveBeenCalledTimes(1);
 
-            const treeTypeSpy = spyOn<any>(treeComponent, 'setTreeType');
+            const treeTypeSpy = vi.spyOn(treeComponent as any, 'setTreeType').mockReturnValue(undefined);
 
             treeInstance.treeType = 'default';
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -360,7 +360,7 @@ describe('ThyTreeComponent', () => {
 
             expect(treeTypeSpy).toHaveBeenCalledTimes(1);
 
-            const treeNodesSpy = spyOn<any>(treeComponent, 'selectTreeNodes');
+            const treeNodesSpy = vi.spyOn(treeComponent as any, 'selectTreeNodes').mockReturnValue(undefined);
 
             const onChangesData = JSON.parse(JSON.stringify(treeNodes));
             onChangesData.pop();
@@ -372,7 +372,7 @@ describe('ThyTreeComponent', () => {
         });
 
         it('should test public function collapsedAllNodes', fakeAsync(() => {
-            const spy = spyOn(treeComponent.thyTreeService, 'syncFlattenTreeNodes').and.callThrough();
+            const spy = vi.spyOn(treeComponent.thyTreeService, 'syncFlattenTreeNodes');
             treeComponent.collapsedAllNodes();
             expect(spy).toHaveBeenCalled();
         }));
@@ -392,7 +392,7 @@ describe('ThyTreeComponent', () => {
         }));
 
         it('should test tree-node class syncNodeCheckState', fakeAsync(() => {
-            const getRootNodesSpy = spyOn(treeComponent.thyTreeService, 'syncNodeCheckState');
+            const getRootNodesSpy = vi.spyOn(treeComponent.thyTreeService, 'syncNodeCheckState').mockReturnValue(undefined);
             const rootNodes = treeComponent.treeNodes;
             rootNodes[0].syncNodeCheckState();
 
@@ -410,7 +410,7 @@ describe('ThyTreeComponent', () => {
             multipleFixture.detectChanges();
             const multipleElement = multipleFixture.debugElement.query(By.directive(ThyTree)).nativeElement;
             const multipleTree = multipleFixture.debugElement.componentInstance.tree();
-            const selectionModelSpy = spyOn(multipleTree.selectionModel, 'toggle');
+            const selectionModelSpy = vi.spyOn(multipleTree.selectionModel, 'toggle').mockReturnValue(undefined);
             const nodeElement = multipleElement.querySelector('.thy-tree-node-wrapper') as HTMLElement;
             nodeElement.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -1131,7 +1131,11 @@ class TestHasCheckedTreeComponent {
         multiple: false
     };
 
-    dragDropSpy = jasmine.createSpy('drag drop');
+    dragDropSpy = vi.fn().mockName('drag drop');
+
+    dragDrop(event: unknown) {
+        this.dragDropSpy(event);
+    }
 
     onEvent() {}
 

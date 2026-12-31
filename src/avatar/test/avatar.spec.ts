@@ -41,7 +41,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
     `,
     imports: [ThyAvatarModule]
 })
-class ThyTestAvatarComponent {
+export class ThyTestAvatarComponent {
     private thyAvatarService = inject(ThyAvatarService);
     private domSanitizer = inject(DomSanitizer);
 
@@ -61,7 +61,7 @@ class ThyTestAvatarComponent {
 
     errorEmit$!: Observable<Event>;
 
-    spyThyError = jasmine.createSpy('ThyError emit');
+    spyThyError = vi.fn().mockName('ThyError emit');
 
     loading?: ThyAvatarLoading;
 
@@ -228,7 +228,7 @@ describe('ThyAvatarComponent', () => {
 
             const closeIcon = avatarContainer.querySelector('.remove-link');
             expect(closeIcon).toBeTruthy();
-            const removeSpy = spyOn(fixture.componentInstance, 'remove');
+            const removeSpy = vi.spyOn(fixture.componentInstance, 'remove').mockReturnValue(undefined);
             dispatchFakeEvent(closeIcon, 'click', true);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -241,17 +241,23 @@ describe('ThyAvatarComponent', () => {
             componentInstance.useSuite = 5;
         });
 
-        it('should name span instead of img, and emit thyError', (done: DoneFn) => {
+        it('should name span instead of img, and emit thyError', async () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            fixture.componentInstance.errorEmit$.subscribe(() => {
-                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
-                fixture.detectChanges();
-                const avatarContainer = fixture.nativeElement.querySelector('.thy-avatar');
-                expect(avatarContainer.querySelector('img')).toBeFalsy();
-                expect(avatarContainer.querySelector('span')).toBeTruthy();
-                expect(fixture.componentInstance.spyThyError).toHaveBeenCalled();
-                done();
+            await new Promise<void>((resolve, reject) => {
+                fixture.componentInstance.errorEmit$.subscribe(() => {
+                    try {
+                        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                        fixture.detectChanges();
+                        const avatarContainer = fixture.nativeElement.querySelector('.thy-avatar');
+                        expect(avatarContainer.querySelector('img')).toBeFalsy();
+                        expect(avatarContainer.querySelector('span')).toBeTruthy();
+                        expect(fixture.componentInstance.spyThyError).toHaveBeenCalled();
+                        resolve();
+                    } catch (error) {
+                        reject(error);
+                    }
+                });
             });
         });
     });

@@ -80,8 +80,8 @@ describe('ThyTimePanelComponent', () => {
             fixture.detectChanges();
             expect(debugElementQuery('.thy-time-picker-panel-time-now')).toBeTruthy();
 
-            const valueChange = spyOn(fixtureInstance, 'onPickTime');
-            const closePanel = spyOn(fixtureInstance, 'closePanel');
+            const valueChange = vi.spyOn(fixtureInstance, 'onPickTime').mockReturnValue(undefined);
+            const closePanel = vi.spyOn(fixtureInstance, 'closePanel').mockReturnValue(undefined);
 
             debugElementQuery('.thy-time-picker-panel-time-now').nativeElement.click();
             expect(valueChange).toHaveBeenCalled();
@@ -151,23 +151,23 @@ describe('ThyTimePanelComponent', () => {
             tick(500);
             expect(fixtureInstance.timePanelRef().value.getTime() === new Date(date).getTime()).toBeTruthy();
 
-            const valueChange = spyOn(fixtureInstance, 'onPickTime');
+            const valueChange = vi.spyOn(fixtureInstance, 'onPickTime').mockReturnValue(undefined);
 
             getHourColumnChildren(5).click();
             newDate.setHours(5);
-            expect(valueChange.calls.mostRecent().args[0].getTime() === newDate.getTime()).toBeTruthy();
+            expect((vi.mocked(valueChange).mock.lastCall as any[])[0].getTime() === newDate.getTime()).toBeTruthy();
 
             tick(200);
 
             getMinuteColumnChildren(10).click();
             newDate.setMinutes(10);
-            expect(valueChange.calls.mostRecent().args[0].getTime() === newDate.getTime()).toBeTruthy();
+            expect((vi.mocked(valueChange).mock.lastCall as any[])[0].getTime() === newDate.getTime()).toBeTruthy();
 
             tick(200);
 
             getSecondColumnChildren(30).click();
             newDate.setSeconds(30);
-            expect(valueChange.calls.mostRecent().args[0].getTime() === newDate.getTime()).toBeTruthy();
+            expect((vi.mocked(valueChange).mock.lastCall as any[])[0].getTime() === newDate.getTime()).toBeTruthy();
         }));
 
         it('should support confirm emit change', fakeAsync(() => {
@@ -180,7 +180,7 @@ describe('ThyTimePanelComponent', () => {
             tick(500);
             expect(fixtureInstance.timePanelRef().value.getTime() === new Date(date).getTime()).toBeTruthy();
 
-            const valueChange = spyOn(fixtureInstance, 'onValueChange');
+            const valueChange = vi.spyOn(fixtureInstance, 'onValueChange').mockReturnValue(undefined);
 
             getHourColumnChildren(5).click();
             newDate.setHours(5);
@@ -193,7 +193,7 @@ describe('ThyTimePanelComponent', () => {
 
             debugElementQuery('.thy-time-picker-panel-time-confirm').nativeElement.click();
 
-            expect(valueChange.calls.mostRecent().args[0].getTime() === newDate.getTime()).toBeTruthy();
+            expect((vi.mocked(valueChange).mock.lastCall as any[])[0].getTime() === newDate.getTime()).toBeTruthy();
         }));
     });
 

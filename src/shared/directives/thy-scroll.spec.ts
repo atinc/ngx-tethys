@@ -93,7 +93,7 @@ class ThyScrollViewportComponent implements OnInit {
     readonly firstRowEnd = viewChild<ElementRef<Element>>('firstRowEnd');
     readonly lastRowStart = viewChild<ElementRef<Element>>('lastRowStart');
     readonly lastRowEnd = viewChild<ElementRef<Element>>('lastRowEnd');
-    thyScrolled = jasmine.createSpy('thyScrolled callback');
+    thyScrolled = vi.fn().mockName('thyScrolled callback');
     thyEnable = true;
 
     ngOnInit() {}

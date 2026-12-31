@@ -37,6 +37,7 @@ class TestBedComponent {
     thyAppearance: ThyFormControlAppearance | undefined = 'outline';
     thyType: string | null | undefined = 'text';
     readonly = false;
+    value = '';
     passwordValue = '12345';
     checkFocus = false;
     checkBlur = false;
