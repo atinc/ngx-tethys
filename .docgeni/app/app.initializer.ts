@@ -1,4 +1,4 @@
-import { registerLocaleData } from '@angular/common';
+import { isPlatformBrowser, registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
 import localeEn from '@angular/common/locales/en';
 import localeJa from '@angular/common/locales/ja';
@@ -6,7 +6,7 @@ import localeZh from '@angular/common/locales/zh';
 import localeZhHans from '@angular/common/locales/zh-Hans';
 import localeZhHant from '@angular/common/locales/zh-Hant';
 import { MutationObserverFactory } from '@angular/cdk/observers';
-import { DestroyRef, inject } from '@angular/core';
+import { DestroyRef, DOCUMENT, inject, PLATFORM_ID } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
@@ -14,7 +14,6 @@ import { ThyI18nService } from 'ngx-tethys/i18n';
 import { ThyIconRegistry } from 'ngx-tethys/icon';
 import { ThyTheme, ThyThemeStore } from 'ngx-tethys/core';
 import { TinyDate } from 'ngx-tethys/util';
-import { Observable, Subject } from 'rxjs';
 
 registerLocaleData(localeZh, 'zh');
 registerLocaleData(localeZhHans, 'zh-Hans');
@@ -30,11 +29,16 @@ export function initializeApp() {
     const destroyRef = inject(DestroyRef);
     const i18n = inject(ThyI18nService);
     const thyThemeStore = inject(ThyThemeStore);
+    const document = inject(DOCUMENT);
+    const platformId = inject(PLATFORM_ID);
 
     const iconSvgUrl = `assets/icons/defs/svg/sprite.defs.svg`;
     iconRegistry.addSvgIconSet(sanitizer.bypassSecurityTrustResourceUrl(iconSvgUrl));
 
-    observeTheme(thyThemeStore, destroyRef).pipe(takeUntilDestroyed(destroyRef)).subscribe(() => {});
+    syncThemeFromDocument(thyThemeStore, document);
+    if (isPlatformBrowser(platformId)) {
+        observeTheme(thyThemeStore, document, destroyRef);
+    }
 
     router.events.pipe(takeUntilDestroyed(destroyRef)).subscribe(event => {
         if (event instanceof NavigationEnd) {
@@ -45,30 +49,34 @@ export function initializeApp() {
     });
 }
 
-function observeTheme(thyThemeStore: ThyThemeStore, destroyRef: DestroyRef) {
-    let themeObserver: MutationObserver | undefined;
-    themeObserver?.disconnect();
+function readDocumentTheme(document: Document): ThyTheme {
+    return document.documentElement?.getAttribute('theme') === ThyTheme.dark ? ThyTheme.dark : ThyTheme.light;
+}
 
-    return new Observable(observe => {
-        const stream = new Subject<MutationRecord[]>();
-        themeObserver = new MutationObserverFactory().create(mutations => stream.next(mutations));
-        if (themeObserver) {
-            themeObserver.observe(document.documentElement, {
-                attributes: true,
-                attributeFilter: ['theme']
-            });
-        }
-        stream.pipe(takeUntilDestroyed(destroyRef)).subscribe(mutations => {
-            for (const mutation of mutations) {
-                if (mutation.type === 'attributes' && mutation.attributeName === 'theme') {
-                    const theme = (document.documentElement.getAttribute('theme') as ThyTheme) || ThyTheme.light;
-                    thyThemeStore.setTheme(theme);
-                }
+function syncThemeFromDocument(thyThemeStore: ThyThemeStore, document: Document) {
+    thyThemeStore.setTheme(readDocumentTheme(document));
+}
+
+function observeTheme(thyThemeStore: ThyThemeStore, document: Document, destroyRef: DestroyRef) {
+    const root = document.documentElement;
+    if (!root) {
+        return;
+    }
+
+    const observer = new MutationObserverFactory().create(mutations => {
+        for (const mutation of mutations ?? []) {
+            if (mutation.type === 'attributes' && mutation.attributeName === 'theme') {
+                syncThemeFromDocument(thyThemeStore, document);
             }
-        });
-        observe.next(stream);
-        return () => {
-            themeObserver?.disconnect();
-        };
+        }
     });
+    if (!observer) {
+        return;
+    }
+
+    observer.observe(root, {
+        attributes: true,
+        attributeFilter: ['theme']
+    });
+    destroyRef.onDestroy(() => observer.disconnect());
 }

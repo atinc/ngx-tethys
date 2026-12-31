@@ -128,6 +128,6 @@ export function isFormElement<T = Element>(elementOrRef: ElementRef<T> | T): boo
     );
 }
 
-export function isMacPlatform(userAgent = navigator.userAgent) {
+export function isMacPlatform(userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent) {
     return /macintosh|mac os x/i.test(userAgent);
 }

@@ -41,7 +41,7 @@ import {
     SPACE,
     UP_ARROW
 } from 'ngx-tethys/util';
-import { from, Observable, Subscription, timer } from 'rxjs';
+import { from, Observable, of, Subscription, timer } from 'rxjs';
 import { distinctUntilChanged, filter, map, startWith, take } from 'rxjs/operators';
 import { coerceElement } from '@angular/cdk/coercion';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectionPositionPair, Overlay, ScrollStrategy } from '@angular/cdk/overlay';
@@ -1326,15 +1326,19 @@ export class ThySelect extends TabIndexDisabledControlValueAccessorMixin impleme
     private subscribeTriggerResize(): void {
         this.unsubscribeTriggerResize();
         this.ngZone.runOutsideAngular(() => {
-            this.resizeSubscription = new Observable<number | null>(observer => {
-                const resize = new ResizeObserver((entries: ResizeObserverEntry[]) => {
-                    observer.next(null);
-                });
-                resize.observe(this.trigger.nativeElement);
-                return () => {
-                    resize.disconnect();
-                };
-            })
+            this.resizeSubscription = (
+                typeof ResizeObserver === 'undefined'
+                    ? of(null)
+                    : new Observable<number | null>(observer => {
+                          const resize = new ResizeObserver((entries: ResizeObserverEntry[]) => {
+                              observer.next(null);
+                          });
+                          resize.observe(this.trigger.nativeElement);
+                          return () => {
+                              resize.disconnect();
+                          };
+                      })
+            )
                 .pipe(
                     startWith(),
                     map(() => {

@@ -625,9 +625,11 @@ export class ThyTree implements ControlValueAccessor {
     }
 
     private cleanupDropPositionPlaceholder() {
-        this.document.querySelectorAll('.drop-position-before').forEach(element => element.classList.remove('drop-position-before'));
-        this.document.querySelectorAll('.drop-position-after').forEach(element => element.classList.remove('drop-position-after'));
-        this.document.querySelectorAll('.drop-position-in').forEach(element => element.classList.remove('drop-position-in'));
+        Array.from(this.document.querySelectorAll('.drop-position-before')).forEach(element =>
+            element.classList.remove('drop-position-before')
+        );
+        Array.from(this.document.querySelectorAll('.drop-position-after')).forEach(element => element.classList.remove('drop-position-after'));
+        Array.from(this.document.querySelectorAll('.drop-position-in')).forEach(element => element.classList.remove('drop-position-in'));
     }
 
     private cleanupDragArtifacts() {

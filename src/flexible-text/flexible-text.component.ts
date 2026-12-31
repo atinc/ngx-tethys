@@ -15,7 +15,7 @@ import { ThyPlacement } from 'ngx-tethys/core';
 import { ThyTooltipDirective } from 'ngx-tethys/tooltip';
 import { isUndefinedOrNull } from 'ngx-tethys/util';
 import { useHostRenderer } from '@tethys/cdk/dom';
-import { from, Observable, Subject, Subscription } from 'rxjs';
+import { from, Observable, of, Subject, Subscription } from 'rxjs';
 import { debounceTime, take, takeUntil } from 'rxjs/operators';
 
 /**
@@ -73,6 +73,9 @@ export class ThyFlexibleText implements AfterContentInit, OnDestroy {
     private hostRenderer = useHostRenderer();
 
     static createResizeObserver(element: HTMLElement) {
+        if (typeof ResizeObserver === 'undefined') {
+            return of(null);
+        }
         return new Observable(observer => {
             const resize = new ResizeObserver(entries => {
                 observer.next(entries);

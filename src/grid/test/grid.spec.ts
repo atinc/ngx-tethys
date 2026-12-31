@@ -1,4 +1,5 @@
 import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
+import { Observable } from 'rxjs';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -115,6 +116,25 @@ describe('grid', () => {
                 expect(gridItemInstance.thySpan()).toBe(1);
                 expect(gridItemInstance.thyOffset()).toBe(0);
             });
+        });
+
+        it('should emit empty entries instead of throwing when ResizeObserver is unavailable', () => {
+            vi.stubGlobal('ResizeObserver', undefined);
+            try {
+                const gridResizeObserver = (
+                    gridInstance as unknown as {
+                        gridResizeObserver(element: HTMLElement): Observable<ResizeObserverEntry[]>;
+                    }
+                ).gridResizeObserver.bind(gridInstance);
+                let entries: ResizeObserverEntry[] | undefined;
+                const subscription = gridResizeObserver(gridElement).subscribe(value => {
+                    entries = value;
+                });
+                expect(entries).toEqual([]);
+                subscription.unsubscribe();
+            } finally {
+                vi.unstubAllGlobals();
+            }
         });
     });
 

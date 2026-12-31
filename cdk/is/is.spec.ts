@@ -197,4 +197,13 @@ describe('is', () => {
         );
         expect(isMacPlatform()).toBeTruthy();
     });
+
+    it('should return false for isMacPlatform when navigator is unavailable', () => {
+        vi.stubGlobal('navigator', undefined);
+        try {
+            expect(isMacPlatform()).toBe(false);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
 });

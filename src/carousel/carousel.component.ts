@@ -341,6 +341,9 @@ export class ThyCarousel implements IThyCarouselComponent, OnInit, AfterViewInit
 
     ngOnInit(): void {
         this.wrapperEl = this.carouselWrapper()!.nativeElement;
+        if (!this.platform.isBrowser) {
+            return;
+        }
         this.ngZone.runOutsideAngular(() => {
             fromEvent(window, 'resize')
                 .pipe(takeUntil(this._destroy$), debounceTime(100))

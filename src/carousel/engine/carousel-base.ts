@@ -40,7 +40,7 @@ export abstract class ThyCarouselBaseEngine implements ThyCarouselEngine {
         const { wrapperEl, playTime } = carousel;
         this.wrapperEl = wrapperEl;
         this.playTime = playTime;
-        const { width, height } = wrapperEl.getBoundingClientRect();
+        const { width, height } = readElementRect(wrapperEl);
         this.contentHeight = height;
         this.contentWidth = width;
 
@@ -64,8 +64,15 @@ export abstract class ThyCarouselBaseEngine implements ThyCarouselEngine {
     correctionOffset(): void {
         const carousel = this.carouselComponent!;
         const { wrapperEl } = carousel;
-        const { width, height } = wrapperEl.getBoundingClientRect();
+        const { width, height } = readElementRect(wrapperEl);
         this.contentWidth = width;
         this.contentHeight = height;
     }
+}
+
+function readElementRect(element: HTMLElement | undefined): { width: number; height: number } {
+    if (!element || typeof element.getBoundingClientRect !== 'function') {
+        return { width: 0, height: 0 };
+    }
+    return element.getBoundingClientRect();
 }

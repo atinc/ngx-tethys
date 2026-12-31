@@ -1,4 +1,5 @@
-import { AfterViewInit, DestroyRef, Directive, ElementRef, NgZone, inject, input } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { AfterViewInit, DestroyRef, Directive, DOCUMENT, ElementRef, NgZone, PLATFORM_ID, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent } from 'rxjs';
 import { filter } from 'rxjs/operators';
@@ -20,10 +21,15 @@ export class ThyNativeTableEditableDirective implements AfterViewInit {
     private ngZone = inject(NgZone);
     private destroyRef = inject(DestroyRef);
     private dispatcher = inject(ThyNativeTableEditEventDispatcher);
+    private document = inject(DOCUMENT);
+    private platformId = inject(PLATFORM_ID);
 
     thyEditTrigger = input<ThyNativeTableEditTrigger>(ThyNativeTableEditTrigger.CLICK);
 
     ngAfterViewInit(): void {
+        if (!isPlatformBrowser(this.platformId)) {
+            return;
+        }
         this.listenForEditEvents();
     }
 
@@ -42,7 +48,7 @@ export class ThyNativeTableEditableDirective implements AfterViewInit {
                     .subscribe(event => this.handleClickEdit(event));
             }
 
-            fromEvent<KeyboardEvent>(document, 'keydown')
+            fromEvent<KeyboardEvent>(this.document, 'keydown')
                 .pipe(
                     filter(event => event.key === 'Enter'),
                     takeUntilDestroyed(this.destroyRef)
@@ -58,7 +64,7 @@ export class ThyNativeTableEditableDirective implements AfterViewInit {
                     this.ngZone.run(() => this.dispatcher.stopEditing());
                 });
 
-            fromEvent<MouseEvent>(document, 'click')
+            fromEvent<MouseEvent>(this.document, 'click')
                 .pipe(takeUntilDestroyed(this.destroyRef))
                 .subscribe(event => this.handleClickOutside(event));
         });

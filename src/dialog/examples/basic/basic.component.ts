@@ -1,4 +1,5 @@
-import { Component, DestroyRef, OnDestroy, OnInit, Renderer2, TemplateRef, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Component, DestroyRef, DOCUMENT, OnDestroy, OnInit, PLATFORM_ID, Renderer2, TemplateRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ThyButton } from 'ngx-tethys/button';
 import { ThyDialog, ThyDialogBody, ThyDialogConfig, ThyDialogFooter, ThyDialogHeader, ThyDialogSizes } from 'ngx-tethys/dialog';
@@ -14,6 +15,8 @@ import { ThyDialogBasicPlainContentComponent } from './plain-dialog-content.comp
 export class ThyDialogBasicExampleComponent implements OnInit, OnDestroy {
     thyDialog = inject(ThyDialog);
     private renderer = inject(Renderer2);
+    private document = inject(DOCUMENT);
+    private platformId = inject(PLATFORM_ID);
 
     private readonly destroyRef = inject(DestroyRef);
 
@@ -32,7 +35,7 @@ export class ThyDialogBasicExampleComponent implements OnInit, OnDestroy {
         divider: true
     };
 
-    unsubscribe: () => void;
+    unsubscribe: () => void = () => {};
 
     constructor() {
         const thyDialog = this.thyDialog;
@@ -45,12 +48,14 @@ export class ThyDialogBasicExampleComponent implements OnInit, OnDestroy {
                 console.log(dialog);
             });
 
-        this.unsubscribe = renderer.listen(document, 'keydown', (event: KeyboardEvent) => {
-            const isK = (event.ctrlKey || event.metaKey) && event.keyCode === keycodes.K;
-            if (!this.hasShowDialog && isK) {
-                this.openComponentDialog();
-            }
-        });
+        if (isPlatformBrowser(this.platformId)) {
+            this.unsubscribe = renderer.listen(this.document, 'keydown', (event: KeyboardEvent) => {
+                const isK = (event.ctrlKey || event.metaKey) && event.keyCode === keycodes.K;
+                if (!this.hasShowDialog && isK) {
+                    this.openComponentDialog();
+                }
+            });
+        }
     }
 
     ngOnInit() {}

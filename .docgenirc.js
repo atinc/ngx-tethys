@@ -51,7 +51,7 @@ module.exports = {
             }
         }
     ],
-    libs: [
+    lib: [
         {
             name: 'ngx-tethys',
             abbrName: 'thy',

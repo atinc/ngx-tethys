@@ -96,7 +96,7 @@ export class ThyBackTop implements OnInit, OnDestroy {
     private target: Signal<Element | Window> = computed(() => {
         const thyContainerValue = this.thyContainer();
         const target = typeof thyContainerValue === 'string' ? this.doc.querySelector(thyContainerValue) : thyContainerValue;
-        return target || window;
+        return target || (typeof window === 'undefined' ? this.doc.documentElement : window);
     });
 
     constructor() {

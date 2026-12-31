@@ -171,7 +171,7 @@ export class ThyColorPickerDirective extends _BaseMixin implements OnInit, OnDes
 
     ngAfterViewInit() {
         this.initialize();
-        if (this.trigger === 'hover') {
+        if (this.trigger === 'hover' && typeof document !== 'undefined') {
             this.ngZone.runOutsideAngular(() => {
                 return fromEvent(document, 'mousemove')
                     .pipe(takeUntil(this.destroy$))

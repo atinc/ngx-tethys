@@ -27,6 +27,7 @@ import { ThyFullscreenModule } from 'ngx-tethys/fullscreen';
 import { ThyGridModule } from 'ngx-tethys/grid';
 import { ThyGuiderModule } from 'ngx-tethys/guider';
 import { ThyIconModule } from 'ngx-tethys/icon';
+import { ThyImageModule } from 'ngx-tethys/image';
 import { ThyInputModule } from 'ngx-tethys/input';
 import { ThyInputNumberModule } from 'ngx-tethys/input-number';
 import { ThyLayoutModule } from 'ngx-tethys/layout';
@@ -70,6 +71,7 @@ export const TETHYS_MODULES = [
     ThyButtonModule,
     ThyBackTopModule,
     ThyIconModule,
+    ThyImageModule,
     ThyPopoverModule,
     ThyBadgeModule,
     ThyTableModule,

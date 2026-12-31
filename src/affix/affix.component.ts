@@ -86,7 +86,10 @@ export class ThyAffix implements AfterViewInit, OnDestroy {
 
     private readonly container: Signal<Element | Window> = computed(() => {
         const el = this.thyContainer();
-        return (typeof el === 'string' ? this.document.querySelector(el) : el) || window;
+        return (
+            (typeof el === 'string' ? this.document.querySelector(el) : el) ||
+            (typeof window === 'undefined' ? this.document.documentElement : window)
+        );
     });
 
     constructor() {
@@ -104,6 +107,9 @@ export class ThyAffix implements AfterViewInit, OnDestroy {
     }
 
     ngAfterViewInit(): void {
+        if (!this.platform.isBrowser) {
+            return;
+        }
         this.registerListeners();
     }
 
@@ -155,7 +161,7 @@ export class ThyAffix implements AfterViewInit, OnDestroy {
 
     private setAffixStyle(e: Event, affixStyle?: any): void {
         const originalAffixStyle = this.affixStyle;
-        const isWindow = this.container() === window;
+        const isWindow = typeof window !== 'undefined' && this.container() === window;
         if (e.type === 'scroll' && originalAffixStyle && affixStyle && isWindow) {
             return;
         }
