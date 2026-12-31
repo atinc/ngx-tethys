@@ -1,0 +1,484 @@
+<div [class]="'home lang-' + localeShort()">
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-backdrop" aria-hidden="true">
+            <span class="hero-orb hero-orb--one"></span>
+            <span class="hero-orb hero-orb--two"></span>
+            <span class="hero-orb hero-orb--three"></span>
+            <span class="hero-grid"></span>
+        </div>
+
+        <div class="container hero-inner">
+            <div class="hero-copy">
+                <div class="hero-badge">
+                    <span class="hero-badge-dot"></span>
+                    <span>{{ copy().hero.badge }}</span>
+                    <span class="hero-badge-divider"></span>
+                    <span>{{ copy().hero.license }}</span>
+                </div>
+
+                <h1 class="hero-title">
+                    {{ copy().hero.titleLine1 }}<br />
+                    <span class="gradient-text">
+                        <span class="nowrap">{{ copy().hero.titleLine2a }}</span>{{ ' ' }}<span class="nowrap">{{ copy().hero.titleLine2b }}</span>
+                    </span>
+                </h1>
+
+                <p class="hero-desc">
+                    {{ copy().hero.desc(componentCount()) }}
+                </p>
+
+                <div class="hero-actions">
+                    <a thyButton="primary" thySize="lg" class="hero-btn hero-btn--primary" href="docs/getting-started">
+                        <thy-icon thyName="rocket"></thy-icon>
+                        {{ copy().hero.ctaPrimary }}
+                    </a>
+                    <a thyButton="primary" thyAppearance="outline" thySize="lg" class="hero-btn hero-btn--outline" href="components">
+                        <thy-icon thyName="applet"></thy-icon>
+                        {{ copy().hero.ctaSecondary }}
+                    </a>
+                </div>
+
+                <div class="install-box">
+                    <span class="install-prompt">$</span>
+                    <code>{{ installCommand }}</code>
+                    <button
+                        thyButton="default"
+                        thyAppearance="link"
+                        class="install-copy"
+                        thyCopy
+                        [thyCopyContent]="installCommand"
+                        [attr.aria-label]="copy().hero.copyAria"
+                    >
+                        <thy-icon thyName="copy"></thy-icon>
+                        <span>{{ copy().hero.copyLabel }}</span>
+                    </button>
+                </div>
+
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <strong>{{ componentCount() }}+</strong>
+                        <span>{{ copy().hero.statsLabels[0] }}</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>100<em>%</em></strong>
+                        <span>{{ copy().hero.statsLabels[1] }}</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>5</strong>
+                        <span>{{ copy().hero.statsLabels[2] }}</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>4</strong>
+                        <span>{{ copy().hero.statsLabels[3] }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="mock-window">
+                    <div class="mock-topbar">
+                        <div class="mock-dots" aria-hidden="true">
+                            <i></i><i></i><i></i>
+                        </div>
+                        <div class="mock-breadcrumb">
+                            <thy-icon thyName="applet"></thy-icon>
+                            <span>{{ copy().mock.breadcrumb }}</span>
+                            <span class="mock-slash">/</span>
+                            <span>Sprint 24</span>
+                        </div>
+                        <div class="mock-top-actions">
+                            <thy-badge [thyCount]="2" thyColor="danger">
+                                <button type="button" class="icon-btn" [attr.aria-label]="copy().mock.notifyAria">
+                                    <thy-icon thyName="bell"></thy-icon>
+                                </button>
+                            </thy-badge>
+                            <thy-avatar [thyName]="copy().tasks[0].avatar" thySize="sm"></thy-avatar>
+                        </div>
+                    </div>
+
+                    <div class="mock-body">
+                        <div class="mock-heading">
+                            <div>
+                                <div class="mock-eyebrow">{{ copy().mock.eyebrow }}</div>
+                                <h2>{{ copy().mock.heading }}</h2>
+                            </div>
+                            <thy-tag thyColor="primary" thyAppearance="subtle" thyShape="ellipse">{{ copy().mock.status }}</thy-tag>
+                        </div>
+
+                        <div class="mock-progress">
+                            <div class="mock-progress-head">
+                                <span>{{ copy().mock.progressLabel(completedCount(), tasks().length) }}</span>
+                                <strong>{{ progressValue() }}%</strong>
+                            </div>
+                            <thy-progress [thyValue]="progressValue()" thyColor="primary"></thy-progress>
+                        </div>
+
+                        <div class="task-list">
+                            @for (task of tasks(); track task.id) {
+                                <div class="task-item" [class.is-done]="task.done">
+                                    <button
+                                        type="button"
+                                        class="task-check"
+                                        [attr.aria-pressed]="task.done"
+                                        [attr.aria-label]="task.done ? copy().mock.markUndone : copy().mock.markDone"
+                                        (click)="toggleTask(task.id)"
+                                    >
+                                        @if (task.done) {
+                                            <thy-icon thyName="check"></thy-icon>
+                                        }
+                                    </button>
+                                    <div class="task-main">
+                                        <div class="task-title">{{ task.title }}</div>
+                                        <div class="task-meta">
+                                            <thy-tag [thyColor]="task.tagColor" thyAppearance="subtle" thySize="sm">{{ task.tag }}</thy-tag>
+                                            <span>{{ task.meta }}</span>
+                                        </div>
+                                    </div>
+                                    <thy-avatar [thyName]="task.avatar" thySize="xs" class="task-avatar"></thy-avatar>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="mock-footer">
+                            <div class="mock-switch">
+                                <span>{{ copy().mock.autoFlow }}</span>
+                                <thy-switch [(ngModel)]="autoFlow" thySize="sm"></thy-switch>
+                            </div>
+                            <button thyButton="primary" thySize="sm" (click)="onCreateTask()">
+                                <thy-icon thyName="plus"></thy-icon>
+                                {{ copy().mock.newTask }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="float-card float-card--rating">
+                    <span class="float-icon float-icon--amber"><thy-icon thyName="rating"></thy-icon></span>
+                    <div class="float-content">
+                        <span class="float-label">{{ copy().mock.ratingLabel }}</span>
+                        <div class="float-rate">
+                            <thy-rate [(ngModel)]="rating" [thyCount]="5"></thy-rate>
+                            <strong>{{ rating }}.0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="float-card float-card--theme">
+                    <span class="float-icon float-icon--violet"><thy-icon thyName="palette"></thy-icon></span>
+                    <div class="float-content">
+                        <strong>{{ copy().mock.themeTitle }}</strong>
+                        <span>{{ copy().mock.themeDesc }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live showcase -->
+    <section class="section showcase">
+        <div class="container">
+            <div class="section-head">
+                <span class="section-eyebrow">{{ copy().showcase.eyebrow }}</span>
+                <h2>{{ copy().showcase.title }}</h2>
+                <p>{{ copy().showcase.subtitle }}</p>
+            </div>
+
+            <div class="showcase-grid">
+                <article class="show-card">
+                    <div class="show-card-head">
+                        <span class="show-icon show-icon--blue"><thy-icon thyName="click-tap"></thy-icon></span>
+                        <div>
+                            <h3>{{ copy().showcase.button.title }}</h3>
+                            <p>{{ copy().showcase.button.description }}</p>
+                        </div>
+                    </div>
+                    <div class="show-stage show-stage--row">
+                        <button thyButton="primary" (click)="onButtonDemoClick()">
+                            <thy-icon thyName="plus"></thy-icon>
+                            {{ copy().showcase.button.create }}
+                        </button>
+                        <button thyButton="primary" thyAppearance="outline">{{ copy().showcase.button.detail }}</button>
+                        <button thyButton="primary" thyAppearance="link">{{ copy().showcase.button.learnMore }}</button>
+                        <button
+                            thyButton="primary"
+                            thyAppearance="outline"
+                            [thyLoading]="buttonLoading()"
+                            [thyLoadingText]="copy().showcase.button.loadingText"
+                            (click)="onLoadingDemo()"
+                        >
+                            {{ copy().showcase.button.load }}
+                        </button>
+                    </div>
+                    <div class="show-card-foot">
+                        <span class="show-tech">thy-button · thy-icon · thy-message</span>
+                        <a href="components/button">{{ copy().showcase.viewDocs }} <thy-icon thyName="arrow-right"></thy-icon></a>
+                    </div>
+                </article>
+
+                <article class="show-card">
+                    <div class="show-card-head">
+                        <span class="show-icon show-icon--violet"><thy-icon thyName="tag-fill"></thy-icon></span>
+                        <div>
+                            <h3>{{ copy().showcase.tagAvatar.title }}</h3>
+                            <p>{{ copy().showcase.tagAvatar.description }}</p>
+                        </div>
+                    </div>
+                    <div class="show-stage show-stage--column">
+                        <div class="show-row">
+                            @for (tag of copy().showcase.tagAvatar.tags; track $index) {
+                                <thy-tag [thyColor]="statusTagColors[$index]" thyAppearance="subtle">{{ tag }}</thy-tag>
+                            }
+                        </div>
+                        <div class="show-row show-row--split">
+                            <thy-avatar-list thyMode="overlap">
+                                @for (task of copy().tasks; track task.avatar) {
+                                    <thy-avatar [thyName]="task.avatar" thySize="sm"></thy-avatar>
+                                }
+                            </thy-avatar-list>
+                            <thy-badge [thyCount]="8" thyColor="danger">
+                                <button type="button" class="icon-btn icon-btn--solid" [attr.aria-label]="copy().showcase.tagAvatar.notifyAria">
+                                    <thy-icon thyName="bell"></thy-icon>
+                                </button>
+                            </thy-badge>
+                        </div>
+                    </div>
+                    <div class="show-card-foot">
+                        <span class="show-tech">thy-tag · thy-avatar · thy-badge</span>
+                        <a href="components/tag">{{ copy().showcase.viewDocs }} <thy-icon thyName="arrow-right"></thy-icon></a>
+                    </div>
+                </article>
+
+                <article class="show-card">
+                    <div class="show-card-head">
+                        <span class="show-icon show-icon--green"><thy-icon thyName="switch"></thy-icon></span>
+                        <div>
+                            <h3>{{ copy().showcase.switchRate.title }}</h3>
+                            <p>{{ copy().showcase.switchRate.description }}</p>
+                        </div>
+                    </div>
+                    <div class="show-stage show-stage--column">
+                        <div class="control-row">
+                            <span>{{ copy().showcase.switchRate.autoFlow }}</span>
+                            <thy-switch [(ngModel)]="autoFlow"></thy-switch>
+                        </div>
+                        <div class="control-row">
+                            <span>{{ copy().showcase.switchRate.notify }}</span>
+                            <thy-switch [(ngModel)]="notifyEnabled" thyColor="info"></thy-switch>
+                        </div>
+                        <div class="control-row">
+                            <span>{{ copy().showcase.switchRate.rating }}</span>
+                            <div class="control-rate">
+                                <thy-rate [(ngModel)]="rating" [thyCount]="5"></thy-rate>
+                                <strong>{{ rating }}.0</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="show-card-foot">
+                        <span class="show-tech">thy-switch · thy-rate</span>
+                        <a href="components/switch">{{ copy().showcase.viewDocs }} <thy-icon thyName="arrow-right"></thy-icon></a>
+                    </div>
+                </article>
+
+                <article class="show-card">
+                    <div class="show-card-head">
+                        <span class="show-icon show-icon--orange"><thy-icon thyName="progress"></thy-icon></span>
+                        <div>
+                            <h3>{{ copy().showcase.progressAlert.title }}</h3>
+                            <p>{{ copy().showcase.progressAlert.description }}</p>
+                        </div>
+                    </div>
+                    <div class="show-stage show-stage--column">
+                        <div class="demo-progress">
+                            <div class="demo-progress-head">
+                                <span>{{ copy().showcase.progressAlert.progress }}</span>
+                                <strong>{{ progressDemo() }}%</strong>
+                            </div>
+                            <thy-progress [thyValue]="progressDemo()" thyColor="primary"></thy-progress>
+                            <div class="demo-progress-actions">
+                                <button thyButton="default" thyAppearance="outline" thySize="sm" (click)="adjustProgress(-10)">
+                                    <thy-icon thyName="minus-bold"></thy-icon>
+                                    {{ copy().showcase.progressAlert.decrease }}
+                                </button>
+                                <button thyButton="default" thyAppearance="outline" thySize="sm" (click)="adjustProgress(10)">
+                                    {{ copy().showcase.progressAlert.increase }}
+                                    <thy-icon thyName="plus"></thy-icon>
+                                </button>
+                            </div>
+                        </div>
+                        <thy-alert
+                            thyColor="success"
+                            [thyMessage]="copy().showcase.progressAlert.alert"
+                            thyCloseable
+                        ></thy-alert>
+                        <button thyButton="primary" thyAppearance="link" class="notify-trigger" (click)="onNotifyDemo()">
+                            <thy-icon thyName="bell"></thy-icon>
+                            {{ copy().showcase.progressAlert.trigger }}
+                        </button>
+                    </div>
+                    <div class="show-card-foot">
+                        <span class="show-tech">thy-progress · thy-alert · ThyMessage</span>
+                        <a href="components/progress">{{ copy().showcase.viewDocs }} <thy-icon thyName="arrow-right"></thy-icon></a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Component categories -->
+    <section class="section categories">
+        <div class="container">
+            <div class="categories-head">
+                <div class="section-head section-head--left">
+                    <span class="section-eyebrow">{{ copy().categories.eyebrow }}</span>
+                    <h2>{{ copy().categories.title }}</h2>
+                    <p>{{ componentCount() }}+ {{ copy().categories.desc }}</p>
+                </div>
+                <a class="text-link" href="components">
+                    {{ copy().categories.all }}
+                    <thy-icon thyName="arrow-right"></thy-icon>
+                </a>
+            </div>
+
+            <div class="category-grid">
+                @for (category of categories(); track category.id) {
+                    <a class="category-card" [href]="category.href">
+                        <div class="category-top">
+                            <span class="category-icon"><thy-icon [thyName]="category.icon"></thy-icon></span>
+                            <span class="category-count">{{ category.count }} {{ copy().categories.countSuffix }}</span>
+                        </div>
+                        <h3>{{ category.title }}</h3>
+                        <p>{{ category.description }}</p>
+                        <div class="category-tags">
+                            @for (item of category.items; track item.title) {
+                                <span>{{ item.title }}</span>
+                            }
+                        </div>
+                        <span class="category-more">
+                            {{ copy().categories.explore(category.title) }}
+                            <thy-icon thyName="arrow-right"></thy-icon>
+                        </span>
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section features">
+        <div class="container">
+            <div class="section-head">
+                <span class="section-eyebrow">{{ copy().features.eyebrow }}</span>
+                <h2>{{ copy().features.title }}</h2>
+                <p>{{ copy().features.subtitle }}</p>
+            </div>
+
+            <div class="feature-grid">
+                @for (feature of features(); track feature.title) {
+                    <div class="feature-card feature-card--{{ feature.tone }}">
+                        <span class="feature-icon"><thy-icon [thyName]="feature.icon"></thy-icon></span>
+                        <h3>{{ feature.title }}</h3>
+                        <p>{{ feature.description }}</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick start -->
+    <section class="section quickstart">
+        <div class="container quickstart-inner">
+            <div class="quickstart-copy">
+                <span class="section-eyebrow">{{ copy().quickstart.eyebrow }}</span>
+                <h2>{{ copy().quickstart.title }}</h2>
+                <p>{{ copy().quickstart.description }}</p>
+
+                <ol class="steps">
+                    @for (step of copy().quickstart.steps; track step.title; let index = $index) {
+                        <li>
+                            <span class="step-index">{{ stepIndex(index) }}</span>
+                            <div>
+                                <strong>{{ step.title }}</strong>
+                                @if (step.code) {
+                                    <p>{{ step.before }}<code>{{ step.code }}</code>{{ step.after }}</p>
+                                } @else {
+                                    <p>{{ step.before }}</p>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ol>
+
+                <div class="quickstart-actions">
+                    <a thyButton="primary" href="docs/getting-started">
+                        {{ copy().quickstart.readGuide }}
+                        <thy-icon thyName="arrow-right"></thy-icon>
+                    </a>
+                    <a thyButton="default" thyAppearance="outline" href="docs/theme">{{ copy().quickstart.themeCustomize }}</a>
+                </div>
+            </div>
+
+            <div class="code-window">
+                <div class="code-window-header">
+                    <div class="code-dots" aria-hidden="true">
+                        <i></i><i></i><i></i>
+                    </div>
+                    <div class="code-tabs" role="tablist">
+                        @for (tab of codeTabs(); track tab.label; let index = $index) {
+                            <button
+                                type="button"
+                                class="code-tab"
+                                role="tab"
+                                [class.is-active]="activeCodeTab() === index"
+                                [attr.aria-selected]="activeCodeTab() === index"
+                                (click)="activeCodeTab.set(index)"
+                            >
+                                {{ tab.label }}
+                            </button>
+                        }
+                    </div>
+                    <button
+                        thyButton="default"
+                        thyAppearance="link"
+                        class="code-copy"
+                        thyCopy
+                        [thyCopyContent]="activeCode().code"
+                        [attr.aria-label]="copy().quickstart.copyCodeAria"
+                    >
+                        <thy-icon thyName="copy"></thy-icon>
+                    </button>
+                </div>
+                <div class="code-window-body">
+                    <div class="code-lang">{{ activeCode().language }}</div>
+                    <pre><code>{{ activeCode().code }}</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-card">
+                <span class="cta-orb" aria-hidden="true"></span>
+                <div class="cta-copy">
+                    <span class="cta-eyebrow">{{ copy().cta.eyebrow }}</span>
+                    <h2>{{ copy().cta.title }}</h2>
+                    <p>{{ copy().cta.desc }}</p>
+                </div>
+                <div class="cta-actions">
+                    <a class="cta-btn cta-btn--light" href="docs/getting-started">
+                        {{ copy().cta.primary }}
+                        <thy-icon thyName="arrow-right"></thy-icon>
+                    </a>
+                    <a class="cta-btn cta-btn--ghost" href="https://github.com/atinc/ngx-tethys" target="_blank" rel="noopener">
+                        <thy-icon thyName="github"></thy-icon>
+                        {{ copy().cta.github }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<dg-theme-outlet name="footer"></dg-theme-outlet>

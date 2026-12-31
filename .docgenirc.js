@@ -2,8 +2,9 @@
  * @type {import('@docgeni/core').DocgeniConfig}
  */
 module.exports = {
-    mode: 'full',
     title: 'TETHYS',
+    description: '开箱即用的企业级 Angular 组件库',
+    theme: './.docgeni/theme',
     outputDir: 'dist/site',
     build: {
         assets: [
@@ -146,7 +147,6 @@ module.exports = {
             categories: []
         }
     ],
-    footer: "Copyright © 2020-present Powered by <a href='https://pingcode.com' target='_blank' >PingCode</a>",
     locales: [
         {
             key: 'zh-cn',
@@ -170,5 +170,5 @@ module.exports = {
         }
     ],
     defaultLocale: 'zh-cn',
-    switchTheme: true
+    appearance: true
 };

@@ -1,0 +1,19 @@
+// Tethys documentation theme
+// Global polish that complements the custom homepage outlet.
+
+@use './home/tethys-home.component.scss';
+
+.dg-navbar {
+    background-color: color-mix(in srgb, var(--dg-bg-default) 84%, transparent);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border-bottom-color: color-mix(in srgb, var(--dg-gray-800) 8%, transparent);
+}
+
+.dg-footer {
+    background-color: var(--dg-bg-secondary);
+}
+
+::selection {
+    background: color-mix(in srgb, var(--dg-primary) 24%, transparent);
+}
