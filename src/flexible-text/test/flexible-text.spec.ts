@@ -206,3 +206,40 @@ describe('FlexibleTextComponent', () => {
         expect(component.isOverflow).toBe(false);
     }));
 });
+
+describe('ThyFlexibleText.createResizeObserver', () => {
+    it('should emit null instead of throwing when ResizeObserver is unavailable', () => {
+        vi.stubGlobal('ResizeObserver', undefined);
+        try {
+            let emitted: unknown = 'not-emitted';
+            const subscription = ThyFlexibleText.createResizeObserver(document.createElement('div')).subscribe(value => {
+                emitted = value;
+            });
+            expect(emitted).toBeNull();
+            subscription.unsubscribe();
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
+    it('should observe the element and disconnect on unsubscribe', () => {
+        const observe = vi.fn();
+        const disconnect = vi.fn();
+        class FakeResizeObserver {
+            constructor(_callback: ResizeObserverCallback) {}
+            observe = observe;
+            disconnect = disconnect;
+            unobserve = vi.fn();
+        }
+        vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+        try {
+            const element = document.createElement('div');
+            const subscription = ThyFlexibleText.createResizeObserver(element).subscribe();
+            expect(observe).toHaveBeenCalledWith(element);
+            subscription.unsubscribe();
+            expect(disconnect).toHaveBeenCalled();
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+});
