@@ -1,11 +1,11 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, ViewChild, ViewEncapsulation, inject } from '@angular/core';
-import { InputCssPixel } from 'ngx-tethys/core';
+import { Component, TemplateRef, ViewEncapsulation, computed, input, viewChild } from '@angular/core';
 import { ThySkeletonCircle, ThySkeletonRectangle } from 'ngx-tethys/skeleton';
 import { ThyTableSkeletonColumn } from './table.interface';
 import { ThyViewOutletDirective } from 'ngx-tethys/shared';
 import { ThyTableColumnSkeletonType } from './enums';
 import { ThyTableSize, ThyTableAppearance, ThyTableTheme } from './table.type';
-import { coerceBooleanProperty } from 'ngx-tethys/util';
+import { coerceBooleanProperty, coerceCssPixelValue } from 'ngx-tethys/util';
+import { SafeAny } from 'ngx-tethys/types';
 
 const COLUMN_COUNT = 5;
 
@@ -22,111 +22,99 @@ const COLUMN_COUNT = 5;
     encapsulation: ViewEncapsulation.None,
     imports: [ThyViewOutletDirective, ThySkeletonRectangle, ThySkeletonCircle]
 })
-export class ThyTableSkeleton implements AfterViewInit {
-    private cdr = inject(ChangeDetectorRef);
+export class ThyTableSkeleton {
+    readonly titleTemplate = viewChild<TemplateRef<SafeAny>>('titleTemplate');
 
-    @ViewChild('titleTemplate') titleTemplate!: ElementRef<HTMLElement>;
+    readonly memberTemplate = viewChild<TemplateRef<SafeAny>>('memberTemplate');
 
-    @ViewChild('memberTemplate') memberTemplate!: ElementRef<HTMLElement>;
-
-    @ViewChild('defaultTemplate') defaultTemplate!: ElementRef<HTMLElement>;
-
-    @ViewChild('checkboxTemplate') checkboxTemplate!: ElementRef<HTMLElement>;
+    readonly checkboxTemplate = viewChild<TemplateRef<SafeAny>>('checkboxTemplate');
 
     /**
      * 骨架边框圆角
      */
-    @Input()
-    @InputCssPixel()
-    thyBorderRadius!: string | number;
+    readonly thyBorderRadius = input<string, string | number>(undefined, { transform: coerceCssPixelValue });
 
     /**
      * 表格内容骨架高度
      */
-    @Input()
-    @InputCssPixel()
-    thyRowHeight: string | number = '20px';
+    readonly thyRowHeight = input<string, string | number>('20px', { transform: coerceCssPixelValue });
 
     /**
      * 是否开启动画
      * @default true
      */
-    @Input({ transform: coerceBooleanProperty })
-    thyAnimated: boolean = true;
+    readonly thyAnimated = input(true, { transform: coerceBooleanProperty });
 
     /**
      * 动画速度
      */
-    @Input() thyAnimatedInterval?: string;
+    readonly thyAnimatedInterval = input<string>();
 
     /**
      * 骨架主色
      */
-    @Input() thyPrimaryColor?: string;
+    readonly thyPrimaryColor = input<string>();
 
     /**
      * 骨架次色
      */
-    @Input() thySecondaryColor?: string;
-
-    rowCount: number[] = [];
+    readonly thySecondaryColor = input<string>();
 
     /**
      * 行数
      */
-    @Input()
-    set thyRowCount(value: number | string) {
-        this.rowCount = Array.from({ length: +value });
-    }
+    readonly thyRowCount = input(0, {
+        transform: (value: number | string) => +value
+    });
+
+    readonly rowCount = computed(() => Array.from({ length: this.thyRowCount() }));
 
     /**
      * 是否展示骨架头
      * @default false
      */
-    @Input({ transform: coerceBooleanProperty }) thyHeadless = false;
+    readonly thyHeadless = input(false, { transform: coerceBooleanProperty });
 
     /**
      * 骨架屏的外观
      * @type default | bordered | boxed
      */
-    @Input() thyAppearance?: ThyTableAppearance;
+    readonly thyAppearance = input<ThyTableAppearance>();
 
     /**
      * 骨架屏的风格（已废弃，将在 v23 彻底删除），请使用 thyAppearance
      * @deprecated please use thyAppearance, will be removed in v23
      * @type default | bordered | boxed
      */
-    @Input() thyTheme: ThyTableTheme = 'default';
+    readonly thyTheme = input<ThyTableTheme>('default');
 
-    get appearance(): ThyTableAppearance {
-        return this.thyAppearance || this.thyTheme || 'default';
-    }
+    readonly appearance = computed(() => this.thyAppearance() || this.thyTheme() || 'default');
 
     /**
      * 骨架屏的大小
      * @type xs | sm | md | lg | xlg | default
      * @default md
      */
-    @Input() thySize: ThyTableSize = 'md';
+    readonly thySize = input<ThyTableSize>('md');
 
     /**
      * 设置表格最小宽度
      */
-    @Input()
-    @InputCssPixel()
-    thyMinWidth!: string | number;
+    readonly thyMinWidth = input<string, string | number>('', { transform: coerceCssPixelValue });
 
     /**
      * 表格列骨架的配置项，支持配置列宽、骨架类型
      * @type ThyTableSkeletonColumn[]
      */
-    @Input() set thyColumns(columns: ThyTableSkeletonColumn[]) {
+    readonly thyColumns = input<ThyTableSkeletonColumn[]>();
+
+    readonly columns = computed(() => {
+        const columns = this.thyColumns();
         if (columns && columns.length) {
-            this.columns = columns;
-        } else {
-            this.columns = [...this.defaultColumns];
+            return columns;
         }
-    }
+        return [...this.defaultColumns];
+    });
 
     public titleHeight = '20px';
 
@@ -138,18 +126,24 @@ export class ThyTableSkeleton implements AfterViewInit {
 
     public columnType = ThyTableColumnSkeletonType;
 
-    public skeletonColumnsMap: {
-        [key: string]: ElementRef<HTMLElement>;
-    } = {};
+    readonly skeletonColumnsMap = computed(() => {
+        return {
+            [ThyTableColumnSkeletonType.title]: this.titleTemplate(),
+            [ThyTableColumnSkeletonType.member]: this.memberTemplate(),
+            [ThyTableColumnSkeletonType.checkbox]: this.checkboxTemplate()
+        };
+    });
 
-    get tableClassMap() {
+    readonly tableClassMap = computed(() => {
+        const size = this.thySize();
+        const appearance = this.appearance();
         return {
             table: true,
-            'table-bordered': this.appearance === 'bordered',
-            'table-boxed': this.appearance === 'boxed',
-            [`table-${this.thySize}`]: !!this.thySize
+            'table-bordered': appearance === 'bordered',
+            'table-boxed': appearance === 'boxed',
+            [`table-${size}`]: !!size
         };
-    }
+    });
 
     private defaultColumns = Array.from({ length: COLUMN_COUNT }).map((item, index: number) => {
         if (index === 0) {
@@ -169,15 +163,4 @@ export class ThyTableSkeleton implements AfterViewInit {
             };
         }
     });
-
-    public columns: ThyTableSkeletonColumn[] = [...this.defaultColumns];
-
-    ngAfterViewInit(): void {
-        this.skeletonColumnsMap = {
-            [ThyTableColumnSkeletonType.title]: this.titleTemplate,
-            [ThyTableColumnSkeletonType.member]: this.memberTemplate,
-            [ThyTableColumnSkeletonType.checkbox]: this.checkboxTemplate
-        };
-        this.cdr.detectChanges();
-    }
 }
