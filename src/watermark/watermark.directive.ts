@@ -125,6 +125,9 @@ export class ThyWatermarkDirective implements OnInit {
     }
 
     createCanvas() {
+        if (typeof document === 'undefined') {
+            return this.canvas;
+        }
         const { gutter, fontSize, degree, textLineHeight } = {
             ...DEFAULT_CANVAS_CONFIG,
             ...(this.thyCanvasConfig() || {})
@@ -182,6 +185,9 @@ export class ThyWatermarkDirective implements OnInit {
     }
 
     private createWatermark(isRefresh = true) {
+        if (typeof document === 'undefined') {
+            return;
+        }
         const watermarkDiv = this.wmDiv || document.createElement('div');
 
         const background = !isRefresh ? this.canvas.toDataURL() : this.createCanvas().toDataURL();

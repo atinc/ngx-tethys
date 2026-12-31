@@ -29,7 +29,7 @@ export class ThyScrollService {
 
     /** Set the position of the scroll bar of `element`. */
     setScrollTop(element: Element | Window, topValue: number = 0): void {
-        if (element === window) {
+        if (typeof window !== 'undefined' && element === window) {
             this.document.body.scrollTop = topValue;
             this.document.documentElement.scrollTop = topValue;
         } else {
@@ -39,10 +39,10 @@ export class ThyScrollService {
 
     /** Get the position of the scoll bar of `element`. */
     getScroll(element?: Element | Window, top: boolean = true): number {
-        const target = element ? element : window;
+        const target = element ? element : typeof window === 'undefined' ? this.document.documentElement : window;
         const prop = top ? 'pageYOffset' : 'pageXOffset';
         const method = top ? 'scrollTop' : 'scrollLeft';
-        const isWindow = target === window;
+        const isWindow = typeof window !== 'undefined' && target === window;
         // @ts-ignore
         let ret = isWindow ? target[prop] : target[method];
         if (isWindow && typeof ret !== 'number') {
@@ -60,7 +60,7 @@ export class ThyScrollService {
      * @param callback callback invoked when transition is done
      */
     scrollTo(container: Element | Window, topValue: number = 0, easing?: EasyingFn, callback?: () => void): void {
-        const target = container ? container : window;
+        const target = container ? container : typeof window === 'undefined' ? this.document.documentElement : window;
         const scrollTop = this.getScroll(target);
         const startTime = Date.now();
         const frameFunc = () => {

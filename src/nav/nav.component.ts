@@ -336,7 +336,10 @@ export class ThyNav implements OnDestroy {
 
     private setMoreBtnOffset() {
         const defaultMoreOperation = this.defaultMoreOperation();
-        const computedStyle = window.getComputedStyle(defaultMoreOperation!.nativeElement!);
+        if (typeof window === 'undefined' || !defaultMoreOperation?.nativeElement) {
+            return;
+        }
+        const computedStyle = window.getComputedStyle(defaultMoreOperation.nativeElement);
         this.moreBtnOffset.set({
             height: defaultMoreOperation!.nativeElement!.offsetHeight! + parseFloat(computedStyle?.marginBottom) || 0,
             width: defaultMoreOperation!.nativeElement!.offsetWidth! + parseFloat(computedStyle?.marginRight) || 0

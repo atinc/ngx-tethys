@@ -46,7 +46,7 @@ export class ThyColorPickerPanel implements OnInit {
     customPanelPopoverRef?: ThyPopoverRef<ThyColorPickerCustomPanel>;
 
     ngOnInit(): void {
-        const colors = localStorage.getItem('recentColors');
+        const colors = typeof localStorage === 'undefined' ? null : localStorage.getItem('recentColors');
         if (colors) {
             this.recentColors = JSON.parse(colors);
         }
@@ -91,7 +91,9 @@ export class ThyColorPickerPanel implements OnInit {
                 }
                 this.recentColors.unshift(this.newColor);
                 this.recentColors = this.recentColors.slice(0, 10);
-                localStorage.setItem('recentColors', JSON.stringify(this.recentColors));
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('recentColors', JSON.stringify(this.recentColors));
+                }
             }
             this.thyPopoverRef.close();
         });

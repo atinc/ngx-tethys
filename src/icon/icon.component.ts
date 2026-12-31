@@ -253,7 +253,7 @@ export class ThyIcon {
         if (this.appearance() === 'twotone') {
             const allPaths = svg.querySelectorAll('path');
             if (allPaths.length > 1) {
-                allPaths.forEach((child, index: number) => {
+                Array.from(allPaths).forEach(child => {
                     if (child.getAttribute('id')!.includes('secondary-color')) {
                         child.setAttribute('fill', this.thyTwotoneColor()!);
                     }
@@ -316,12 +316,14 @@ export class ThyIcon {
      */
     private setBaseUrl(svg: SVGElement) {
         const styleElements = svg.querySelectorAll('style');
-        styleElements.forEach((n: HTMLElement) => {
+        const pathname = typeof location === 'undefined' ? '' : location.pathname;
+        Array.from(styleElements).forEach(node => {
+            const n = node as HTMLElement;
             if (n.style.cssText.includes('url')) {
-                n.style.fill = n.style.fill.replace('url("', `url("${location.pathname}`);
+                n.style.fill = n.style.fill.replace('url("', `url("${pathname}`);
             }
             if (n.style.cssText.includes('clip-path')) {
-                n.style.clipPath = n.style.clipPath.replace('url("', `url("${location.pathname}`);
+                n.style.clipPath = n.style.clipPath.replace('url("', `url("${pathname}`);
             }
         });
     }

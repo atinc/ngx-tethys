@@ -138,7 +138,7 @@ export class ThySlideContainer extends ThyAbstractOverlayContainer implements On
     private setDrawerContainerElement() {
         if (typeof this.config.drawerContainer === 'string') {
             this.drawerContainerElement =
-                (this.config.drawerContainer && (document.querySelector(this.config.drawerContainer) as HTMLElement)) || null;
+                (this.config.drawerContainer && (this.document.querySelector(this.config.drawerContainer) as HTMLElement)) || null;
         }
         if (this.config.drawerContainer instanceof ElementRef) {
             this.drawerContainerElement = this.config.drawerContainer.nativeElement;
@@ -150,7 +150,11 @@ export class ThySlideContainer extends ThyAbstractOverlayContainer implements On
 
     private setSlideContainerStyles() {
         let width, height, top, left;
-        const drawerContainerElementRect = (this.drawerContainerElement || document.body).getBoundingClientRect();
+        const containerElement = this.drawerContainerElement || this.document.body;
+        const drawerContainerElementRect =
+            containerElement && typeof containerElement.getBoundingClientRect === 'function'
+                ? containerElement.getBoundingClientRect()
+                : { width: 0, height: 0, top: 0, left: 0 };
         if (this.isLeftOrRight) {
             height = drawerContainerElementRect.height;
             top = drawerContainerElementRect.top;

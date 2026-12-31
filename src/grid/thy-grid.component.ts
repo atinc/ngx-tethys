@@ -1,7 +1,7 @@
 import { ViewportRuler } from '@angular/cdk/scrolling';
 import { Component, Directive, ElementRef, NgZone, OnInit, inject, input, contentChildren, effect } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, Subject } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { throttleTime } from 'rxjs/operators';
 import { ThyGridToken, THY_GRID_COMPONENT } from './grid.token';
 import { ThyGridItem } from './thy-grid-item.component';
@@ -193,7 +193,10 @@ export class ThyGrid implements ThyGridToken, OnInit {
                     : width >= screenBreakpointsMap[key];
             });
         } else {
-            const width = this.responsiveContainerWidth || this.elementRef.nativeElement.getBoundingClientRect().width;
+            const element = this.elementRef.nativeElement;
+            const width =
+                this.responsiveContainerWidth ||
+                (typeof element.getBoundingClientRect === 'function' ? element.getBoundingClientRect().width : element.clientWidth || 0);
             return breakpointKeys.find((key: string, index: number) => {
                 return index < breakpointKeys.length - 1
                     ? width >= Number(key) && width < Number(breakpointKeys[index + 1])
@@ -203,6 +206,9 @@ export class ThyGrid implements ThyGridToken, OnInit {
     }
 
     private gridResizeObserver(element: HTMLElement): Observable<ResizeObserverEntry[]> {
+        if (typeof ResizeObserver === 'undefined') {
+            return of([]);
+        }
         return new Observable(observer => {
             const resize = new ResizeObserver((entries: ResizeObserverEntry[]) => {
                 observer.next(entries);

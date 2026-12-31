@@ -43,6 +43,9 @@ export class ThyThemeSwitchExampleComponent implements OnInit {
     }
 
     private getCacheTheme(): ThyTheme {
+        if (typeof window === 'undefined' || !window.localStorage) {
+            return ThyTheme.light;
+        }
         const cacheTheme = window.localStorage.getItem(THEME_CACHE_KEY) as ThyTheme;
         if (cacheTheme && this.themes.includes(cacheTheme)) {
             return cacheTheme;
@@ -55,9 +58,14 @@ export class ThyThemeSwitchExampleComponent implements OnInit {
         this.theme = event.value;
         this.activeIndex = event.activeIndex;
 
-        window.localStorage.setItem(THEME_CACHE_KEY, this.theme);
+        if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(THEME_CACHE_KEY, this.theme);
+        }
         this.thyThemeStore.setTheme(this.theme);
 
+        if (typeof document === 'undefined') {
+            return;
+        }
         if (this.thyThemeStore.isDark()) {
             document.documentElement.setAttribute('theme', ThyTheme.dark);
             document.documentElement.style.setProperty('color-scheme', 'dark'); // 滚动条也实现主题切换

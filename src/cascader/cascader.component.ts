@@ -43,7 +43,7 @@ import { ThyLoading } from 'ngx-tethys/loading';
 import { SelectOptionBase, ThySelectControl } from 'ngx-tethys/shared';
 import { SafeAny } from 'ngx-tethys/types';
 import { coerceBooleanProperty, elementMatchClosest, isEmpty } from 'ngx-tethys/util';
-import { BehaviorSubject, Observable, Subject, Subscription, timer } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject, Subscription, timer } from 'rxjs';
 import { delay, distinctUntilChanged, filter, take, takeUntil } from 'rxjs/operators';
 import { ThyCascaderOptionComponent } from './cascader-li.component';
 import { ThyCascaderSearchOptionComponent } from './cascader-search-option.component';
@@ -877,15 +877,19 @@ export class ThyCascader
     private subscribeTriggerResize(): void {
         this.unsubscribeTriggerResize();
         this.ngZone.runOutsideAngular(() => {
-            this.resizeSubscription = new Observable(observer => {
-                const resize = new ResizeObserver((entries: ResizeObserverEntry[]) => {
-                    observer.next(null);
-                });
-                resize.observe(this.trigger().nativeElement);
-                return () => {
-                    resize.disconnect();
-                };
-            }).subscribe(() => {
+            this.resizeSubscription = (
+                typeof ResizeObserver === 'undefined'
+                    ? of(null)
+                    : new Observable(observer => {
+                          const resize = new ResizeObserver((entries: ResizeObserverEntry[]) => {
+                              observer.next(null);
+                          });
+                          resize.observe(this.trigger().nativeElement);
+                          return () => {
+                              resize.disconnect();
+                          };
+                      })
+            ).subscribe(() => {
                 this.ngZone.run(() => {
                     this.triggerRect = this.trigger().nativeElement.getBoundingClientRect();
                     if (this.cdkConnectedOverlay() && this.cdkConnectedOverlay()!.overlayRef) {

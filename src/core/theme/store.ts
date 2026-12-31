@@ -11,7 +11,10 @@ export class ThyThemeStore {
         const theme = this.theme();
         return (
             theme === ThyTheme.dark ||
-            (theme === ThyTheme.system && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+            (theme === ThyTheme.system &&
+                typeof window !== 'undefined' &&
+                !!window.matchMedia &&
+                window.matchMedia('(prefers-color-scheme: dark)').matches)
         );
     });
 

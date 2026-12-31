@@ -134,11 +134,11 @@ export class ThyAnchor implements IThyAnchorComponent, OnDestroy, AfterViewInit 
     });
 
     readonly container: Signal<HTMLElement | Window> = computed(() => {
-        return (
-            (typeof this.thyContainer() === 'string'
+        const container =
+            typeof this.thyContainer() === 'string'
                 ? (this.document.querySelector(this.thyContainer() as string) as HTMLElement)
-                : (this.thyContainer() as HTMLElement)) || window
-        );
+                : (this.thyContainer() as HTMLElement);
+        return container || (typeof window === 'undefined' ? this.document.documentElement : window);
     });
 
     public links: ThyAnchorLink[] = [];

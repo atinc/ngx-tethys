@@ -214,7 +214,9 @@ export class ThySlider
     }
 
     ngAfterViewInit() {
-        this.registerMouseEventsListeners();
+        if (typeof document !== 'undefined') {
+            this.registerMouseEventsListeners();
+        }
         this.toggleDisabled();
     }
 

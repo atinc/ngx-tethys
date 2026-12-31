@@ -85,7 +85,7 @@ export function getOffset(element: HTMLElement, container: HTMLElement | Window)
     const rect = element.getBoundingClientRect();
 
     if (rect.width || rect.height) {
-        if (container === window) {
+        if (typeof window !== 'undefined' && container === window) {
             const documentElement = element.ownerDocument!.documentElement!;
             return {
                 top: rect.top - documentElement.clientTop,
@@ -103,8 +103,11 @@ export function getOffset(element: HTMLElement, container: HTMLElement | Window)
 }
 
 export function getClientSize(): { width: number; height: number } {
+    if (typeof document === 'undefined') {
+        return { width: 0, height: 0 };
+    }
     const width = document.documentElement.clientWidth;
-    const height = window.innerHeight || document.documentElement.clientHeight;
+    const height = (typeof window !== 'undefined' && window.innerHeight) || document.documentElement.clientHeight;
     return {
         width,
         height
@@ -117,9 +120,9 @@ export function getHTMLElementBySelector(selector: ElementSelector, defaultEleme
     if (!selector) {
         return defaultElementRef.nativeElement;
     } else if (selector === 'body') {
-        return document.body;
+        return typeof document === 'undefined' ? null : document.body;
     } else if (helpers.isString(selector)) {
-        return document.querySelector(selector as string);
+        return typeof document === 'undefined' ? null : document.querySelector(selector as string);
     } else if (selector instanceof ElementRef) {
         return selector.nativeElement;
     } else {
