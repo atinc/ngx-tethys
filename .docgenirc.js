@@ -17,7 +17,7 @@ module.exports = {
     },
     repoUrl: 'https://github.com/atinc/ngx-tethys',
     logoUrl: './assets/images/logo.png',
-    renderMode: 'ssg',
+    // renderMode: 'ssr',
     navs: [
         null,
         {
