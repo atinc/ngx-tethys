@@ -663,7 +663,7 @@ describe('ThyTreeComponent', () => {
     //     let component!: TestDragDropTreeComponent;
     //     let fixture!: ComponentFixture<TestDragDropTreeComponent>;
     //     let document!: Document;
-    //     let elementFromPointSpy!: jasmine.Spy;
+    //     let elementFromPointSpy!: Mock;
 
     //     beforeEach(fakeAsync(() => {
     //         configureThyTreeTestingModule();

@@ -73,8 +73,8 @@ describe('HotkeyDispatcher', () => {
         }));
 
         // it('should call last hotkey event when same hotkey code subscribed', fakeAsync(() => {
-        //     const firstSpy = jasmine.createSpy('first hotkey callback');
-        //     const secondSpy = jasmine.createSpy('second hotkey callback');
+        //     const firstSpy = vi.fn().mockName('first hotkey callback');
+        //     const secondSpy = vi.fn().mockName('second hotkey callback');
         //     hotkeyDispatcher.keydown([metaEnterCode, controlEnterCode]).subscribe(firstSpy);
         //     const subscription = hotkeyDispatcher.keydown([metaEnterCode, 'Meta+i']).subscribe(secondSpy);
         //     document.dispatchEvent(metaEnterCodeEvent);

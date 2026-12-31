@@ -132,9 +132,6 @@ importers:
       '@types/highlight.js':
         specifier: ^9.12.4
         version: 9.12.4
-      '@types/jasmine':
-        specifier: ~2.8.6
-        version: 2.8.24
       '@types/node':
         specifier: ^22.3.0
         version: 22.19.19
@@ -204,12 +201,6 @@ importers:
       http-server:
         specifier: ^14.1.1
         version: 14.1.1
-      jasmine:
-        specifier: ~4.0.0
-        version: 4.0.2
-      jasmine-core:
-        specifier: ~4.0.0
-        version: 4.0.1
       jsdom:
         specifier: ^31.3.0
         version: 31.3.0
@@ -3661,9 +3652,6 @@ packages:
   '@types/http-proxy@1.17.17':
     resolution: {integrity: sha512-ED6LB+Z1AVylNTu7hdzuBqOgMnvG/ld6wGCG8wFnAzKX5uyW2K3WD52v0gnLCTK/VLpXtKckgWuyScYK6cSPaw==}
 
-  '@types/jasmine@2.8.24':
-    resolution: {integrity: sha512-AUiYOhMC7FV7risPijqkhCetw8Ar2Hk3Y5YOCBWRCAYd3KJX/nF13aF2xyRe4E4QH7fKo8fZWmX/V7lb6rZhMA==}
-
   '@types/jsesc@2.5.1':
     resolution: {integrity: sha512-9VN+6yxLOPLOav+7PwjZbxiID2bVaeq0ED4qSQmdQTdjnXJSaCVKTR58t15oqH1H5t8Ng2ZX1SabJVoN9Q34bw==}
 
@@ -6582,13 +6570,6 @@ packages:
   istanbul-reports@3.2.0:
     resolution: {integrity: sha512-HGYWWS/ehqTV3xN10i23tkPkpH46MLCIMFNCaaKNavAXTF1RkqxawEPtnjnGZ6XKSInBKkiOA5BKS+aZiY3AvA==}
     engines: {node: '>=8'}
-
-  jasmine-core@4.0.1:
-    resolution: {integrity: sha512-w+JDABxQCkxbGGxg+a2hUVZyqUS2JKngvIyLGu/xiw2ZwgsoSB0iiecLQsQORSeaKQ6iGrCyWG86RfNDuoA7Lg==}
-
-  jasmine@4.0.2:
-    resolution: {integrity: sha512-YsrgxJQEggxzByYe4j68eQLOiQeSrPDYGv4sHhGBp3c6HHdq+uPXeAQ73kOAQpdLZ3/0zN7x/TZTloqeE1/qIA==}
-    hasBin: true
 
   jest-worker@27.5.1:
     resolution: {integrity: sha512-7vuh85V5cdDofPyxn58nrPjBktZo0u9x1g8WtjQol+jZDaE+fhN+cIvTj11GndBnMnyfrUOG1sZQxCdjKh+DKg==}
@@ -13073,8 +13054,6 @@ snapshots:
     dependencies:
       '@types/node': 22.19.19
 
-  '@types/jasmine@2.8.24': {}
-
   '@types/jsesc@2.5.1': {}
 
   '@types/json-schema@7.0.15': {}
@@ -16558,13 +16537,6 @@ snapshots:
     dependencies:
       html-escaper: 2.0.2
       istanbul-lib-report: 3.0.1
-
-  jasmine-core@4.0.1: {}
-
-  jasmine@4.0.2:
-    dependencies:
-      glob: 7.2.3
-      jasmine-core: 4.0.1
 
   jest-worker@27.5.1:
     dependencies:

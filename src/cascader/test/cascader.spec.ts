@@ -400,7 +400,7 @@ export class CascaderBasicComponent {
 
     onLegacySearch = vi.fn().mockName('thyOnSearch');
 
-    // onChanges = jasmine.createSpy('onChanges callback');
+    // onChanges = vi.fn().mockName('onChanges callback');
 
     changeValue$ = new Subject<string[]>();
     constructor() {}
