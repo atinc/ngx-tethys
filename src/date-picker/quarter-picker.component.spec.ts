@@ -37,8 +37,11 @@ describe('ThyQuarterPickerComponent', () => {
         overlayContainerElement = oc.getContainerElement();
     }));
 
+    const defaultLocale = TinyDate.getDefaultLocale().locale;
+
     afterEach(() => {
         overlayContainer.ngOnDestroy();
+        TinyDate.setDefaultLocale(defaultLocale);
     });
 
     describe('general api testing', () => {

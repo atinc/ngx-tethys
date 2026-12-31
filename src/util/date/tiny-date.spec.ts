@@ -1,10 +1,14 @@
 import { endOfDay, endOfMonth, endOfQuarter, endOfYear, startOfDay, startOfMonth, startOfWeek, startOfYear } from 'date-fns';
 import * as dateFnsLocales from 'date-fns/locale';
 import { ThyLocaleType } from 'ngx-tethys/i18n';
-import { getDateFnsLocale, sortRangeValue, TinyDate } from 'ngx-tethys/util';
+import { DEFAULT_TIMEZONE, getDateFnsLocale, sortRangeValue, TinyDate } from 'ngx-tethys/util';
 
 describe('tiny-date', () => {
     const date = new TinyDate('2020-2-2 20:20:20');
+
+    afterEach(() => {
+        TinyDate.setDefaultTimeZone(DEFAULT_TIMEZONE);
+    });
 
     it('support getTime', () => expect(date.getTime()).toBe(date.nativeDate.getTime()));
 

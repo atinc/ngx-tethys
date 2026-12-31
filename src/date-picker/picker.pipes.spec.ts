@@ -6,6 +6,7 @@ import { ThyDatePickerModule } from './date-picker.module';
 
 describe('thyQuarterPickerFormat', () => {
     let quarterPickerFormatPipe!: ThyQuarterPickerFormatPipe;
+    const defaultLocale = TinyDate.getDefaultLocale().locale;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -13,6 +14,10 @@ describe('thyQuarterPickerFormat', () => {
         });
         TinyDate.setDefaultLocale(ThyLocaleType.enUs);
         quarterPickerFormatPipe = TestBed.runInInjectionContext(() => new ThyQuarterPickerFormatPipe());
+    });
+
+    afterEach(() => {
+        TinyDate.setDefaultLocale(defaultLocale);
     });
 
     it(`should return '2023-Q4'`, () => {
