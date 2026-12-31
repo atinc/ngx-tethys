@@ -22,7 +22,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
     `,
     imports: [ThyInputGroup, ThyInputDirective]
 })
-class TestInputGroupBasicComponent {
+export class TestInputGroupBasicComponent {
     value = '';
     thySize: ThyInputGroupSize | undefined = 'md';
     disabled = false;
@@ -167,18 +167,24 @@ describe('input group', () => {
             expect(debugElement.nativeElement.innerText.includes('Append Content')).toBe(true);
         });
 
-        it('group should disabled when thyInput is disabled', (done: () => void) => {
+        it('group should disabled when thyInput is disabled', async () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             basicTestComponent.disabled = true;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            setTimeout(() => {
-                fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
-                fixture.detectChanges();
-                expect(Array.from(debugElement.nativeElement.classList).includes('disabled')).toBe(true);
-                done();
-            }, 200);
+            await new Promise<void>((resolve, reject) => {
+                setTimeout(() => {
+                    try {
+                        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+                        fixture.detectChanges();
+                        expect(Array.from(debugElement.nativeElement.classList).includes('disabled')).toBe(true);
+                        resolve();
+                    } catch (error) {
+                        reject(error);
+                    }
+                }, 200);
+            });
         });
     });
 

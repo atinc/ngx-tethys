@@ -101,11 +101,13 @@ class ThyCopyTestComponent implements OnInit {
 
     showNotify = true;
 
-    @ViewChild('copyContainer', { read: false }) copyContainer!: ElementRef<Element>;
+    @ViewChild('copyContainer')
+    copyContainer!: ElementRef<Element>;
 
-    @ViewChild(ThyCopyDirective, { static: true }) copyDirective!: ThyCopyDirective;
+    @ViewChild(ThyCopyDirective, { static: true })
+    copyDirective!: ThyCopyDirective;
 
-    copy = jasmine.createSpy('thyCopy callback');
+    copy = vi.fn().mockName('thyCopy callback');
 
     ngOnInit() {}
 }

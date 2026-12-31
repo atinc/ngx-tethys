@@ -31,9 +31,11 @@ const tooltipTemplateContext = { text: 'hello world' };
 class ThyDemoTooltipBasicComponent {
     elementRef = coreInject<ElementRef<HTMLElement>>(ElementRef);
 
-    @ViewChild(ThyTooltipDirective, { static: true }) tooltip: ThyTooltipDirective;
+    @ViewChild(ThyTooltipDirective, { static: true })
+    tooltip: ThyTooltipDirective;
 
-    @ViewChild('tooltipHost', { static: true }) tooltipHostElement: ElementRef<HTMLElement>;
+    @ViewChild('tooltipHost', { static: true })
+    tooltipHostElement: ElementRef<HTMLElement>;
 
     message = initialTooltipMessage;
 
@@ -64,7 +66,8 @@ class ThyDemoTooltipBasicComponent {
     imports: [ThyTooltipDirective]
 })
 class ThyDemoTooltipTemplateComponent {
-    @ViewChild(ThyTooltipDirective, { static: true }) tooltip: ThyTooltipDirective;
+    @ViewChild(ThyTooltipDirective, { static: true })
+    tooltip: ThyTooltipDirective;
 
     message = tooltipTemplateContext;
 
@@ -80,7 +83,11 @@ class ThyDemoTooltipTemplateComponent {
 describe(`ThyTooltip`, () => {
     let overlayContainer!: OverlayContainer;
     let overlayContainerElement!: HTMLElement;
-    let platform: { IOS: boolean; isBrowser: boolean; ANDROID: boolean };
+    let platform: {
+        IOS: boolean;
+        isBrowser: boolean;
+        ANDROID: boolean;
+    };
 
     beforeEach(fakeAsync(() => {
         platform = { IOS: false, isBrowser: true, ANDROID: false };
@@ -354,7 +361,7 @@ describe(`ThyTooltip`, () => {
             expect(getTooltipVisible()).toBe(false);
         }));
 
-        xit('should be able to override the default placement', fakeAsync(() => {
+        it.skip('should be able to override the default placement', fakeAsync(() => {
             const originElement = basicTestComponent.elementRef.nativeElement;
 
             originElement.style.position = 'absolute';

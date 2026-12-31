@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { PREFIX, log, warn, warnDeprecation, createWarnDeprecation, setWarnDeprecation } from 'ngx-tethys/util';
 
 describe('#logger', () => {
@@ -13,8 +14,8 @@ describe('#logger', () => {
         if (typeof console === 'undefined') {
             console = { warn: function () {}, log: function () {} } as Console;
         }
-        spyOn(console, 'warn');
-        spyOn(console, 'log');
+        vi.spyOn(console, 'warn').mockClear().mockReturnValue(undefined);
+        vi.spyOn(console, 'log').mockClear().mockReturnValue(undefined);
     });
 
     describe('#log', () => {
@@ -59,7 +60,7 @@ describe('#logger', () => {
             expect(console.warn).toHaveBeenCalledTimes(1);
             expect(console.warn).toHaveBeenCalled();
 
-            const args = (console.warn as jasmine.Spy).calls.argsFor(0);
+            const args = vi.mocked(console.warn as Mock).mock.calls[0];
             expect(args[0]).toBe('[NGX-TETHYS]:');
             expect(args[1]).toBe('deprecated:');
             expect(args[2]).toBe(message);
@@ -85,7 +86,7 @@ describe('#logger', () => {
             myWarnDeprecation(message);
             expect(console.warn).toHaveBeenCalledTimes(1);
 
-            const args = (console.warn as jasmine.Spy).calls.argsFor(0);
+            const args = vi.mocked(console.warn as Mock).mock.calls[0];
             expect(args[0]).toBe('[my-test]:');
             expect(args[1]).toBe('deprecated:');
             expect(args[2]).toBe(message);
@@ -99,7 +100,7 @@ describe('#logger', () => {
             myWarnDeprecation(message);
             expect(console.warn).toHaveBeenCalledTimes(1);
 
-            const args = (console.warn as jasmine.Spy).calls.argsFor(0);
+            const args = vi.mocked(console.warn as Mock).mock.calls[0];
             expect(args[0]).toBe('[my-test]:');
             expect(args[1]).toBe('deprecated:');
             expect(args[2]).toBe(message);

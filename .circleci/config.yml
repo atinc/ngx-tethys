@@ -31,6 +31,7 @@ jobs:
           paths:
             - 'node_modules'
       - run: pnpm run lint
-      - run: pnpm run test-tethys --no-watch --no-progress --browsers=ChromeHeadlessCI --source-map=false
-      - run: pnpm run test-cdk --no-watch --no-progress --browsers=ChromeHeadlessCI --source-map=false
+      - run: echo 'export CHROME_BIN=$(which google-chrome)' >> "$BASH_ENV"
+      - run: pnpm run test-tethys --no-watch
+      - run: pnpm run test-cdk --no-watch
       - run: pnpm run test-schematics

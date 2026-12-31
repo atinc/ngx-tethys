@@ -32,11 +32,11 @@ describe('#dom', () => {
 
     it('should get correct value for isElement', () => {
         [document.createElement('div')].forEach(value => {
-            expect(isElement(value)).toBeTruthy(`${value} is not element`);
+            expect(isElement(value), `${value} is not element`).toBeTruthy();
         });
 
         [1, 'xxx', undefined, null, NaN, {}].forEach(value => {
-            expect(isElement(value)).toBeFalsy(`${value} is element`);
+            expect(isElement(value), `${value} is element`).toBeFalsy();
         });
     });
 
@@ -46,7 +46,7 @@ describe('#dom', () => {
 
     describe('getElementOffset', () => {
         // 会引起 ci 报错，暂时先跳过这个测试
-        xit('should get correct offset', () => {
+        it.skip('should get correct offset', () => {
             const element = createElement('<span>text</span>');
             document.body.append(element);
             const offset = getElementOffset(element);

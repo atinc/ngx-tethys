@@ -17,6 +17,6 @@
       "@tethys/cdk/*": ["../dist/cdk/*"]
     }
   },
-  "exclude": ["test.ts", "*/test/*.ts", "**/*.spec.ts", "**/examples/**"],
+  "exclude": ["test.ts", "test-setup.ts", "polyfills.ts", "*/test/*.ts", "**/*.spec.ts", "**/examples/**"],
   "angularCompilerOptions": {}
 }

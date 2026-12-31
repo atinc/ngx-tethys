@@ -55,7 +55,7 @@ describe('ThyPickerComponent', () => {
     });
 
     it('should allow input', fakeAsync(() => {
-        const inputChange = spyOn(fixtureInstance, 'onInputChange');
+        const inputChange = vi.spyOn(fixtureInstance, 'onInputChange').mockReturnValue(undefined);
         fixtureInstance.thyReadonly = false;
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
@@ -71,7 +71,7 @@ describe('ThyPickerComponent', () => {
     }));
 
     it('should emit format date when enter and blur', fakeAsync(() => {
-        const valueChange = spyOn(fixtureInstance, 'onValueChange');
+        const valueChange = vi.spyOn(fixtureInstance, 'onValueChange').mockReturnValue(undefined);
         const initValue = new TinyDate(new Date());
         fixtureInstance.thyValue = initValue;
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -110,7 +110,7 @@ describe('ThyPickerComponent', () => {
     }));
 
     it('should emit now when input null', fakeAsync(() => {
-        const valueChange = spyOn(fixtureInstance, 'onValueChange');
+        const valueChange = vi.spyOn(fixtureInstance, 'onValueChange').mockReturnValue(undefined);
         getPickerInputElement().value = '';
         getPickerInputElement().dispatchEvent(new Event('input'));
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -199,6 +199,6 @@ class ThyTestPickerComponent {
     thyReadonly = false;
     thyMode = 'date';
 
-    onValueChange(): void {}
-    onInputChange(): void {}
+    onValueChange(_event?: unknown): void {}
+    onInputChange(_event?: unknown): void {}
 }

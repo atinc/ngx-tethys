@@ -25,7 +25,8 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
     imports: [ThyPropertyOperationModule]
 })
 class PropertyOperationBasicComponent {
-    @ViewChild(ThyPropertyOperation, { static: true }) component: ThyPropertyOperation;
+    @ViewChild(ThyPropertyOperation, { static: true })
+    component: ThyPropertyOperation;
 
     thyIcon = 'calendar-check';
 
@@ -109,7 +110,7 @@ describe('ThyPropertyOperation', () => {
             expect(fixture.nativeElement.innerText).toContain(componentInstance.thyValue);
         });
 
-        xit('should get correct icon', () => {
+        it.skip('should get correct icon', () => {
             // expect(fixture.nativeElement.querySelector(`.${componentInstance.thyIcon}`)).toBeTruthy();
         });
 

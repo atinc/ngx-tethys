@@ -64,7 +64,7 @@ describe('image-directive', () => {
         expect(overlayContainerElement.querySelector('.thy-image-preview-wrap') as HTMLElement).toBeFalsy();
     });
 
-    xit('should open image preview when click image', () => {
+    it.skip('should open image preview when click image', () => {
         basicTestComponent.src = 'assets/images/image/first.png';
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();

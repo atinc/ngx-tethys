@@ -169,7 +169,10 @@ describe('basic dropdown', () => {
                     trigger: 'hover',
                     hasBackdrop: false
                 }
-            ] as { trigger: ThyOverlayTrigger; hasBackdrop: boolean }[]
+            ] as {
+                trigger: ThyOverlayTrigger;
+                hasBackdrop: boolean;
+            }[]
         ).forEach((item: { trigger: ThyOverlayTrigger; hasBackdrop: boolean }) => {
             fixture.componentInstance.trigger = item.trigger;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -202,7 +205,11 @@ describe('for touch usage', () => {
     let buttonElement!: HTMLElement;
     let overlayContainer!: OverlayContainer;
     let overlayContainerElement!: HTMLElement;
-    let platform: { IOS: boolean; isBrowser: boolean; ANDROID: boolean };
+    let platform: {
+        IOS: boolean;
+        isBrowser: boolean;
+        ANDROID: boolean;
+    };
 
     beforeEach(() => {
         platform = { IOS: false, isBrowser: true, ANDROID: false };
@@ -1068,7 +1075,7 @@ describe('dropdown options', () => {
         beforeEach(() => {
             const popover = dropdown['popover'];
             const originOpen = popover.open.bind(popover);
-            spyOn(popover, 'open').and.callFake(
+            vi.spyOn(popover, 'open').mockImplementation(
                 (componentOrTemplateRef: ComponentTypeOrTemplateRef<unknown>, config: ThyPopoverConfig<unknown>) => {
                     calledConfig = config;
                     return originOpen(componentOrTemplateRef, config);

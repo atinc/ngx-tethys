@@ -21,9 +21,13 @@ import { createKeyboardEvent } from '@tethys/cdk/testing';
     imports: [ThyHotkeyModule]
 })
 class ThyHotkeyDirectiveTestComponent {
-    @ViewChild('input') input!: ElementRef<HTMLInputElement>;
+    @ViewChild('input')
+    input!: ElementRef<HTMLInputElement>;
 
-    @ViewChild('textarea') textarea!: ElementRef<HTMLTextAreaElement>;
+    @ViewChild('textarea')
+    textarea!: ElementRef<HTMLTextAreaElement>;
+
+    content = '';
 
     save() {}
 
@@ -53,7 +57,7 @@ describe('ThyHotkeyDirective', () => {
     }));
 
     it('should call save when press Control+Enter or Meta+Enter in textarea', fakeAsync(() => {
-        const saveSpy = spyOn(component, 'save');
+        const saveSpy = vi.spyOn(component, 'save').mockReturnValue(undefined);
         const metaEnterCodeEvent = createKeyboardEvent('keydown', undefined, 'Enter', { meta: true });
         const controlEnterCodeEvent = createKeyboardEvent('keydown', undefined, 'Enter', { control: true });
         document.dispatchEvent(metaEnterCodeEvent);
@@ -69,7 +73,7 @@ describe('ThyHotkeyDirective', () => {
     }));
 
     it('should emit hotkey listener ', fakeAsync(() => {
-        const hotkeyListenerSpy = spyOn(component, 'hotkeyListener');
+        const hotkeyListenerSpy = vi.spyOn(component, 'hotkeyListener').mockReturnValue(undefined);
         document.dispatchEvent(createKeyboardEvent('keydown', undefined, 'm', { control: true }));
         tick(100);
         expect(hotkeyListenerSpy).toHaveBeenCalledTimes(1);

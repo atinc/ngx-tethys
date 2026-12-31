@@ -79,7 +79,7 @@ describe('ThyWeekPickerComponent', () => {
             expect(fixtureInstance.thyValue).toBe(date);
             expect(debugElement.query(clearBtnSelector)).toBeDefined();
 
-            const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             debugElement.query(clearBtnSelector).nativeElement.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -143,7 +143,7 @@ describe('ThyWeekPickerComponent', () => {
         }));
 
         it('should support thyDateChange', fakeAsync(() => {
-            const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            const thyDateChange = vi.spyOn(fixtureInstance, 'thyDateChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
@@ -198,6 +198,6 @@ class TestWeekPickerComponent {
     thyDisabled!: boolean;
     thyPlaceholder: string = '请选择周';
     thyValue!: Date;
-    modelValueChange(): void {}
-    thyDateChange(): void {}
+    modelValueChange(_event?: unknown): void {}
+    thyDateChange(_event?: unknown): void {}
 }

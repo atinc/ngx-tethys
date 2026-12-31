@@ -124,9 +124,9 @@ describe('ThyPickerDirective', () => {
 
             it('should sync mustShowTime to DatePopup when showTimePickerChange emits', fakeAsync(() => {
                 const showTimePickerChange$ = new Subject<boolean>();
-                const setInputSpy = jasmine.createSpy('setInput');
+                const setInputSpy = vi.fn().mockName('setInput');
                 const thyPopover = TestBed.inject(ThyPopover);
-                spyOn(thyPopover, 'open').and.returnValue({
+                vi.spyOn(thyPopover, 'open').mockReturnValue({
                     componentInstance: {
                         valueChange: of(),
                         calendarChange: of(),
@@ -158,9 +158,9 @@ describe('ThyPickerDirective', () => {
             it('should clear datePopupRef when popover closed', fakeAsync(() => {
                 const showTimePickerChange$ = new Subject<boolean>();
                 const afterClosed$ = new Subject<void>();
-                const setInputSpy = jasmine.createSpy('setInput');
+                const setInputSpy = vi.fn().mockName('setInput');
                 const thyPopover = TestBed.inject(ThyPopover);
-                spyOn(thyPopover, 'open').and.returnValue({
+                vi.spyOn(thyPopover, 'open').mockReturnValue({
                     componentInstance: {
                         valueChange: of(),
                         calendarChange: of(),
@@ -248,7 +248,7 @@ describe('ThyPickerDirective', () => {
 
             it('should support thyDateChange', fakeAsync(() => {
                 fixtureInstance.thyShowShortcut = true;
-                const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+                const thyDateChange = vi.spyOn(fixtureInstance, 'thyDateChange').mockReturnValue(undefined);
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
                 dispatchClickEvent(getPickerTriggerWrapper());
@@ -267,7 +267,7 @@ describe('ThyPickerDirective', () => {
                 const datePresets = shortcutDatePresets();
                 const dateValue = new TinyDate(datePresets[0].value).getUnixTime();
                 const triggerPreset = Object.assign(datePresets[0], { value: dateValue, disabled: false });
-                const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+                const thyDateChange = vi.spyOn(fixtureInstance, 'thyDateChange').mockReturnValue(undefined);
                 const now = new TinyDate(new Date());
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
@@ -292,7 +292,7 @@ describe('ThyPickerDirective', () => {
                 const datePresets = shortcutDatePresets();
                 const dateValue = new TinyDate(datePresets[0].value).getTime();
                 const triggerPreset = Object.assign(datePresets[0], { value: dateValue, disabled: false });
-                const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+                const thyDateChange = vi.spyOn(fixtureInstance, 'thyDateChange').mockReturnValue(undefined);
                 const now = new TinyDate(new Date());
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
@@ -533,8 +533,8 @@ describe('ThyPickerDirective', () => {
 
     function getPopoverOpenSpy() {
         const thyPopover = TestBed.inject(ThyPopover);
-        const spy = spyOn(thyPopover, 'open');
-        spy.and.returnValue({
+        const spy = vi.spyOn(thyPopover, 'open').mockReturnValue(undefined);
+        spy.mockReturnValue({
             componentInstance: { valueChange: of(), calendarChange: of(), showTimePickerChange: of(), ngOnChanges: () => {} },
             containerInstance: {
                 portalOutlet: {
@@ -543,7 +543,7 @@ describe('ThyPickerDirective', () => {
             },
             afterOpened: () => of(),
             afterClosed: () => of()
-        });
+        } as any);
 
         return spy;
     }
@@ -617,10 +617,10 @@ class ThyTestPickerComponent {
     thyShortcutPosition: ThyShortcutPosition = 'left';
     thyShortcutPresets!: CompatiblePresets;
     timestampPrecision!: 'seconds' | 'milliseconds';
-    thyOnChange(): void {}
+    thyOnChange(_event?: unknown): void {}
     thyOnCalendarChange(): void {}
     thyOpenChange(): void {}
-    thyDateChange(): void {}
+    thyDateChange(_event?: unknown): void {}
     thyOnPanelChange(): void {}
 
     thyOnOk(): void {}
@@ -652,7 +652,7 @@ class ThyTestPickerPlacementComponent {
 })
 class ThyTestPickerStopPropagationComponent {
     thyStopPropagation = true;
-    testStopPropagation = jasmine.createSpy('opened event spy callback');
+    testStopPropagation = vi.fn().mockName('opened event spy callback');
 }
 
 describe('should get correct default thyStopPropagation', () => {

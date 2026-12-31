@@ -110,7 +110,7 @@ describe('#mini-store', () => {
                 animals: animals,
                 foo: foo
             });
-            const animalsSpy = jasmine.createSpy('animals spy');
+            const animalsSpy = vi.fn().mockName('animals spy');
             store.select(ZoomStore.animalsSelector).subscribe(animalsSpy);
             expect(animalsSpy).toHaveBeenCalled();
             expect(animalsSpy).toHaveBeenCalledWith(animals);
@@ -140,7 +140,7 @@ describe('#mini-store', () => {
                 animals: animals,
                 foo: foo
             });
-            const setStateSpy = jasmine.createSpy('setState spy');
+            const setStateSpy = vi.fn().mockName('setState spy');
             store.setState(setStateSpy);
             expect(setStateSpy).toHaveBeenCalledWith({
                 animals: animals,
@@ -261,7 +261,7 @@ describe('#mini-store', () => {
             store.initialize({
                 animals: animals
             });
-            const animalsSpy = jasmine.createSpy('animals selector spy');
+            const animalsSpy = vi.fn().mockName('animals selector spy');
             store.select(ZoomStore.animalsSelector).subscribe(animalsSpy);
             expect(animalsSpy).toHaveBeenCalledTimes(1);
             store.addAnimal(addAnimalMonster);
@@ -276,8 +276,8 @@ describe('#mini-store', () => {
             store.initialize({
                 animals: animals
             });
-            const animalsSpy = jasmine.createSpy('animals selector spy');
-            const addAnimalSpy = jasmine.createSpy('add animal next spy');
+            const animalsSpy = vi.fn().mockName('animals selector spy');
+            const addAnimalSpy = vi.fn().mockName('add animal next spy');
             store.select(ZoomStore.animalsSelector).subscribe(animalsSpy);
             expect(animalsSpy).toHaveBeenCalledTimes(1);
             store.addAnimal(addAnimalMonster).subscribe(addAnimalSpy);
@@ -300,9 +300,9 @@ describe('#mini-store', () => {
         it('should call once action when action throw error', () => {
             const store = new ZoomStore();
             store.initialize({});
-            const executeSpy = jasmine.createSpy('execute spy in action');
-            const successSpy = jasmine.createSpy('success spy');
-            const errorSpy = jasmine.createSpy('error spy');
+            const executeSpy = vi.fn().mockName('execute spy in action');
+            const successSpy = vi.fn().mockName('success spy');
+            const errorSpy = vi.fn().mockName('error spy');
             expect(() => {
                 store.addAnimalWithError({ id: 100, name: '' }, executeSpy).subscribe(successSpy, errorSpy);
                 expect(executeSpy).toHaveBeenCalledTimes(1);

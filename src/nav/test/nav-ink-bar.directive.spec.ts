@@ -9,6 +9,7 @@ import { ThyBadgeModule } from 'ngx-tethys/badge';
 import { ThyIconModule } from 'ngx-tethys/icon';
 import { ThyNavSize, ThyNavType, ThyNavModule } from 'ngx-tethys/nav';
 import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideLocationMocks } from '@angular/common/testing';
 import { ThyNavInkBarDirective } from '../nav-ink-bar.directive';
 
 @Component({
@@ -216,7 +217,7 @@ describe(`thy-nav-ink-bar`, () => {
             expect(navInkBarElement.style.left).toEqual(`${rect.left + firstItem.offsetWidth}px`);
         }));
 
-        xit(`should move to right position when active other item in vertical mode`, fakeAsync(() => {
+        it.skip(`should move to right position when active other item in vertical mode`, fakeAsync(() => {
             const type = 'tabs';
 
             fixture.debugElement.componentInstance.type = type;
@@ -247,7 +248,7 @@ describe(`thy-nav-ink-bar-router-link-active-mode`, () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
             imports: [RouterModule.forRoot(routes)],
-            providers: [provideHttpClient(withXhr()), provideAnimations()]
+            providers: [provideHttpClient(withXhr()), provideAnimations(), provideLocationMocks()]
         });
         TestBed.compileComponents();
         injectDefaultSvgIconSet();
@@ -281,9 +282,8 @@ describe(`thy-nav-ink-bar-router-link-active-mode`, () => {
             expect(links.length).toBe(3);
         });
 
-        it('should show the active link and right ink bar', fakeAsync(() => {
-            router.navigate(['link2']);
-            flush();
+        it('should show the active link and right ink bar', async () => {
+            await router.navigate(['link2']);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             let activeLinks = fixture.debugElement
@@ -295,8 +295,7 @@ describe(`thy-nav-ink-bar-router-link-active-mode`, () => {
             let rect = activeEle.getBoundingClientRect();
 
             expect(navInkBarElement.style.left).toEqual(`${Math.round(rect.left)}px`);
-            router.navigate(['link1']);
-            flush();
+            await router.navigate(['link1']);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
@@ -309,7 +308,7 @@ describe(`thy-nav-ink-bar-router-link-active-mode`, () => {
             rect = activeEle.getBoundingClientRect();
 
             expect(navInkBarElement.style.left).toEqual(`${rect.left}px`);
-        }));
+        });
     });
 });
 

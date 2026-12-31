@@ -28,12 +28,12 @@ describe('ClickDispatcher', () => {
         it('should notify through the component and service that a click event occurred', fakeAsync(() => {
             // Listen for notifications from scroll directive
             const clicked$ = fixture.componentInstance.clicked$;
-            const componentSpy = jasmine.createSpy('component click document callback');
+            const componentSpy = vi.fn().mockName('component click document callback');
             clicked$.subscribe(componentSpy);
 
             // Listen for notifications from click service with a throttle of 100ms
             const throttleTime = 100;
-            const serviceSpy = jasmine.createSpy('service click document callback');
+            const serviceSpy = vi.fn().mockName('service click document callback');
             click.clicked(throttleTime).subscribe(serviceSpy);
             dispatchFakeEvent(document, 'click', false);
 
@@ -57,7 +57,7 @@ describe('ClickDispatcher', () => {
         });
 
         it('should be able to unsubscribe from the global click', () => {
-            const spy = jasmine.createSpy('global click callback');
+            const spy = vi.fn().mockName('global click callback');
             const subscription = click.clicked(0).subscribe(spy);
 
             dispatchFakeEvent(document, 'click', false);
@@ -70,7 +70,7 @@ describe('ClickDispatcher', () => {
         });
 
         it('should complete the `clicked` stream on destroy', () => {
-            const completeSpy = jasmine.createSpy('complete spy');
+            const completeSpy = vi.fn().mockName('complete spy');
             const subscription = click.clicked(0).subscribe(undefined, undefined, completeSpy);
 
             click.ngOnDestroy();
@@ -82,7 +82,7 @@ describe('ClickDispatcher', () => {
 
         it('should complete the click stream when it is destroyed', fakeAsync(() => {
             const clicked$ = fixture.componentInstance.clicked$;
-            const spy = jasmine.createSpy('complete spy');
+            const spy = vi.fn().mockName('complete spy');
             const subscription = clicked$.subscribe(undefined, undefined, spy);
 
             fixture.componentInstance.clickDispatcher.ngOnDestroy();
@@ -100,27 +100,27 @@ describe('ClickDispatcher', () => {
         }));
 
         it('should lazily add global listeners as service subscriptions are added and removed', () => {
-            expect(click.globalSubscription).toBeNull('Expected no global listeners on init.');
+            expect(click.globalSubscription, 'Expected no global listeners on init.').toBeNull();
 
             const subscription = click.clicked(0).subscribe(() => {});
 
-            expect(click.globalSubscription).toBeTruthy('Expected global listeners after a subscription has been added.');
+            expect(click.globalSubscription, 'Expected global listeners after a subscription has been added.').toBeTruthy();
 
             subscription.unsubscribe();
 
-            expect(click.globalSubscription).toBeNull('Expected global listeners to have been removed after the subscription has stopped.');
+            expect(click.globalSubscription, 'Expected global listeners to have been removed after the subscription has stopped.').toBeNull();
         });
 
         it('should remove the global subscription on destroy', () => {
-            expect(click.globalSubscription).toBeNull('Expected no global listeners on init.');
+            expect(click.globalSubscription, 'Expected no global listeners on init.').toBeNull();
 
             const subscription = click.clicked(0).subscribe(() => {});
 
-            expect(click.globalSubscription).toBeTruthy('Expected global listeners after a subscription has been added.');
+            expect(click.globalSubscription, 'Expected global listeners after a subscription has been added.').toBeTruthy();
 
             click.ngOnDestroy();
 
-            expect(click.globalSubscription).toBeNull('Expected global listeners to have been removed after the subscription has stopped.');
+            expect(click.globalSubscription, 'Expected global listeners to have been removed after the subscription has stopped.').toBeNull();
 
             subscription.unsubscribe();
         });

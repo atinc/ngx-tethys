@@ -91,14 +91,10 @@ describe('flex', () => {
         expect(flexElement.classList.contains('thy-flex')).toBeTruthy();
         expect(flexElement.classList.contains(`flex-${expected.direction || 'row'}`)).toBeTruthy();
         if (expected.justifyContent) {
-            expect(flexElement.classList.contains(`justify-content-${expected.justifyContent}`)).toBeTruthy(
-                `justify content expected: ${expected.justifyContent}, classList: ${flexElement.classList}`
-            );
+            expect(flexElement.classList.contains(`justify-content-${expected.justifyContent}`), `justify content expected: ${expected.justifyContent}, classList: ${flexElement.classList}`).toBeTruthy();
         }
         if (expected.alignItems) {
-            expect(flexElement.classList.contains(`align-items-${expected.alignItems}`)).toBeTruthy(
-                `align items expected: ${expected.alignItems}, classList: ${flexElement.classList}`
-            );
+            expect(flexElement.classList.contains(`align-items-${expected.alignItems}`), `align items expected: ${expected.alignItems}, classList: ${flexElement.classList}`).toBeTruthy();
         }
         if (expected.wrap) {
             expect(flexElement.classList.contains(`flex-${expected.wrap}`)).toBeTruthy();

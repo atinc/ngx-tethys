@@ -90,8 +90,8 @@ describe('FlexibleTextComponent', () => {
 
     beforeEach(fakeAsync(() => {
         // fake resize observer before create component
-        const createResizeSpy = spyOn(ThyFlexibleText, 'createResizeObserver');
-        createResizeSpy.and.returnValue(fakeResizeObserver);
+        const createResizeSpy = vi.spyOn(ThyFlexibleText, 'createResizeObserver').mockReturnValue(undefined);
+        createResizeSpy.mockReturnValue(fakeResizeObserver);
 
         fixture = TestBed.createComponent(FlexibleTextTestComponent);
         componentInstance = fixture.componentInstance;

@@ -103,7 +103,7 @@ describe('popover-layout', () => {
         });
 
         it('should support thyClosed', () => {
-            const closeSpy = jasmine.createSpy('after thyClosed subscribe spy');
+            const closeSpy = vi.fn().mockName('after thyClosed subscribe spy');
             popoverHeaderDebugElement.componentInstance.thyClosed.subscribe(() => {
                 closeSpy();
             });
@@ -210,7 +210,7 @@ describe('popover-layout', () => {
         });
 
         it('should have close', () => {
-            const close = jasmine.createSpy('popover close');
+            const close = vi.fn().mockName('popover close');
             fixture.componentInstance.close = close;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();

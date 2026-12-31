@@ -155,6 +155,8 @@ class TestTransferComponent {
 
     rightMax!: any;
 
+    maxLock?: number;
+
     change(ret: ThyTransferChangeEvent): void {}
 
     onDragUpdate(ret: ThyTransferDragEvent) {}
@@ -410,7 +412,7 @@ describe('transfer', () => {
         });
 
         it('should support transfer thyChange', () => {
-            const spy = jasmine.createSpy('after thyChange subscribe spy');
+            const spy = vi.fn().mockName('after thyChange subscribe spy');
             transferComponent.thyChange.subscribe((value: ThyTransferChangeEvent) => {
                 expect(value.right!.unlock!.length).toBe(RIGHTCOUNT - 1);
                 expect(value.items!.length).toBe(1);
@@ -421,7 +423,7 @@ describe('transfer', () => {
         });
 
         it('should support transferList draggableUpdate and transfer thyDraggableUpdate', () => {
-            const afterDraggableUpdateSpy = jasmine.createSpy('after draggableUpdate subscribe spy');
+            const afterDraggableUpdateSpy = vi.fn().mockName('after draggableUpdate subscribe spy');
             rightListInstance.draggableUpdate.subscribe((value: InnerTransferDragEvent) => {
                 expect(value).toEqual({
                     dragEvent: testData.dragEvent,
@@ -433,7 +435,7 @@ describe('transfer', () => {
                 afterDraggableUpdateSpy();
             });
 
-            const afterThyDraggableUpdateSpy = jasmine.createSpy('after thyDraggableUpdate subscribe spy');
+            const afterThyDraggableUpdateSpy = vi.fn().mockName('after thyDraggableUpdate subscribe spy');
             transferComponent.thyDraggableUpdate.subscribe((value: ThyTransferDragEvent) => {
                 expect(value).toEqual({
                     ...testData.dragEvent,

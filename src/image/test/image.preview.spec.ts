@@ -19,7 +19,7 @@ let imageOnload: () => void;
     template: ` <button thyButton="primary" (click)="onClick()">Preview</button> `,
     imports: [ThyImageModule, ThyDialogModule]
 })
-class ImagePreviewTestComponent implements OnInit {
+export class ImagePreviewTestComponent implements OnInit {
     private thyImageService = coreInject(ThyImageService);
     private sanitizer = coreInject(DomSanitizer);
 
@@ -84,7 +84,7 @@ describe('image-preview', () => {
         basicTestComponent = fixture.debugElement.componentInstance;
         debugElement = fixture.debugElement;
         formElement = debugElement.nativeElement;
-        document.documentElement.requestFullscreen = jasmine.createSpy('requestFullscreen');
+        document.documentElement.requestFullscreen = vi.fn().mockName('requestFullscreen');
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
     });
@@ -124,7 +124,7 @@ describe('image-preview', () => {
     });
 
     it('should show custom operations', () => {
-        const previewSpy = jasmine.createSpy('view original');
+        const previewSpy = vi.fn().mockName('view original');
 
         basicTestComponent.previewConfig = {
             zoom: 1,
@@ -243,7 +243,7 @@ describe('image-preview', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
-        const spy = spyOn(basicTestComponent.imageRef.previewInstance, 'calculateInsideScreen').and.callThrough();
+        const spy = vi.spyOn(basicTestComponent.imageRef.previewInstance, 'calculateInsideScreen');
         originalSize.click();
 
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -326,7 +326,7 @@ describe('image-preview', () => {
         expect(currentImageTransform).toContain(`rotate(${previousRotate + 90}deg)`);
     });
 
-    it('should download image when click download icon', done => {
+    it('should download image when click download icon', async () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const button = (debugElement.nativeElement as HTMLElement).querySelector('button')!;
@@ -335,26 +335,36 @@ describe('image-preview', () => {
         fixture.detectChanges();
 
         const anchorElement = document.createElement('a');
-        spyOn(document, 'createElement').and.returnValue(anchorElement);
-        const clickSpy = spyOn(anchorElement, 'click');
+        vi.spyOn(document, 'createElement').mockReturnValue(anchorElement);
+        const clickSpy = vi.spyOn(anchorElement, 'click').mockReturnValue(undefined);
 
-        spyOn(XMLHttpRequest.prototype, 'open').and.callThrough();
-        spyOn(XMLHttpRequest.prototype, 'send').and.callThrough();
+        vi.spyOn(XMLHttpRequest.prototype, 'open');
+        vi.spyOn(XMLHttpRequest.prototype, 'send');
 
         const operations = overlayContainerElement.querySelectorAll('.thy-actions .thy-action');
         const download = operations[5] as HTMLElement;
         download.click();
 
-        fetchImageBlob(basicTestComponent.images[0].origin!.src).subscribe(() => {
-            expect(document.createElement).toHaveBeenCalledWith('a');
-            expect(anchorElement.download).toBe('first.jpg');
-            expect(anchorElement.href).toContain('blob:');
-            expect(clickSpy).toHaveBeenCalledTimes(1);
-            done();
+        const downloaded = new Promise<void>((resolve, reject) => {
+            fetchImageBlob(basicTestComponent.images[0].origin!.src).subscribe({
+                next: () => {
+                    try {
+                        expect(document.createElement).toHaveBeenCalledWith('a');
+                        expect(anchorElement.download).toBe('first.jpg');
+                        expect(anchorElement.href).toContain('blob:');
+                        expect(clickSpy).toHaveBeenCalledTimes(1);
+                        resolve();
+                    } catch (error) {
+                        reject(error);
+                    }
+                },
+                error: reject
+            });
         });
 
         expect(XMLHttpRequest.prototype.open).toHaveBeenCalled();
         expect(XMLHttpRequest.prototype.send).toHaveBeenCalled();
+        await downloaded;
     });
 
     it('should downloadClicked() was subscribed when click download icon', () => {
@@ -365,7 +375,7 @@ describe('image-preview', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
-        const downloadSpy = jasmine.createSpy('download clicked');
+        const downloadSpy = vi.fn().mockName('download clicked');
         basicTestComponent['thyImageService'].downloadClicked().subscribe(downloadSpy);
 
         const operations = overlayContainerElement.querySelectorAll('.thy-actions .thy-action');
@@ -389,8 +399,8 @@ describe('image-preview', () => {
         fixture.detectChanges();
         const operations = overlayContainerElement.querySelectorAll('.thy-actions .thy-action');
         const download = operations[6] as HTMLElement;
-        const openSpy = spyOn(window, 'open').and.callFake(() => {
-            return true;
+        const openSpy = vi.spyOn(window, 'open').mockImplementation(() => {
+            return null;
         });
         dispatchMouseEvent(download, 'mouseenter');
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -472,7 +482,7 @@ describe('image-preview', () => {
         expect(overlayContainerElement.querySelector('.thy-image-preview-wrap') as HTMLElement).toBeFalsy();
     }));
 
-    it('should fetch imageBlob when resolveSize is true', done => {
+    it('should fetch imageBlob when resolveSize is true', async () => {
         basicTestComponent.images = [
             {
                 src: 'first.png',
@@ -495,10 +505,16 @@ describe('image-preview', () => {
         mockXhrFactory.build();
         mockXhrFactory.mock.open('GET', basicTestComponent.images[0].src);
         mockXhrFactory.mock.responseType = 'blob';
-        mockXhrFactory.mock.listeners.load = () => {
-            expect(basicTestComponent.imageRef.previewInstance.previewImage.size).toEqual(mockXhrFactory.mock.response.data.size);
-            done();
-        };
+        const loaded = new Promise<void>((resolve, reject) => {
+            mockXhrFactory.mock.listeners.load = () => {
+                try {
+                    expect(basicTestComponent.imageRef.previewInstance.previewImage.size).toEqual(mockXhrFactory.mock.response.data.size);
+                    resolve();
+                } catch (error) {
+                    reject(error);
+                }
+            };
+        });
         mockXhrFactory.mock.mockFlush(XMLHttpRequest.DONE, 'SUCCESS', {
             code: 200,
             data: { size: '77kb' }
@@ -507,9 +523,10 @@ describe('image-preview', () => {
             code: 200,
             data: { size: '77kb' }
         });
+        await loaded;
     });
 
-    xit('should resolve image objectURL and size', waitForAsync(() => {
+    it.skip('should resolve image objectURL and size', waitForAsync(() => {
         basicTestComponent.images = [
             {
                 src: 'assets/images/image/first.png',

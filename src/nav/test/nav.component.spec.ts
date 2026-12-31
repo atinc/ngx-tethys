@@ -106,11 +106,14 @@ export class NavResponsiveComponent implements OnInit {
 
     popoverOptions: ThyPopoverConfig | null = null;
 
-    @ViewChildren(ThyNavItemDirective) links!: ThyNavItemDirective[];
+    @ViewChildren(ThyNavItemDirective)
+    links!: ThyNavItemDirective[];
 
-    @ViewChildren(ThyNavItemDirective, { read: ElementRef }) linksElement!: QueryList<ElementRef>;
+    @ViewChildren(ThyNavItemDirective, { read: ElementRef })
+    linksElement!: QueryList<ElementRef>;
 
-    @ViewChild(ThyNav) nav!: ThyNav;
+    @ViewChild(ThyNav)
+    nav!: ThyNav;
 
     constructor() {}
 
@@ -278,7 +281,7 @@ describe(`thy-nav`, () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixture.debugElement.componentInstance.responsive = true;
-            spyOn(fixture.componentInstance.nav, 'createResizeObserver').and.returnValue(fakeResizeObserver);
+            vi.spyOn(fixture.componentInstance.nav, 'createResizeObserver').mockReturnValue(fakeResizeObserver);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
         });
@@ -319,17 +322,17 @@ describe(`thy-nav`, () => {
             expect(moreBtn.nativeElement.classList.contains('active')).toBeTruthy();
         }));
 
-        it('should active moreBtn when hidden link router is active', fakeAsync(() => {
+        it('should active moreBtn when hidden link router is active', async () => {
             const router: Router = TestBed.inject(Router);
             router.initialNavigation();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            router.navigate(['.', 'link2']);
+            await router.navigate(['.', 'link2']);
             spyLinksAndNavOffset(fixture.componentInstance.links, fixture.componentInstance.nav);
             fakeResizeObserver.next({});
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            tick(300);
+            await new Promise(resolve => setTimeout(resolve, 300));
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
@@ -337,7 +340,7 @@ describe(`thy-nav`, () => {
             expect(moreBtn).toBeTruthy();
             expect(moreBtn.nativeElement.classList.contains('d-none')).toBeFalsy();
             expect(moreBtn.nativeElement.classList.contains('active')).toBeTruthy();
-        }));
+        });
 
         it('should show more when responsive and overflow in vertical direction', fakeAsync(() => {
             fixture.debugElement.componentInstance.isVertical = true;
@@ -429,7 +432,7 @@ describe(`thy-nav`, () => {
             dispatchFakeEvent(moreBtn.nativeElement, 'click');
             const popover = overlayContainer.getContainerElement().querySelector('thy-popover-container');
             const link = popover?.querySelectorAll('.dropdown-menu-item')[0];
-            const linkSpy = spyOn(fixture.componentInstance.linksElement.toArray()[1].nativeElement, 'click');
+            const linkSpy = vi.spyOn(fixture.componentInstance.linksElement.toArray()[1].nativeElement, 'click').mockReturnValue(undefined);
             dispatchFakeEvent(link!, 'click');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -448,8 +451,8 @@ function spyLinksAndNavOffset(links: ThyNavItemDirective[], nav: ThyNav) {
         });
     });
 
-    spyOnProperty(nav['elementRef'].nativeElement, 'offsetWidth', 'get').and.returnValue(70);
-    spyOnProperty(nav['elementRef'].nativeElement, 'offsetHeight', 'get').and.returnValue(70);
-    spyOnProperty(nav['elementRef'].nativeElement, 'offsetLeft', 'get').and.returnValue(0);
-    spyOnProperty(nav['elementRef'].nativeElement, 'offsetTop', 'get').and.returnValue(0);
+    vi.spyOn(nav['elementRef'].nativeElement, 'offsetWidth', 'get').mockReturnValue(70);
+    vi.spyOn(nav['elementRef'].nativeElement, 'offsetHeight', 'get').mockReturnValue(70);
+    vi.spyOn(nav['elementRef'].nativeElement, 'offsetLeft', 'get').mockReturnValue(0);
+    vi.spyOn(nav['elementRef'].nativeElement, 'offsetTop', 'get').mockReturnValue(0);
 }

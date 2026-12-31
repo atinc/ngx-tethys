@@ -28,16 +28,25 @@ class PaginationBasicComponent {
         total: 50
     };
 
-    showTotal: boolean | TemplateRef<{ $implicit: number; range: { from: number; to: number } }> = false;
-    @ViewChild('total', { static: true }) totalTemplate: TemplateRef<any>;
+    showTotal:
+        | boolean
+        | TemplateRef<{
+              $implicit: number;
+              range: {
+                  from: number;
+                  to: number;
+              };
+          }> = false;
+    @ViewChild('total', { static: true })
+    totalTemplate: TemplateRef<any>;
 
     constructor() {}
 
-    onPageChange() {
+    onPageChange(_event?: unknown) {
         return 'onPageChange is ok';
     }
 
-    onPageIndexChange() {
+    onPageIndexChange(_event?: unknown) {
         return 'onPageChange is ok';
     }
 }
@@ -75,7 +84,7 @@ class PaginationTestComponent {
 
     unit = '';
 
-    pageIndexChange = jasmine.createSpy('pageIndexChange callback');
+    pageIndexChange = vi.fn().mockName('pageIndexChange callback');
 
     pageSizeChanged(size: number) {}
 }
@@ -96,7 +105,7 @@ describe('ThyPagination', () => {
 
         pages = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-        pageIndexChange() {}
+        pageIndexChange(_event?: unknown) {}
     }
 
     beforeEach(() => {
@@ -111,7 +120,11 @@ describe('ThyPagination', () => {
         let componentInstance!: PaginationTestComponent;
         let paginationDebugElement!: DebugElement;
         let paginationElement!: HTMLElement;
-        let pagination: { pageIndex: number; pageSize: number; total: number };
+        let pagination: {
+            pageIndex: number;
+            pageSize: number;
+            total: number;
+        };
 
         beforeEach(() => {
             fixture = TestBed.createComponent(PaginationTestComponent);
@@ -480,10 +493,10 @@ describe('ThyPagination', () => {
         it('should click last page is work', () => {
             const elements = fixture.debugElement.queryAll(By.css('.thy-page-number'));
             const lastPageElement = elements[componentInstance.pages.length - 1].nativeElement;
-            const pageIndexChangeSpy = spyOn(componentInstance, 'pageIndexChange');
-            pageIndexChangeSpy.and.callFake((page: number) => {
+            const pageIndexChangeSpy = vi.spyOn(componentInstance, 'pageIndexChange').mockReturnValue(undefined);
+            pageIndexChangeSpy.mockImplementation(((page: number) => {
                 expect(page).toEqual(componentInstance.pages[componentInstance.pages.length - 1]);
-            });
+            }) as any);
             lastPageElement.click();
             expect(pageIndexChangeSpy).toHaveBeenCalled();
         });
@@ -519,7 +532,7 @@ describe('ThyPagination', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
-            const pageSizeChangedSpy = spyOn(componentInstance, 'pageSizeChanged');
+            const pageSizeChangedSpy = vi.spyOn(componentInstance, 'pageSizeChanged').mockReturnValue(undefined);
 
             expect(componentInstance.pagination.pageSize).toBe(20);
             expect(pageSizeChangedSpy).toHaveBeenCalledTimes(0);
@@ -551,7 +564,7 @@ describe('ThyPagination', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
-            const pageSizeChangedSpy = spyOn(componentInstance, 'pageSizeChanged');
+            const pageSizeChangedSpy = vi.spyOn(componentInstance, 'pageSizeChanged').mockReturnValue(undefined);
             expect(pageSizeChangedSpy).toHaveBeenCalledTimes(0);
 
             (paginationElement.querySelectorAll('.form-control-custom')[0] as HTMLElement).click();

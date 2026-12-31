@@ -130,7 +130,11 @@ describe('ThyButton', () => {
         });
 
         it('should set appearance and type class success', () => {
-            const cases: Array<{ appearance: 'fill' | 'outline' | 'link'; type: string; className: string }> = [
+            const cases: Array<{
+                appearance: 'fill' | 'outline' | 'link';
+                type: string;
+                className: string;
+            }> = [
                 { appearance: 'fill', type: 'primary', className: 'btn-primary' },
                 { appearance: 'fill', type: 'default', className: 'btn-default' },
                 { appearance: 'outline', type: 'primary', className: 'btn-outline-primary' },

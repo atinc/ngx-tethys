@@ -79,7 +79,7 @@ describe('ThyYearPickerComponent', () => {
             expect(fixtureInstance.thyValue).toBe(date);
             expect(debugElement.query(clearBtnSelector)).toBeDefined();
 
-            const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             debugElement.query(clearBtnSelector).nativeElement.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -142,7 +142,7 @@ describe('ThyYearPickerComponent', () => {
             };
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             openPickerByClickTrigger();
             dispatchMouseEvent(getYearCell(2009), 'click');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -152,7 +152,7 @@ describe('ThyYearPickerComponent', () => {
             fixture.detectChanges();
             expect(thyOnChange).toHaveBeenCalled();
             // 期望收敛到 2009-02-01（默认时区 Asia/Shanghai），使用显式偏移断言避免受运行环境时区影响
-            const emittedTime = (thyOnChange.calls.allArgs()[0][0] as number) * 1000;
+            const emittedTime = ((vi.mocked(thyOnChange).mock.calls[0] as any[])[0] as number) * 1000;
             expect(emittedTime).toBeGreaterThanOrEqual(new Date('2009-02-01T00:00:00+08:00').getTime());
             expect(emittedTime).toBeLessThanOrEqual(new Date('2009-02-01T23:59:59+08:00').getTime());
             flush();
@@ -171,7 +171,7 @@ describe('ThyYearPickerComponent', () => {
             fixtureInstance.thyValue = new Date('2018-11-1');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -185,12 +185,12 @@ describe('ThyYearPickerComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnChange).toHaveBeenCalled();
-            const result = thyOnChange.calls.allArgs()[0][0];
+            const result = (vi.mocked(thyOnChange).mock.calls[0] as any[])[0];
             expect(new Date(result * 1000).getFullYear()).toBe(parseInt(cellText));
         }));
 
         it('should support thyDateChange', fakeAsync(() => {
-            const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            const thyDateChange = vi.spyOn(fixtureInstance, 'thyDateChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
@@ -279,7 +279,7 @@ describe('ThyYearPickerComponent', () => {
 
             // Click year cell
             const event = createFakeEvent('click');
-            spyOn(event, 'stopPropagation').and.callThrough();
+            vi.spyOn(event, 'stopPropagation');
             queryFromOverlay('.thy-calendar-decade-panel-decade').dispatchEvent(event);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -350,6 +350,6 @@ class TestYearPickerComponent {
     thyPanelClassName!: string;
     thyValue!: Date;
     thyOpen!: boolean;
-    modelValueChange(): void {}
-    thyDateChange(): void {}
+    modelValueChange(_event?: unknown): void {}
+    thyDateChange(_event?: unknown): void {}
 }

@@ -8,7 +8,7 @@ describe(`uploader-config`, () => {
         const file2 = new File([], 'file2.txt');
         Object.defineProperty(file2, 'size', { value: 1024 * 1024 + 2 });
 
-        const errorSpy = spyOn(console, 'error');
+        const errorSpy = vi.spyOn(console, 'error').mockReturnValue(undefined);
         expect(errorSpy).not.toHaveBeenCalled();
         sizeExceedsHandler({
             files: [file1, file2],

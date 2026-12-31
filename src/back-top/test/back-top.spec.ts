@@ -155,7 +155,7 @@ describe('Component:thy-back-top', () => {
     describe('(visibleChange)', () => {
         describe('when visible change', () => {
             it(`emit visible change when scroll is at ${defaultVisibilityHeight}`, fakeAsync(() => {
-                const visibleChangeSpy = jasmine.createSpy('visibleHide');
+                const visibleChangeSpy = vi.fn().mockName('visibleHide');
                 component.visibleChange.subscribe((returnValue: boolean) => {
                     visibleChangeSpy(returnValue);
                 });

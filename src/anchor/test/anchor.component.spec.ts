@@ -1,4 +1,4 @@
-import { Component, DebugElement, OnInit, TemplateRef, viewChild, ChangeDetectorRef } from '@angular/core';
+import { Component, DebugElement, OnInit, TemplateRef, ViewEncapsulation, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { dispatchFakeEvent } from 'ngx-tethys/testing';
@@ -60,15 +60,21 @@ describe('thy-anchor', () => {
             expect(Math.abs(Math.floor(scrollTop) - top)).toBeLessThanOrEqual(1);
         }));
 
-        it('should active associated thy-anchor-link when scrolling to anchor', (done: () => void) => {
+        it('should active associated thy-anchor-link when scrolling to anchor', async () => {
             const targetAnchor: HTMLElement = debugElement.query(By.css(`[id="${id}"]`)).nativeElement;
             targetAnchor.scrollIntoView();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            setTimeout(() => {
-                const staticLink: HTMLElement = debugElement.query(By.css(`[thyhref="#${id}"]`)).nativeElement;
-                expect(staticLink.classList).toContain('thy-anchor-link-active');
-                done();
+            await new Promise<void>((resolve, reject) => {
+                setTimeout(() => {
+                    try {
+                        const staticLink: HTMLElement = debugElement.query(By.css(`[thyhref="#${id}"]`)).nativeElement;
+                        expect(staticLink.classList).toContain('thy-anchor-link-active');
+                        resolve();
+                    } catch (error) {
+                        reject(error);
+                    }
+                });
             });
         });
     });
@@ -89,16 +95,22 @@ describe('thy-anchor', () => {
             fixture.detectChanges();
         });
 
-        it('should active associated thy-anchor-link when scrolling to anchor', (done: () => void) => {
+        it('should active associated thy-anchor-link when scrolling to anchor', async () => {
             const container: HTMLElement = debugElement.query(By.css(containerClass)).nativeElement;
             const targetAnchor: HTMLElement = container.querySelector(`#${id}`);
             targetAnchor.scrollIntoView();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            setTimeout(() => {
-                const staticLink: HTMLElement = debugElement.query(By.css(`[thyhref="#${id}"]`)).nativeElement;
-                expect(staticLink.classList).toContain('thy-anchor-link-active');
-                done();
+            await new Promise<void>((resolve, reject) => {
+                setTimeout(() => {
+                    try {
+                        const staticLink: HTMLElement = debugElement.query(By.css(`[thyhref="#${id}"]`)).nativeElement;
+                        expect(staticLink.classList).toContain('thy-anchor-link-active');
+                        resolve();
+                    } catch (error) {
+                        reject(error);
+                    }
+                });
             });
         });
     });
@@ -149,7 +161,7 @@ describe('thy-anchor', () => {
         });
 
         it('should warn when thyDirection is horizontal and thy-anchor-link is nested', () => {
-            const warnSpy = spyOn(console, 'warn');
+            const warnSpy = vi.spyOn(console, 'warn').mockReturnValue(undefined);
             fixture.componentInstance.thyDirection = 'horizontal';
             fixture.componentInstance.showChildren = true;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -160,7 +172,7 @@ describe('thy-anchor', () => {
         });
 
         it('should not warn when thyDirection is horizontal and thy-anchor-link is nested', () => {
-            const warnSpy = spyOn(console, 'warn');
+            const warnSpy = vi.spyOn(console, 'warn').mockReturnValue(undefined);
             fixture.componentInstance.thyDirection = 'horizontal';
             fixture.componentInstance.showChildren = false;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -187,8 +199,9 @@ describe('thy-anchor', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
-            const staticLink: HTMLElement = debugElement.query(By.css(`[href="#${id}"]`)).nativeElement;
-            const targetAnchor: HTMLElement = debugElement.query(By.css(`[id="${id}"]`)).nativeElement;
+            const scrollId = 'components-anchor-demo-static';
+            const staticLink: HTMLElement = debugElement.query(By.css(`[href="#${scrollId}"]`)).nativeElement;
+            const targetAnchor: HTMLElement = debugElement.query(By.css(`[id="${scrollId}"]`)).nativeElement;
             const top = Math.floor(getOffset(targetAnchor, window).top - component.thyOffsetTop());
             dispatchFakeEvent(staticLink, 'click');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -199,7 +212,7 @@ describe('thy-anchor', () => {
             expect(Math.abs(Math.floor(scrollTop) - top)).toBeLessThanOrEqual(1);
         }));
 
-        it('should active associated thy-anchor-link when scrolling to anchor', (done: () => void) => {
+        it('should active associated thy-anchor-link when scrolling to anchor', async () => {
             fixture.componentInstance.thyDirection = 'horizontal';
             fixture.componentInstance.showChildren = false;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -209,10 +222,16 @@ describe('thy-anchor', () => {
             targetAnchor.scrollIntoView();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            setTimeout(() => {
-                const staticLink: HTMLElement = debugElement.query(By.css(`[thyhref="#${id}"]`)).nativeElement;
-                expect(staticLink.classList).toContain('thy-anchor-link-active');
-                done();
+            await new Promise<void>((resolve, reject) => {
+                setTimeout(() => {
+                    try {
+                        const staticLink: HTMLElement = debugElement.query(By.css(`[thyhref="#${id}"]`)).nativeElement;
+                        expect(staticLink.classList).toContain('thy-anchor-link-active');
+                        resolve();
+                    } catch (error) {
+                        reject(error);
+                    }
+                });
             });
         });
     });
@@ -241,7 +260,7 @@ describe('thy-anchor', () => {
             fixture.componentInstance.thyDisabledContainerScroll = true;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const spy = spyOn(scrollService, 'scrollTo');
+            const spy = vi.spyOn(scrollService, 'scrollTo').mockReturnValue(undefined);
             const staticLink: HTMLElement = debugElement.query(By.css(`[href="#${id}"]`)).nativeElement;
             dispatchFakeEvent(staticLink, 'click');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -305,9 +324,11 @@ describe('thy-anchor', () => {
             </div>
         </div>
     `,
-    imports: [ThyAnchorModule]
+    imports: [ThyAnchorModule],
+    styleUrls: ['../style/anchor.scss'],
+    encapsulation: ViewEncapsulation.None
 })
-class TestAnchorComponent implements OnInit {
+export class TestAnchorComponent implements OnInit {
     demos: number[] = [];
 
     readonly thyAnchorComponent = viewChild(ThyAnchor);
@@ -342,7 +363,9 @@ class TestAnchorComponent implements OnInit {
             </div>
         </div>
     `,
-    imports: [ThyAnchorModule]
+    imports: [ThyAnchorModule],
+    styleUrls: ['../style/anchor.scss'],
+    encapsulation: ViewEncapsulation.None
 })
 class TestContainerAnchorComponent implements OnInit {
     demos: number[] = [];
@@ -377,7 +400,9 @@ class TestContainerAnchorComponent implements OnInit {
             </ng-template>
         </div>
     `,
-    imports: [ThyAnchorModule]
+    imports: [ThyAnchorModule],
+    styleUrls: ['../style/anchor.scss'],
+    encapsulation: ViewEncapsulation.None
 })
 class TestThyAnchorLinkComponent implements OnInit {
     readonly thyAnchorComponent = viewChild(ThyAnchor);

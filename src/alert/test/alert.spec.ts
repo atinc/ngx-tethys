@@ -266,7 +266,8 @@ class ThyDemoAlertComponent {
     message: string | TemplateRef<HTMLElement> = `this is a message`;
     icon: string | boolean = true;
     close = false;
-    @ViewChild('messageTemplateRef', { static: true }) messageRef: TemplateRef<HTMLElement>;
+    @ViewChild('messageTemplateRef', { static: true })
+    messageRef: TemplateRef<HTMLElement>;
 }
 
 @Component({

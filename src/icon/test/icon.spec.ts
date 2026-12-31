@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, DebugElement, inject as coreInject, ChangeDetectorRef } from '@angular/core';
@@ -27,7 +28,7 @@ import { of } from 'rxjs';
     `,
     imports: [ThyIconModule]
 })
-class ThyIconTestBasicComponent {
+export class ThyIconTestBasicComponent {
     iconRegistry = coreInject(ThyIconRegistry);
 
     iconName = 'check';
@@ -91,9 +92,7 @@ describe('ThyIconComponent', () => {
         function assertSvgIcon(iconElement: HTMLElement, iconName: string, classSuffix?: 'fill' | 'tt') {
             expect(iconElement.classList.contains(iconSvgClassPrefix)).toBeTruthy();
             const expectClass = classSuffix ? `${iconSvgClassPrefix}-${iconName}-${classSuffix}` : `${iconSvgClassPrefix}-${iconName}`;
-            expect(iconElement.classList.contains(expectClass)).toBeTruthy(
-                `expect class ${expectClass}, actual classList is ${iconElement.classList}`
-            );
+            expect(iconElement.classList.contains(expectClass), `expect class ${expectClass}, actual classList is ${iconElement.classList}`).toBeTruthy();
             const svgElement = iconElement.querySelector('svg');
             expect(svgElement).toBeTruthy();
         }
@@ -322,10 +321,14 @@ describe('IconRegistry', () => {
     let iconRegistry!: ThyIconRegistry;
     let domSanitizer!: DomSanitizer;
     let svgRandomName!: string;
-    let httpClientSpy!: { get: jasmine.Spy };
+    let httpClientSpy!: {
+        get: Mock;
+    };
 
     beforeEach(() => {
-        httpClientSpy = jasmine.createSpyObj('HttpClient', ['get']);
+        httpClientSpy = {
+            get: vi.fn().mockName('HttpClient.get')
+        };
         TestBed.configureTestingModule({
             providers: [
                 bypassSanitizeProvider,
@@ -363,20 +366,20 @@ describe('IconRegistry', () => {
     }
 
     function assertGetSvgIconSuccess(name: string, namespace?: string) {
-        const spy = jasmine.createSpy('get svg icon success spy');
+        const spy = vi.fn().mockName('get svg icon success spy');
         iconRegistry.getSvgIcon(name, namespace).subscribe(spy);
         expect(spy).toHaveBeenCalled();
-        const callArgs = spy.calls.argsFor(0);
+        const callArgs = vi.mocked(spy).mock.calls[0];
         assertSvgElement(callArgs[0], name);
     }
 
     function assertGetSvgIconFail(name: string, namespace?: string) {
-        const spy = jasmine.createSpy('get svg icon success spy');
-        const failSpy = jasmine.createSpy('get svg icon fail spy');
+        const spy = vi.fn().mockName('get svg icon success spy');
+        const failSpy = vi.fn().mockName('get svg icon fail spy');
         iconRegistry.getSvgIcon(name, namespace).subscribe(spy, failSpy);
         expect(spy).not.toHaveBeenCalled();
         expect(failSpy).toHaveBeenCalled();
-        expect(failSpy.calls.argsFor(0)[0].message).toBe(`Unable to find icon with the name ":${name}"`);
+        expect((vi.mocked(failSpy).mock.calls[0] as any[])[0].message).toBe(`Unable to find icon with the name ":${name}"`);
     }
 
     it('should create success', () => {
@@ -422,7 +425,7 @@ describe('IconRegistry', () => {
         const svg = createFakeSvg(svgRandomName);
         const url = createRandomUrl();
         iconRegistry.addSvgIcon(svgRandomName, domSanitizer.bypassSecurityTrustResourceUrl(url));
-        httpClientSpy.get.and.returnValue(of(svg));
+        httpClientSpy.get.mockReturnValue(of(svg));
         assertGetSvgIconSuccess(svgRandomName);
     });
 
@@ -441,7 +444,7 @@ describe('IconRegistry', () => {
         const svg2 = createFakeSvg(svg2Name);
         const url = createRandomUrl();
         iconRegistry.addSvgIconSet(domSanitizer.bypassSecurityTrustResourceUrl(url));
-        httpClientSpy.get.and.returnValue(of(`<svg><defs>${svg1}${svg2}</defs></svg>`));
+        httpClientSpy.get.mockReturnValue(of(`<svg><defs>${svg1}${svg2}</defs></svg>`));
         assertGetSvgIconSuccess(svg2Name);
     });
 
@@ -450,7 +453,7 @@ describe('IconRegistry', () => {
         const svg1 = createFakeSvg(svg1Name);
         const url = createRandomUrl();
         iconRegistry.addSvgIconSet(url);
-        httpClientSpy.get.and.returnValue(of(`<svg><defs>${svg1}</defs></svg>`));
+        httpClientSpy.get.mockReturnValue(of(`<svg><defs>${svg1}</defs></svg>`));
         assertGetSvgIconSuccess(svg1Name);
     });
 
@@ -461,7 +464,7 @@ describe('IconRegistry', () => {
         const symbol2 = createFakeSvgSymbol(symbol2Name);
         const url = createRandomUrl();
         iconRegistry.addSvgIconSet(domSanitizer.bypassSecurityTrustResourceUrl(url));
-        httpClientSpy.get.and.returnValue(of(`<svg>${symbol1}${symbol2}</svg>`));
+        httpClientSpy.get.mockReturnValue(of(`<svg>${symbol1}${symbol2}</svg>`));
         assertGetSvgIconSuccess(symbol1Name);
         assertGetSvgIconSuccess(symbol2Name);
     });
@@ -473,7 +476,7 @@ describe('IconRegistry', () => {
         const svg2 = createFakeSvg(svg2Name);
         const url = createRandomUrl();
         iconRegistry.addSvgIconSetInNamespace('nps2', domSanitizer.bypassSecurityTrustResourceUrl(url));
-        httpClientSpy.get.and.returnValue(of(`<svg><defs>${svg1}${svg2}</defs></svg>`));
+        httpClientSpy.get.mockReturnValue(of(`<svg><defs>${svg1}${svg2}</defs></svg>`));
         assertGetSvgIconSuccess(svg1Name, 'nps2');
         assertGetSvgIconSuccess(svg2Name, 'nps2');
         assertGetSvgIconFail(svg1Name);
@@ -487,7 +490,7 @@ describe('IconRegistry', () => {
         const svg2 = createFakeSvg(svg2Name);
         const url = createRandomUrl();
         iconRegistry.addSvgIconSetInNamespace('nps3', url);
-        httpClientSpy.get.and.returnValue(of(`<svg><defs>${svg1}${svg2}</defs></svg>`));
+        httpClientSpy.get.mockReturnValue(of(`<svg><defs>${svg1}${svg2}</defs></svg>`));
         assertGetSvgIconSuccess(svg1Name, 'nps3');
         assertGetSvgIconSuccess(svg2Name, 'nps3');
         assertGetSvgIconFail(svg1Name);

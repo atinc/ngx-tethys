@@ -3,7 +3,7 @@ import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import zh from '@angular/common/locales/zh';
 import { Component, DebugElement, ChangeDetectorRef } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, inject, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, inject, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -198,7 +198,7 @@ describe('ThyTestDateRangeComponent', () => {
         }));
 
         it('should support thyOnCalendarChange', fakeAsync(() => {
-            const thyOnCalendarChange = spyOn(debugElement.componentInstance, 'calendarChange');
+            const thyOnCalendarChange = vi.spyOn(debugElement.componentInstance, 'calendarChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchClickEvent(getPickerTriggerElement());
@@ -216,7 +216,7 @@ describe('ThyTestDateRangeComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnCalendarChange).toHaveBeenCalled();
-            let result = (thyOnCalendarChange.calls.allArgs()[0] as Date[][])[0];
+            let result = (vi.mocked(thyOnCalendarChange).mock.calls[0] as Date[][])[0];
             expect((result[0] as Date).getDate()).toBe(+leftText);
             const right = getFirstCell('right');
             const rightText = right.textContent.trim();
@@ -227,12 +227,12 @@ describe('ThyTestDateRangeComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnCalendarChange).toHaveBeenCalled();
-            result = (thyOnCalendarChange.calls.allArgs()[1] as Date[][])[0];
+            result = (vi.mocked(thyOnCalendarChange).mock.calls[1] as Date[][])[0];
             expect((result[0] as Date).getDate()).toBe(+leftText);
             expect((result[1] as Date).getDate()).toBe(+rightText);
         }));
 
-        it('should be connectable for the previous and next date range, when beginDate is first day and endDate is end day of month', () => {
+        it('should be connectable for the previous and next date range, when beginDate is first day and endDate is end day of month', fakeAsync(() => {
             customDateRanges({
                 text: '开始在月首，结束在月尾 - 向前、向后步进',
                 begin: '2023-02-01',
@@ -249,9 +249,9 @@ describe('ThyTestDateRangeComponent', () => {
             clickNext();
             clickNext();
             expect(getDateRangeText()).toEqual('2023-02-01 ~ 2023-02-28');
-        });
+        }));
 
-        it('should be connectable for the previous date range, when beginDate is first day and endDate is not end day of month', () => {
+        it('should be connectable for the previous date range, when beginDate is first day and endDate is not end day of month', fakeAsync(() => {
             customDateRanges({
                 text: '开始在月首，结束在月中 - 向前、向后步进',
                 begin: '2023-03-01',
@@ -264,9 +264,9 @@ describe('ThyTestDateRangeComponent', () => {
 
             clickNext();
             expect(getDateRangeText()).toEqual('2023-03-01 ~ 2023-03-31');
-        });
+        }));
 
-        it('should be connectable for the next date range, when beginDate is first day and endDate is not end day of month', () => {
+        it('should be connectable for the next date range, when beginDate is first day and endDate is not end day of month', fakeAsync(() => {
             customDateRanges({
                 text: '开始在月首，结束在月中 - 向后步进',
                 begin: '2023-03-01',
@@ -279,9 +279,9 @@ describe('ThyTestDateRangeComponent', () => {
 
             clickNext();
             expect(getDateRangeText()).toEqual('2023-04-28 ~ 2023-05-27');
-        });
+        }));
 
-        it('should be connectable for the previous date range, when the beginDate is not first day and endDate is end day of month', () => {
+        it('should be connectable for the previous date range, when the beginDate is not first day and endDate is end day of month', fakeAsync(() => {
             customDateRanges({
                 text: '开始在月中，结束在月尾 - 向前、向后步进',
                 begin: '2023-02-09',
@@ -294,9 +294,9 @@ describe('ThyTestDateRangeComponent', () => {
 
             clickNext();
             expect(getDateRangeText()).toEqual('2023-02-09 ~ 2023-04-08');
-        });
+        }));
 
-        it('should be connectable for the next date range, when the beginDate is not first day and endDate is end day of month', () => {
+        it('should be connectable for the next date range, when the beginDate is not first day and endDate is end day of month', fakeAsync(() => {
             customDateRanges({
                 text: '开始在月中，结束在月尾 - 向后步进',
                 begin: '2023-02-09',
@@ -309,9 +309,9 @@ describe('ThyTestDateRangeComponent', () => {
 
             clickPrevious();
             expect(getDateRangeText()).toEqual('2023-02-01 ~ 2023-03-31');
-        });
+        }));
 
-        it('should be connectable for the previous and next date range, when the beginDate is not first day and endDate is not end day of month', () => {
+        it('should be connectable for the previous and next date range, when the beginDate is not first day and endDate is not end day of month', fakeAsync(() => {
             customDateRanges({
                 text: '开始在月中，结束在月中 - 向前、向后步进',
                 begin: '2023-06-23',
@@ -327,7 +327,7 @@ describe('ThyTestDateRangeComponent', () => {
 
             clickNext();
             expect(getDateRangeText()).toEqual('2023-04-23 ~ 2023-06-22');
-        });
+        }));
 
         it('should change day date text when when click arrow', fakeAsync(() => {
             fixtureInstance.customDateRanges = fixtureInstance.customDayDateRanges;
@@ -335,7 +335,7 @@ describe('ThyTestDateRangeComponent', () => {
             const originDate = fixtureInstance.customDateRanges[0];
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const modelChangedSpy = spyOn(debugElement.componentInstance, 'dateChanged');
+            const modelChangedSpy = vi.spyOn(debugElement.componentInstance, 'dateChanged').mockReturnValue(undefined);
 
             clickPrevious();
             expect(modelChangedSpy).toHaveBeenCalledTimes(1);
@@ -365,7 +365,7 @@ describe('ThyTestDateRangeComponent', () => {
             const originDate = fixtureInstance.customDateRanges[0];
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const modelChangedSpy = spyOn(debugElement.componentInstance, 'dateChanged');
+            const modelChangedSpy = vi.spyOn(debugElement.componentInstance, 'dateChanged').mockReturnValue(undefined);
 
             clickPrevious();
             expect(modelChangedSpy).toHaveBeenCalledTimes(1);
@@ -395,7 +395,7 @@ describe('ThyTestDateRangeComponent', () => {
             const originDate = fixtureInstance.customDateRanges[0];
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const modelChangedSpy = spyOn(debugElement.componentInstance, 'dateChanged');
+            const modelChangedSpy = vi.spyOn(debugElement.componentInstance, 'dateChanged').mockReturnValue(undefined);
 
             clickPrevious();
             expect(modelChangedSpy).toHaveBeenCalledTimes(1);
@@ -434,6 +434,7 @@ describe('ThyTestDateRangeComponent', () => {
             ];
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
+            flush();
         }
 
         function clickPrevious() {

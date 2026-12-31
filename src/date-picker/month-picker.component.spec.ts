@@ -78,7 +78,7 @@ describe('ThyMonthPickerComponent', () => {
             expect(fixtureInstance.thyValue).toBe(date);
             expect(debugElement.query(clearBtnSelector)).toBeDefined();
 
-            const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             debugElement.query(clearBtnSelector).nativeElement.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -141,7 +141,7 @@ describe('ThyMonthPickerComponent', () => {
             };
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             openPickerByClickTrigger();
             dispatchMouseEvent(getMonthCell('3月'), 'click');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -151,7 +151,7 @@ describe('ThyMonthPickerComponent', () => {
             fixture.detectChanges();
             expect(thyOnChange).toHaveBeenCalled();
             // 2009-03 只有 03-01 可选，期望收敛到当月首个可选日 2009-03-01
-            const result = new Date((thyOnChange.calls.mostRecent().args[0] as number) * 1000);
+            const result = new Date(((vi.mocked(thyOnChange).mock.lastCall as any[])[0] as number) * 1000);
             expect(result.getFullYear()).toBe(2009);
             expect(result.getMonth()).toBe(2);
             expect(result.getDate()).toBe(1);
@@ -171,7 +171,7 @@ describe('ThyMonthPickerComponent', () => {
             fixtureInstance.thyValue = new Date('2018-11-1');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -185,12 +185,12 @@ describe('ThyMonthPickerComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnChange).toHaveBeenCalled();
-            const result = (thyOnChange.calls.allArgs()[0] as Date[])[0];
+            const result = (vi.mocked(thyOnChange).mock.calls[0] as Date[])[0];
             expect(new Date(result).getMonth() + 1).toBe(cellText);
         }));
 
         it('should support thyDateChange', fakeAsync(() => {
-            const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            const thyDateChange = vi.spyOn(fixtureInstance, 'thyDateChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -364,6 +364,6 @@ class TestMonthPickerComponent {
     thyPanelClassName!: string;
     thyValue!: Date;
     thyOpen!: boolean;
-    modelValueChange(): void {}
-    thyDateChange(): void {}
+    modelValueChange(_event?: unknown): void {}
+    thyDateChange(_event?: unknown): void {}
 }

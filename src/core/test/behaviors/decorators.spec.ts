@@ -6,7 +6,9 @@ import { InputNumber } from 'ngx-tethys/core';
     template: `<p>{{ value }}</p>`
 })
 class TestComponent {
-    @Input() @InputNumber() value: any;
+    @Input()
+    @InputNumber()
+    value: any;
 }
 
 describe('InputNumber', () => {

@@ -70,7 +70,8 @@ class ThyDemoLayoutSidebarBasicComponent {
     dragWidth!: number;
     sidebarDirection: ThySidebarDirection = 'left';
 
-    @ViewChild('customTpl', { read: TemplateRef, static: true }) customTpl: TemplateRef<unknown> | undefined;
+    @ViewChild('customTpl', { read: TemplateRef, static: true })
+    customTpl: TemplateRef<unknown> | undefined;
 
     triggerTpl!: TemplateRef<any> | undefined | null;
 
@@ -317,7 +318,7 @@ describe(`sidebar`, () => {
                 tick(200);
                 expect(sidebarComponent.collapseTip()).toContain('展开');
 
-                const dragWidthChangeSpy = spyOn(sidebarComponent.thyDragWidthChange, 'emit');
+                const dragWidthChangeSpy = vi.spyOn(sidebarComponent.thyDragWidthChange, 'emit').mockReturnValue(undefined);
                 sidebarComponent.resizeHandler({
                     width: sidebarComponent.sidebarDirective.sidebarWidth()
                 } as unknown as ThyResizeEvent);
@@ -339,7 +340,7 @@ describe(`sidebar`, () => {
             testInstance.collapsible = true;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const spy = spyOn(fixture.componentInstance, 'collapsedChange');
+            const spy = vi.spyOn(fixture.componentInstance, 'collapsedChange').mockReturnValue(undefined);
             const metaEvent = createKeyboardEvent('keydown', undefined, '/', { meta: true });
             const controlEvent = createKeyboardEvent('keydown', undefined, '/', { control: true });
             document.dispatchEvent(metaEvent);

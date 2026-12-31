@@ -368,7 +368,7 @@ class NgModelTreeSelectComponent {
 
     readonly treeSelect = viewChild<ThyTreeSelect>('treeSelect');
 
-    treeSelectChange = jasmine.createSpy('treeSelectChange');
+    treeSelectChange = vi.fn().mockName('treeSelectChange');
 }
 
 @Component({
@@ -420,7 +420,7 @@ class ServerSearchTreeSelectComponent {
 
     readonly treeSelect = viewChild<ThyTreeSelect>('treeSelect');
 
-    thyOnSearch = jasmine.createSpy('thyOnSearch callback');
+    thyOnSearch = vi.fn().mockName('thyOnSearch callback');
 }
 
 @Component({
@@ -606,7 +606,7 @@ describe('ThyTreeSelect', () => {
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
-                const touchSpy = spyOn<any>(fixture.componentInstance.treeSelect(), 'onTouchedFn');
+                const touchSpy = vi.spyOn(fixture.componentInstance.treeSelect() as any, 'onTouchedFn').mockReturnValue(undefined);
 
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
@@ -634,7 +634,7 @@ describe('ThyTreeSelect', () => {
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
-                const touchSpy = spyOn<any>(fixture.componentInstance.treeSelect(), 'onTouchedFn');
+                const touchSpy = vi.spyOn(fixture.componentInstance.treeSelect() as any, 'onTouchedFn').mockReturnValue(undefined);
 
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
@@ -713,7 +713,7 @@ describe('ThyTreeSelect', () => {
                 const treeSelectDebugElement = fixture.debugElement.query(By.directive(ThyTreeSelect));
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
-                const focusSpy = spyOn(fixture.componentInstance.treeComponent(), 'onFocus').and.callThrough();
+                const focusSpy = vi.spyOn(fixture.componentInstance.treeComponent(), 'onFocus');
 
                 dispatchFakeEvent(treeSelectDebugElement.nativeElement, 'focus');
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -727,7 +727,7 @@ describe('ThyTreeSelect', () => {
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
 
-                const blurSpy = spyOn<any>(fixture.componentInstance.treeComponent(), 'onTouchedFn');
+                const blurSpy = vi.spyOn(fixture.componentInstance.treeComponent() as any, 'onTouchedFn').mockReturnValue(undefined);
                 const trigger = fixture.debugElement.query(By.css('.select-control-search input')).nativeElement;
                 fixture.componentInstance.treeComponent().onBlur({ relatedTarget: trigger } as FocusEvent);
 
@@ -744,7 +744,7 @@ describe('ThyTreeSelect', () => {
                 fixture.componentInstance.multiple = false;
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
-                const blurSpy = spyOn<any>(fixture.componentInstance.treeComponent(), 'onTouchedFn');
+                const blurSpy = vi.spyOn(fixture.componentInstance.treeComponent() as any, 'onTouchedFn').mockReturnValue(undefined);
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -764,7 +764,7 @@ describe('ThyTreeSelect', () => {
                 fixture.componentInstance.multiple = true;
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
                 fixture.detectChanges();
-                const blurSpy = spyOn<any>(fixture.componentInstance.treeComponent(), 'onTouchedFn');
+                const blurSpy = vi.spyOn(fixture.componentInstance.treeComponent() as any, 'onTouchedFn').mockReturnValue(undefined);
                 const trigger = fixture.debugElement.query(By.css('.thy-select-custom')).nativeElement.children[0];
                 trigger.click();
                 fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -985,7 +985,7 @@ describe('ThyTreeSelect', () => {
             expect(fixture.componentInstance.treeSelectChange).toHaveBeenCalledTimes(1);
             expect(fixture.componentInstance.treeSelect().selectedNodes().length).toBe(1);
 
-            const changeSpy = jasmine.createSpy('newChangeSpy');
+            const changeSpy = vi.fn().mockName('newChangeSpy');
             fixture.componentInstance.treeSelectChange = changeSpy;
 
             optionNodes[0].click();
@@ -1004,7 +1004,7 @@ describe('ThyTreeSelect', () => {
             fixture.detectChanges();
             expect(fixture.debugElement.nativeElement.querySelector('input')).toBeTruthy();
 
-            const touchSpy = spyOn<any>(fixture.componentInstance.treeSelect(), 'onTouchedFn');
+            const touchSpy = vi.spyOn(fixture.componentInstance.treeSelect() as any, 'onTouchedFn').mockReturnValue(undefined);
             const trigger = fixture.debugElement.query(By.css('.select-control-search input')).nativeElement;
             dispatchFakeEvent(trigger, 'blur');
 
@@ -1111,7 +1111,9 @@ describe('ThyTreeSelect', () => {
         });
 
         it('should call buildFlattenTreeNodes when thyTreeNodes changed', fakeAsync(() => {
-            const buildVirtualTreeNodesSpy = spyOn<any>(fixture.componentInstance.treeSelect(), 'buildFlattenTreeNodes');
+            const buildVirtualTreeNodesSpy = vi
+                .spyOn(fixture.componentInstance.treeSelect(), 'buildFlattenTreeNodes')
+                .mockReturnValue(undefined);
             fixture.componentInstance.mockData = moreOptionTreeSelectData;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();

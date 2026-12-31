@@ -11,7 +11,8 @@
     "forceConsistentCasingInFileNames": true,
     "importHelpers": true,
     "noEmitHelpers": false,
-    "typeRoots": ["../node_modules/@types"],
-    "types": ["jasmine", "node"]
-  }
+    "typeRoots": ["../node_modules/@types", "../node_modules"],
+    "types": ["vitest/globals", "node"]
+  },
+  "exclude": ["vitest.config.ts"]
 }

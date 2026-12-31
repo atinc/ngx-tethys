@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { Location } from '@angular/common';
 import { provideHttpClient, withXhr } from '@angular/common/http';
@@ -108,7 +109,7 @@ describe('ThyDialog', () => {
         return confirmDialog && (confirmDialog.querySelector(selectors) as HTMLElement);
     }
 
-    function assertHeaderButtonClick(spy: jasmine.Spy, done: DoneFn) {
+    function assertHeaderButtonClick(spy: Mock, done: () => void) {
         viewContainerFixture.detectChanges();
         const headerButton = getElementByDialogContainer('.dialog-header .thy-icon-close');
         if (headerButton) {
@@ -124,7 +125,7 @@ describe('ThyDialog', () => {
         });
     }
 
-    function assertConfirmBtnWork(done: DoneFn, shouldClose: boolean = true) {
+    function assertConfirmBtnWork(done: () => void, shouldClose: boolean = true) {
         viewContainerFixture.detectChanges();
         expect(overlayContainerElement.querySelector('.thy-dialog-container') as HTMLDivElement).toBeTruthy();
 
@@ -244,7 +245,7 @@ describe('ThyDialog', () => {
         const dialogRef = dialog.open(DialogSimpleContentTestComponent, {
             viewContainerRef: testViewContainerRef
         });
-        const spy = jasmine.createSpy('afterOpened spy');
+        const spy = vi.fn().mockName('afterOpened spy');
 
         dialogRef.afterOpened().subscribe(spy);
 
@@ -268,9 +269,7 @@ describe('ThyDialog', () => {
         const dialogInjector = dialogRef.componentInstance.dialogInjector;
 
         expect(dialogRef.componentInstance.dialogRef).toBe(dialogRef);
-        expect(dialogInjector.get<WithViewContainerTestDirective>(WithViewContainerTestDirective)).toBeTruthy(
-            'Expected the dialog component to be created with the injector from the viewContainerRef.'
-        );
+        expect(dialogInjector.get<WithViewContainerTestDirective>(WithViewContainerTestDirective), 'Expected the dialog component to be created with the injector from the viewContainerRef.').toBeTruthy();
     });
 
     it('should apply the configured role to the dialog element', () => {
@@ -320,7 +319,7 @@ describe('ThyDialog', () => {
         const dialogRef = dialog.open(DialogSimpleContentTestComponent, {
             viewContainerRef: testViewContainerRef
         });
-        const afterClosedCallback = jasmine.createSpy('afterClosed callback');
+        const afterClosedCallback = vi.fn().mockName('afterClosed callback');
 
         dialogRef.afterClosed().subscribe(afterClosedCallback);
         dialogRef.close('close result');
@@ -341,9 +340,12 @@ describe('ThyDialog', () => {
         viewContainerFixture.detectChanges();
 
         // beforeClose should emit before dialog container is destroyed
-        const beforeCloseHandler = jasmine.createSpy('beforeClose callback').and.callFake(() => {
-            expect(getDialogContainerElement()).not.toBeNull('dialog container exists when beforeClose is called');
-        });
+        const beforeCloseHandler = vi
+            .fn()
+            .mockName('beforeClose callback')
+            .mockImplementation(() => {
+                expect(getDialogContainerElement(), 'dialog container exists when beforeClose is called').not.toBeNull();
+            });
 
         dialogRef.beforeClosed().subscribe(beforeCloseHandler);
         dialogRef.close('Bulbasaur');
@@ -379,14 +381,14 @@ describe('ThyDialog', () => {
         onPushFixture.detectChanges();
         flushMicrotasks();
 
-        expect(overlayContainerElement.querySelectorAll('thy-dialog-container').length).toBe(1, 'Expected one open dialog.');
+        expect(overlayContainerElement.querySelectorAll('thy-dialog-container').length, 'Expected one open dialog.').toBe(1);
 
         dialogRef.close();
         flushMicrotasks();
         onPushFixture.detectChanges();
         tick(500);
 
-        expect(overlayContainerElement.querySelectorAll('thy-dialog-container').length).toBe(0, 'Expected no open dialogs.');
+        expect(overlayContainerElement.querySelectorAll('thy-dialog-container').length, 'Expected no open dialogs.').toBe(0);
     }));
 
     it('should close when clicking on the overlay backdrop', fakeAsync(() => {
@@ -410,7 +412,7 @@ describe('ThyDialog', () => {
             viewContainerRef: testViewContainerRef
         });
 
-        const spy = jasmine.createSpy('backdropClick spy');
+        const spy = vi.fn().mockName('backdropClick spy');
         dialogRef.backdropClick().subscribe(spy);
 
         viewContainerFixture.detectChanges();
@@ -433,7 +435,7 @@ describe('ThyDialog', () => {
             viewContainerRef: testViewContainerRef
         });
         tick(1);
-        const spy = jasmine.createSpy('keyboardEvent spy');
+        const spy = vi.fn().mockName('keyboardEvent spy');
         dialogRef.keydownEvents().subscribe(spy);
 
         viewContainerFixture.detectChanges();
@@ -460,7 +462,7 @@ describe('ThyDialog', () => {
     it('should notify the observers if all open dialogs have finished closing', fakeAsync(() => {
         const ref1 = dialog.open(DialogSimpleContentTestComponent, { viewContainerRef: testViewContainerRef });
         const ref2 = dialog.open(DialogFullContentTestComponent, { viewContainerRef: testViewContainerRef });
-        const spy = jasmine.createSpy('afterAllClosed spy');
+        const spy = vi.fn().mockName('afterAllClosed spy');
 
         dialog.afterAllClosed().subscribe(spy);
 
@@ -483,7 +485,7 @@ describe('ThyDialog', () => {
     });
 
     it('should not emit the afterAllClosed stream on subscribe if there are no open dialogs', () => {
-        const spy = jasmine.createSpy('afterAllClosed spy');
+        const spy = vi.fn().mockName('afterAllClosed spy');
 
         dialog.afterAllClosed().subscribe(spy);
 
@@ -759,8 +761,8 @@ describe('ThyDialog', () => {
         }));
 
         it('should complete open and close streams when the injectable is destroyed', fakeAsync(() => {
-            const afterOpenedSpy = jasmine.createSpy('after opened spy');
-            const afterAllClosedSpy = jasmine.createSpy('after all closed spy');
+            const afterOpenedSpy = vi.fn().mockName('after opened spy');
+            const afterAllClosedSpy = vi.fn().mockName('after all closed spy');
             const afterOpenedSubscription = dialog.afterOpened().subscribe({ complete: afterOpenedSpy });
             const afterAllClosedSubscription = dialog.afterAllClosed().subscribe({
                 complete: afterAllClosedSpy
@@ -790,7 +792,7 @@ describe('ThyDialog', () => {
 
         it('should have the componentInstance available in the afterClosed callback', fakeAsync(() => {
             const dialogRef = dialog.open(DialogSimpleContentTestComponent);
-            const spy = jasmine.createSpy('afterClosed spy');
+            const spy = vi.fn().mockName('afterClosed spy');
 
             flushMicrotasks();
             viewContainerFixture.detectChanges();
@@ -798,7 +800,7 @@ describe('ThyDialog', () => {
 
             dialogRef.afterClosed().subscribe(() => {
                 spy();
-                expect(dialogRef.componentInstance).toBeTruthy('Expected component instance to be defined.');
+                expect(dialogRef.componentInstance, 'Expected component instance to be defined.').toBeTruthy();
             });
 
             dialogRef.close();
@@ -890,7 +892,7 @@ describe('ThyDialog', () => {
         viewContainerFixture.detectChanges();
         flush();
 
-        expect(dialogRef.componentInstance).toBeFalsy('Expected reference to have been cleared.');
+        expect(dialogRef.componentInstance, 'Expected reference to have been cleared.').toBeFalsy();
     }));
 
     describe('unique id', () => {
@@ -937,15 +939,13 @@ describe('ThyDialog', () => {
     //         const dialogRef = dialog.open(DialogSimpleContentTestComponent, { viewContainerRef: testViewContainerRef });
     //         viewContainerFixture.detectChanges();
     //         flush();
-    //         expect(sibling.getAttribute('aria-hidden')).toBe('true', 'Expected sibling to be hidden');
-    //         expect(overlayContainerElement.hasAttribute('aria-hidden')).toBe(
-    //             false,
-    //             'Expected overlay container not to be hidden.'
-    //         );
+    //         expect(sibling.getAttribute('aria-hidden'), 'Expected sibling to be hidden').toBe('true');
+    //         expect(overlayContainerElement.hasAttribute('aria-hidden'), //             'Expected overlay container not to be hidden.'
+    //).toBe(//             false);
     //         dialogRef.close();
     //         viewContainerFixture.detectChanges();
     //         flush();
-    //         expect(sibling.hasAttribute('aria-hidden')).toBe(false, 'Expected sibling to no longer be hidden.');
+    //         expect(sibling.hasAttribute('aria-hidden'), 'Expected sibling to no longer be hidden.').toBe(false);
     //         sibling.parentNode.removeChild(sibling);
     //     }));
     //     it('should restore `aria-hidden` to the overlay container siblings on close', fakeAsync(() => {
@@ -955,11 +955,11 @@ describe('ThyDialog', () => {
     //         const dialogRef = dialog.open(DialogSimpleContentTestComponent, { viewContainerRef: testViewContainerRef });
     //         viewContainerFixture.detectChanges();
     //         flush();
-    //         expect(sibling.getAttribute('aria-hidden')).toBe('true', 'Expected sibling to be hidden.');
+    //         expect(sibling.getAttribute('aria-hidden'), 'Expected sibling to be hidden.').toBe('true');
     //         dialogRef.close();
     //         viewContainerFixture.detectChanges();
     //         flush();
-    //         expect(sibling.getAttribute('aria-hidden')).toBe('true', 'Expected sibling to remain hidden.');
+    //         expect(sibling.getAttribute('aria-hidden'), 'Expected sibling to remain hidden.').toBe('true');
     //         sibling.parentNode!.removeChild(sibling);
     //     }));
     //     it('should not set `aria-hidden` on `aria-live` elements', fakeAsync(() => {
@@ -969,7 +969,7 @@ describe('ThyDialog', () => {
     //         dialog.open(DialogSimpleContentTestComponent, { viewContainerRef: testViewContainerRef });
     //         viewContainerFixture.detectChanges();
     //         flush();
-    //         expect(sibling.hasAttribute('aria-hidden')).toBe(false, 'Expected live element not to be hidden.');
+    //         expect(sibling.hasAttribute('aria-hidden'), 'Expected live element not to be hidden.').toBe(false);
     //         sibling.parentNode.removeChild(sibling);
     //     }));
     // });
@@ -1147,17 +1147,16 @@ describe('ThyDialog', () => {
         beforeEach(() => document.body.appendChild(overlayContainerElement));
         afterEach(() => document.body.removeChild(overlayContainerElement));
 
-        it('should focus the first tabbable element of the dialog on open', (done: DoneFn) => {
+        it('should focus the first tabbable element of the dialog on open', async () => {
             dialog.open(DialogSimpleContentTestComponent);
 
             viewContainerFixture.detectChanges();
-            viewContainerFixture.whenStable().then(() => {
+            await viewContainerFixture.whenStable().then(() => {
                 expect(document.activeElement!.tagName).toBe('BUTTON');
-                done();
             });
         });
 
-        it('should focus the first tabbable element（ThyAction here） when confirm dialog content is string type', (done: DoneFn) => {
+        it('should focus the first tabbable element（ThyAction here） when confirm dialog content is string type', async () => {
             dialog.confirm({
                 content: 'The Content of Confirm Dialog',
                 onOk: () => {
@@ -1169,24 +1168,22 @@ describe('ThyDialog', () => {
                 }
             });
             viewContainerFixture.detectChanges();
-            viewContainerFixture.whenStable().then(() => {
+            await viewContainerFixture.whenStable().then(() => {
                 expect(document.activeElement!.tagName).toBe('A');
-                done();
             });
         });
 
-        it('should focus the thy-dialog-container element when autoFocus as false', (done: DoneFn) => {
+        it('should focus the thy-dialog-container element when autoFocus as false', async () => {
             dialog.open(DialogSimpleContentTestComponent, { autoFocus: false });
             viewContainerFixture.detectChanges();
-            viewContainerFixture.whenStable().then(() => {
+            await viewContainerFixture.whenStable().then(() => {
                 expect(document.activeElement!.tagName).toBe('THY-DIALOG-CONTAINER');
-                done();
             });
         });
     });
 
     describe('confirm', () => {
-        it('should work with a confirm dialog when onOk callback return undefined', (done: DoneFn) => {
+        it('should work with a confirm dialog when onOk callback return undefined', (done: () => void) => {
             dialog.confirm({
                 content: 'test: ok button return undefined',
                 onOk: () => {}
@@ -1194,7 +1191,7 @@ describe('ThyDialog', () => {
             assertConfirmBtnWork(done);
         });
 
-        it('should work with a confirm dialog when onOk callback return true', (done: DoneFn) => {
+        it('should work with a confirm dialog when onOk callback return true', (done: () => void) => {
             dialog.confirm({
                 content: 'test: ok button return true',
                 onOk: () => {
@@ -1208,7 +1205,7 @@ describe('ThyDialog', () => {
             assertConfirmBtnWork(done);
         });
 
-        it('should work with a confirm dialog when onOk callback return false', (done: DoneFn) => {
+        it('should work with a confirm dialog when onOk callback return false', (done: () => void) => {
             dialog.confirm({
                 content: 'test: ok button return false',
                 onOk: () => {
@@ -1222,8 +1219,8 @@ describe('ThyDialog', () => {
             assertConfirmBtnWork(done, false);
         });
 
-        it('should the cancel button work and callback work', (done: DoneFn) => {
-            const spy = jasmine.createSpy('cancel spy');
+        it('should the cancel button work and callback work', async () => {
+            const spy = vi.fn().mockName('cancel spy');
 
             dialog.confirm({
                 content: 'test: cancel button',
@@ -1242,10 +1239,9 @@ describe('ThyDialog', () => {
                 cancelBtn.click();
             }
             viewContainerFixture.detectChanges();
-            viewContainerFixture.whenStable().then(() => {
+            await viewContainerFixture.whenStable().then(() => {
                 expect(spy).toHaveBeenCalled();
                 expect(getDialogContainerElement()).toBeNull();
-                done();
             });
         });
 
@@ -1317,14 +1313,14 @@ describe('ThyDialog', () => {
     });
 
     describe(`dialog should work with header close button`, () => {
-        it('should close the dialog when click dialog header close button', (done: DoneFn) => {
+        it('should close the dialog when click dialog header close button', (done: () => void) => {
             const dialogRef = dialog.open(DialogFullContentTestComponent);
-            const spy = jasmine.createSpy('Dialog afterClosed spy');
+            const spy = vi.fn().mockName('Dialog afterClosed spy');
             dialogRef.afterClosed().subscribe(spy);
             assertHeaderButtonClick(spy, done);
         });
 
-        it('should close the confirm dialog when click dialog header close button', (done: DoneFn) => {
+        it('should close the confirm dialog when click dialog header close button', (done: () => void) => {
             const confirmRef = dialog.confirm({
                 content: 'test: confirm dialog header close button',
                 onOk: () => {
@@ -1335,7 +1331,7 @@ describe('ThyDialog', () => {
                     );
                 }
             });
-            const spy = jasmine.createSpy('confirm dialog afterClosed spy');
+            const spy = vi.fn().mockName('confirm dialog afterClosed spy');
             confirmRef.afterClosed().subscribe(spy);
             assertHeaderButtonClick(spy, done);
         });
@@ -1348,13 +1344,13 @@ describe('ThyDialog', () => {
     //     });
 
     //     const pane = overlayContainerElement.querySelector('.cdk-overlay-pane') as HTMLElement;
-    //     expect(pane.classList).not.toContain('custom-class-one', 'Expected class to be initially missing');
+    //     expect(pane.classList, 'Expected class to be initially missing').not.toContain('custom-class-one');
 
     //     dialogRef.addPanelClass('custom-class-one');
-    //     expect(pane.classList).toContain('custom-class-one', 'Expected class to be added');
+    //     expect(pane.classList, 'Expected class to be added').toContain('custom-class-one');
 
     //     dialogRef.removePanelClass('custom-class-one');
-    //     expect(pane.classList).not.toContain('custom-class-one', 'Expected class to be removed');
+    //     expect(pane.classList, 'Expected class to be removed').not.toContain('custom-class-one');
     // });
 
     describe(`restoreFocus and restoreFocusOptions`, () => {
@@ -1535,3 +1531,6 @@ describe('ThyDialog', () => {
         }));
     });
 });
+
+// A value export keeps this async spec an ES module. The unit-test bundler otherwise wraps it as CommonJS, and split chunks can then reference unbound imports.
+export { DialogSimpleContentTestComponent };

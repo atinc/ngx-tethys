@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest';
 import { ApplicationRef, Component, ElementRef, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ThyAutofocusDirective } from 'ngx-tethys/shared';
@@ -18,7 +19,7 @@ class ThyAutofocusTestComponent {
 describe('ThyAutofocusDirective', () => {
     let fixture!: ComponentFixture<ThyAutofocusTestComponent>;
     let testComponent!: ThyAutofocusTestComponent;
-    let focusSpy!: jasmine.Spy;
+    let focusSpy!: MockInstance;
 
     beforeEach(() => {
         TestBed.configureTestingModule({});
@@ -30,7 +31,7 @@ describe('ThyAutofocusDirective', () => {
         testComponent = fixture.componentInstance;
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        focusSpy = spyOn(testComponent.input().nativeElement, 'focus');
+        focusSpy = vi.spyOn(testComponent.input().nativeElement, 'focus').mockReturnValue(undefined);
     });
 
     it('should not focus input when autofocus is false', fakeAsync(() => {
@@ -55,7 +56,7 @@ describe('ThyAutofocusDirective', () => {
     it('should select input when autofocus and autoSelect is true', fakeAsync(() => {
         testComponent.autofocus = true;
         testComponent.autoSelect = true;
-        const autoSelectSpy = spyOn(testComponent.input().nativeElement, 'select');
+        const autoSelectSpy = vi.spyOn(testComponent.input().nativeElement, 'select').mockReturnValue(undefined);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(16);
@@ -68,7 +69,7 @@ describe('ThyAutofocusDirective', () => {
     it('should not select input when autoSelect is false', fakeAsync(() => {
         testComponent.autofocus = true;
         testComponent.autoSelect = false;
-        const autoSelectSpy = spyOn(testComponent.input().nativeElement, 'select');
+        const autoSelectSpy = vi.spyOn(testComponent.input().nativeElement, 'select').mockReturnValue(undefined);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick(16);

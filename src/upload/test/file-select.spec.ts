@@ -75,8 +75,8 @@ describe('ThyFileSelect', () => {
         expect(inputElement.getAttribute('multiple')).toEqual(null);
     });
 
-    xit('should upload file success', () => {
-        const selectFilesSpy = spyOn(testComponent, 'selectFiles');
+    it.skip('should upload file success', () => {
+        const selectFilesSpy = vi.spyOn(testComponent, 'selectFiles').mockReturnValue(undefined);
         expect(selectFilesSpy).not.toHaveBeenCalled();
 
         const fileChangeEvent = new Event('change');
@@ -90,8 +90,8 @@ describe('ThyFileSelect', () => {
         // });
     });
 
-    xit('should upload multiple files success', () => {
-        const selectFilesSpy = spyOn(testComponent, 'selectFiles');
+    it.skip('should upload multiple files success', () => {
+        const selectFilesSpy = vi.spyOn(testComponent, 'selectFiles').mockReturnValue(undefined);
         expect(selectFilesSpy).not.toHaveBeenCalled();
 
         testComponent.multiple = true;
@@ -121,7 +121,7 @@ describe('ThyFileSelect', () => {
     });
 
     it('should not invoke thyOnFileSelect when size threshold is 0.001', () => {
-        const selectFilesSpy = spyOn(testComponent, 'selectFiles');
+        const selectFilesSpy = vi.spyOn(testComponent, 'selectFiles').mockReturnValue(undefined);
         expect(selectFilesSpy).not.toHaveBeenCalled();
 
         testComponent.sizeThreshold = 0.001;
@@ -146,7 +146,7 @@ describe('ThyFileSelect', () => {
 
     it('should trigger input click when click element', () => {
         const event = createFakeEvent('click');
-        const inputClickSpy = jasmine.createSpy('input on click spy');
+        const inputClickSpy = vi.fn().mockName('input on click spy');
         inputElement.onclick = inputClickSpy;
         expect(inputClickSpy).not.toHaveBeenCalled();
         fileSelectDebugElement.nativeElement.dispatchEvent(event);
@@ -189,8 +189,8 @@ describe('ThyFileSelectStaticInput', () => {
         dataTransfer.items.add(file);
     });
 
-    xit('should work when use static input of thyMultiple', () => {
-        const selectFilesSpy = spyOn(testComponent, 'selectFiles');
+    it.skip('should work when use static input of thyMultiple', () => {
+        const selectFilesSpy = vi.spyOn(testComponent, 'selectFiles').mockReturnValue(undefined);
         expect(selectFilesSpy).not.toHaveBeenCalled();
 
         expect(inputElement.getAttribute('multiple')).toEqual('');

@@ -19,8 +19,8 @@ import { ThyRateTemplateExampleComponent } from '../examples/template/template.c
 })
 class RateBasicTestComponent {
     value = 0;
-    modelChange = jasmine.createSpy('model change callback');
-    hoverChange = jasmine.createSpy('item hover change callback');
+    modelChange = vi.fn().mockName('model change callback');
+    hoverChange = vi.fn().mockName('item hover change callback');
 }
 
 describe('Rate basic component', () => {
@@ -178,7 +178,7 @@ describe('Rate count component', () => {
 class RateHalfTestComponent {
     value = 1;
     allowHalf = false;
-    hoverChange = jasmine.createSpy('item hover change callback');
+    hoverChange = vi.fn().mockName('item hover change callback');
 }
 
 describe('Rate half component', () => {
@@ -256,7 +256,7 @@ describe('Rate half component', () => {
 class RateClearTestComponent {
     value = 2;
     allowClear = false;
-    modelChange = jasmine.createSpy('model change callback');
+    modelChange = vi.fn().mockName('model change callback');
 }
 
 describe('Rate clear component', () => {
@@ -332,8 +332,8 @@ describe('Rate clear component', () => {
 class RateDisabledTestComponent {
     value = 1;
     disabled = false;
-    modelChange = jasmine.createSpy('model change callback');
-    hoverChange = jasmine.createSpy('item hover change callback');
+    modelChange = vi.fn().mockName('model change callback');
+    hoverChange = vi.fn().mockName('item hover change callback');
 }
 
 describe('Rate disabled component', () => {
@@ -407,7 +407,7 @@ class RateTooltipTestComponent {
     readonly tooltip = viewChild(ThyTooltipDirective);
     value = 1;
     tooltips = ['terrible', 'bad', 'normal', 'good', 'wonderful'];
-    modelChange = jasmine.createSpy('model change callback');
+    modelChange = vi.fn().mockName('model change callback');
 }
 
 describe('Rate tooltip component', () => {
@@ -495,7 +495,7 @@ class RateTemplateTestComponent {
 
     iconsTemplate!: string | TemplateRef<any> | string[] | TemplateRef<any>[];
 
-    hoverChange = jasmine.createSpy('item hover change callback');
+    hoverChange = vi.fn().mockName('item hover change callback');
 
     readonly icon1 = viewChild<TemplateRef<any>>('icon1');
 

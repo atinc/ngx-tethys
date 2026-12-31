@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { Component, DebugElement, OnInit, TemplateRef, inject as coreInject, viewChild, ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, inject, TestBed, tick } from '@angular/core/testing';
@@ -240,7 +241,9 @@ describe(`thyGuider`, () => {
     let fixtureInstance!: GuiderBasicComponent;
     let debugElement!: DebugElement;
     let managerService!: ThyGuiderManager;
-    const routerSpy = jasmine.createSpyObj('Router', ['navigateByUrl']);
+    const routerSpy = {
+        navigateByUrl: vi.fn().mockName('Router.navigateByUrl')
+    };
 
     beforeEach(fakeAsync(() => {
         TestBed.configureTestingModule({
@@ -355,7 +358,7 @@ describe(`thyGuider`, () => {
             const target = debugElement.query(By.css('.basic-hint-target')).nativeElement as HTMLInputElement;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const spy = jasmine.createSpy('target click');
+            const spy = vi.fn().mockName('target click');
             fixtureInstance.guiderRef.targetClicked().subscribe(spy);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -374,7 +377,7 @@ describe(`thyGuider`, () => {
             const target = queryHintComponentBtnArea().firstElementChild;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const spyEnded = jasmine.createSpy('guider ended');
+            const spyEnded = vi.fn().mockName('guider ended');
             fixtureInstance.guiderRef.ended().subscribe(spyEnded);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -619,7 +622,7 @@ describe(`thyGuider`, () => {
             flush();
             fixtureOfDirective.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixtureOfDirective.detectChanges();
-            const spy = spyOn(managerService, 'removeStepTarget');
+            const spy = vi.spyOn(managerService, 'removeStepTarget').mockReturnValue(undefined);
             expect(spy).not.toHaveBeenCalled();
             fixtureInstanceOfDirective.show = false;
             fixtureOfDirective.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -659,8 +662,8 @@ describe(`thyGuider`, () => {
             fixtureOfDirective.detectChanges();
             guiderRef.active(2);
             flush();
-            const spy = routerSpy.navigateByUrl as jasmine.Spy;
-            const navArgs = spy.calls.first().args[0];
+            const spy = routerSpy.navigateByUrl as Mock;
+            const navArgs = (vi.mocked(spy).mock.calls[0] as any[])[0];
             const route = directiveGuiderSteps[2].route;
             expect(navArgs).toBe(route);
         }));

@@ -22,7 +22,8 @@ const DEFAULT_DURATION_TIME = 4500;
 export class ThyMessageTestComponent implements OnInit {
     messageService = coreInject(ThyMessageService);
 
-    @ViewChild('content') contentTemplate: TemplateRef<any>;
+    @ViewChild('content')
+    contentTemplate: TemplateRef<any>;
 
     config: ThyMessageConfig = {
         hostClass: 'test'
@@ -288,7 +289,7 @@ describe('ThyMessage', () => {
         expect(ref.config.duration).toBe(0);
         expect(overlayContainerElement.querySelector('.thy-message-container .thy-message-success')).toBeTruthy();
 
-        const closeSpy = jasmine.createSpy();
+        const closeSpy = vi.fn();
         ref.afterClosed().subscribe(() => {
             closeSpy();
         });

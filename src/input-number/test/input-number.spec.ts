@@ -80,17 +80,17 @@ class TestInputNumberComponent {
 
     showStepControls = false;
 
-    change = jasmine.createSpy('change callback');
+    change = vi.fn().mockName('change callback');
 
-    onFocus = jasmine.createSpy('focus callback');
+    onFocus = vi.fn().mockName('focus callback');
 
-    onBlur = jasmine.createSpy('blur callback');
+    onBlur = vi.fn().mockName('blur callback');
 
-    onSecondFocus = jasmine.createSpy('focus second callback');
+    onSecondFocus = vi.fn().mockName('focus second callback');
 
-    onSecondBlur = jasmine.createSpy('blur second callback');
+    onSecondBlur = vi.fn().mockName('blur second callback');
 
-    stepChange = jasmine.createSpy('arrow click callback');
+    stepChange = vi.fn().mockName('arrow click callback');
 }
 
 describe('input-number component', () => {
@@ -525,7 +525,7 @@ describe('input-number component', () => {
     it('should focus method work when focus input-number', fakeAsync(() => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        const onInputFocusSpy = spyOn(inputNumberComponentInstance.inputNumberComponent(), 'onInputFocus').and.callThrough();
+        const onInputFocusSpy = vi.spyOn(inputNumberComponentInstance.inputNumberComponent(), 'onInputFocus');
         const trigger = fixture.debugElement.query(By.css('.thy-input-number-first')).nativeElement;
         dispatchFakeEvent(trigger, 'focus');
 
@@ -545,7 +545,7 @@ describe('input-number component', () => {
         inputNumberComponentInstance.inputNumberComponent().thyDisabled = true;
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        const onInputFocusSpy = spyOn(inputNumberComponentInstance.inputNumberComponent(), 'onInputFocus').and.callThrough();
+        const onInputFocusSpy = vi.spyOn(inputNumberComponentInstance.inputNumberComponent(), 'onInputFocus');
         const trigger = fixture.debugElement.query(By.css('.thy-input-number-first')).nativeElement;
         dispatchFakeEvent(trigger, 'focus');
 
@@ -562,10 +562,14 @@ describe('input-number component', () => {
     it('should call blur and call __onBlurValidation when input-number blur and validateOn is blur', fakeAsync(() => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
-        const blurSpy = spyOn(
-            fixture.componentInstance.inputNumberComponent() as unknown as { __onBlurValidation: Function },
-            '__onBlurValidation'
-        );
+        const blurSpy = vi
+            .spyOn(
+                fixture.componentInstance.inputNumberComponent() as unknown as {
+                    __onBlurValidation: Function;
+                } as any,
+                '__onBlurValidation'
+            )
+            .mockReturnValue(undefined);
         const trigger = fixture.debugElement.query(By.css('.thy-input-number-first')).nativeElement;
         dispatchFakeEvent(trigger, 'focus');
         dispatchFakeEvent(inputNumberComponentInstance.inputNumberComponent().inputElement().nativeElement, 'focus');
@@ -584,10 +588,14 @@ describe('input-number component', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
-        const onBlurValidationSpy = spyOn(
-            fixture.componentInstance.inputNumberComponent() as unknown as { __onBlurValidation: Function },
-            '__onBlurValidation'
-        );
+        const onBlurValidationSpy = vi
+            .spyOn(
+                fixture.componentInstance.inputNumberComponent() as unknown as {
+                    __onBlurValidation: Function;
+                } as any,
+                '__onBlurValidation'
+            )
+            .mockReturnValue(undefined);
 
         dispatchFakeEvent(inputNumberComponentInstance.inputNumberComponent().inputElement().nativeElement, 'focus');
 
@@ -602,15 +610,16 @@ describe('input-number component', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 
-        const onBlurValidationSpy = spyOn(
-            fixture.componentInstance.inputNumberComponent() as unknown as { __onBlurValidation: Function },
-            '__onBlurValidation'
-        );
+        const onBlurValidationSpy = vi
+            .spyOn(
+                fixture.componentInstance.inputNumberComponent() as unknown as {
+                    __onBlurValidation: Function;
+                } as any,
+                '__onBlurValidation'
+            )
+            .mockReturnValue(undefined);
 
-        const inputAutoFocusSpy = spyOn(
-            inputNumberComponentInstance.inputNumberComponent().inputElement().nativeElement,
-            'focus'
-        ).and.callThrough();
+        const inputAutoFocusSpy = vi.spyOn(inputNumberComponentInstance.inputNumberComponent().inputElement().nativeElement, 'focus');
 
         const inputNumberTrigger = fixture.debugElement.query(By.css('.thy-input-number-first')).nativeElement;
         dispatchFakeEvent(inputNumberTrigger, 'focus');
@@ -757,7 +766,7 @@ describe('input-number component', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const component = inputNumberComponentInstance.inputNumberComponent();
-        const parserSpy = spyOn(component, 'parser');
+        const parserSpy = vi.spyOn(component, 'parser');
         component.onModelChange('123');
         expect(parserSpy).toHaveBeenCalledWith('123');
     });
@@ -766,8 +775,8 @@ describe('input-number component', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const component = inputNumberComponentInstance.inputNumberComponent();
-        const parserSpy = spyOn(component, 'parser').and.returnValue('123').and.callThrough();
-        const getCurrentValidValueSpy = spyOn(component, 'getCurrentValidValue');
+        const parserSpy = vi.spyOn(component, 'parser').mockReturnValue('123');
+        const getCurrentValidValueSpy = vi.spyOn(component, 'getCurrentValidValue').mockReturnValue(undefined);
         component.onModelChange('123');
         expect(parserSpy).toHaveBeenCalled();
         expect(getCurrentValidValueSpy).toHaveBeenCalledWith('123');
@@ -777,9 +786,9 @@ describe('input-number component', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const component = inputNumberComponentInstance.inputNumberComponent();
-        const getCurrentValidValueSpy = spyOn(component, 'getCurrentValidValue').and.returnValue('456');
-        const updateValidValueSpy = spyOn(component, 'updateValidValue').and.callThrough();
-        const changeFnSpy = spyOn(component, 'onChangeFn' as any);
+        const getCurrentValidValueSpy = vi.spyOn(component, 'getCurrentValidValue').mockReturnValue('456');
+        const updateValidValueSpy = vi.spyOn(component, 'updateValidValue');
+        const changeFnSpy = vi.spyOn(component, 'onChangeFn' as any).mockReturnValue(undefined);
         component.onModelChange('123');
         expect(getCurrentValidValueSpy).toHaveBeenCalled();
         expect(updateValidValueSpy).toHaveBeenCalledWith('456');
@@ -808,7 +817,7 @@ describe('input-number component', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         const component = inputNumberComponentInstance.inputNumberComponent();
-        const getCurrentValidValueSpy = spyOn(component, 'getCurrentValidValue');
+        const getCurrentValidValueSpy = vi.spyOn(component, 'getCurrentValidValue').mockReturnValue(undefined);
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
         tick();
@@ -818,7 +827,7 @@ describe('input-number component', () => {
         expect(component.validValue).toBe('');
     }));
 
-    xit('should show step controls default and support hidden step controls', () => {
+    it.skip('should show step controls default and support hidden step controls', () => {
         fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
         fixture.detectChanges();
 

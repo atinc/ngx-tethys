@@ -36,9 +36,11 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
     `
 })
 class PopoverBasicComponent {
-    @ViewChild('customTemplate') template: TemplateRef<any>;
+    @ViewChild('customTemplate')
+    template: TemplateRef<any>;
 
-    @ViewChild('trigger') trigger: TemplateRef<any>;
+    @ViewChild('trigger')
+    trigger: TemplateRef<any>;
 }
 
 @Directive({ selector: '[thyWithViewContainer]' })
@@ -127,9 +129,11 @@ export class PopoverManualClosureContentComponent {
     @ViewChild('btn2', { static: true })
     btn2!: HTMLElement;
 
-    @ViewChild('template1', { static: true }) template1!: TemplateRef<any>;
+    @ViewChild('template1', { static: true })
+    template1!: TemplateRef<any>;
 
-    @ViewChild('template2', { static: true }) template2!: TemplateRef<any>;
+    @ViewChild('template2', { static: true })
+    template2!: TemplateRef<any>;
 }
 
 @Component({
@@ -433,10 +437,10 @@ describe(`thyPopover`, () => {
             const contentObserver = TestBed.inject(ContentObserver);
             const observeSubject = new Subject<void>();
             let containerElementRef: ElementRef<HTMLElement> | null = null;
-            spyOn(contentObserver, 'observe').and.callFake((_containerElementRef: ElementRef<HTMLElement>) => {
+            vi.spyOn(contentObserver, 'observe').mockImplementation(((_containerElementRef: ElementRef<HTMLElement>) => {
                 containerElementRef = _containerElementRef;
                 return observeSubject;
-            });
+            }) as any);
 
             expect(containerElementRef).toBeFalsy();
             const popoverRef = popover.open(PopoverSimpleContentComponent, {
@@ -448,7 +452,7 @@ describe(`thyPopover`, () => {
             viewContainerFixture.detectChanges();
             expect(containerElementRef).toBeTruthy();
             expect(containerElementRef!.nativeElement.classList.contains('thy-popover-container')).toBeTruthy();
-            const spyUpdatePosition = spyOn(popoverRef, 'updatePosition');
+            const spyUpdatePosition = vi.spyOn(popoverRef, 'updatePosition').mockReturnValue(undefined);
             expect(spyUpdatePosition).not.toHaveBeenCalled();
             // Need mock content observe change because MutationObserver not patched by zone.js in fakeAsync
             // detail issue: https://github.com/angular/angular/issues/31695
@@ -688,7 +692,9 @@ describe(`thyPopover`, () => {
 
     describe('config', () => {
         const config = { hasBackdrop: false, outsideClosable: true };
-        const otherConfig: { panelClass: string[] } = { panelClass: [] };
+        const otherConfig: {
+            panelClass: string[];
+        } = { panelClass: [] };
 
         describe('has default config', () => {
             let popoverConfigFixture!: ComponentFixture<PopoverConfigComponent>;

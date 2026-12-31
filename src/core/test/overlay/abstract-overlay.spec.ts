@@ -66,7 +66,9 @@ class TestDialogConfig<TData = any> extends ThyAbstractOverlayConfig<TData> {
     imports: [CdkPortalOutlet]
 })
 export class TestDialogContainerComponent<TData = unknown> extends ThyAbstractOverlayContainer<TData> implements OnDestroy {
-    config!: ThyAbstractOverlayConfig<TData>;
+    config!: TestDialogConfig<TData>;
+
+    ariaLabelledBy?: string;
 
     animationOpeningDone!: Observable<AnimationEvent>;
 
@@ -206,7 +208,8 @@ class TestDialogBasicContentComponent {
 
     inputWithSetValue!: string;
 
-    @Input('inputWithSetAlias') set inputWithSet(value: string) {
+    @Input('inputWithSetAlias')
+    set inputWithSet(value: string) {
         this.inputWithSetValue = value;
     }
 }

@@ -184,8 +184,8 @@ describe('action-behavior', () => {
             expect(action.saving()).toEqual(false);
             let success = false;
             let result!: number;
-            const successSpy = jasmine.createSpy('success');
-            const errorSpy = jasmine.createSpy('error');
+            const successSpy = vi.fn().mockName('success');
+            const errorSpy = vi.fn().mockName('error');
             action
                 .execute(data => {
                     success = true;
@@ -215,8 +215,8 @@ describe('action-behavior', () => {
             });
             expect(action.saving()).toEqual(false);
             let error!: Error;
-            const successSpy = jasmine.createSpy('success');
-            const errorSpy = jasmine.createSpy('error');
+            const successSpy = vi.fn().mockName('success');
+            const errorSpy = vi.fn().mockName('error');
             action
                 .execute({
                     error: _error => {
@@ -247,8 +247,8 @@ describe('action-behavior', () => {
             });
             expect(action.saving()).toEqual(false);
             let error!: Error;
-            const successSpy = jasmine.createSpy('success');
-            const errorSpy = jasmine.createSpy('error');
+            const successSpy = vi.fn().mockName('success');
+            const errorSpy = vi.fn().mockName('error');
             action
                 .execute(undefined, _error => {
                     error = _error;

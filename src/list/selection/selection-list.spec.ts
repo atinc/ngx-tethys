@@ -50,7 +50,7 @@ describe('ThySelectionList without forms', () => {
         it('should emit a selectionChange event if an option got clicked', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            spyOn(fixture.componentInstance, 'onValueChange');
+            vi.spyOn(fixture.componentInstance, 'onValueChange').mockReturnValue(undefined);
 
             expect(fixture.componentInstance.onValueChange).toHaveBeenCalledTimes(0);
 
@@ -182,7 +182,7 @@ describe('ThySelectionList without forms', () => {
 
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const toggleOption = spyOn(fixture.componentInstance.thySelectionListComponent(), 'toggleOption');
+            const toggleOption = vi.spyOn(fixture.componentInstance.thySelectionListComponent(), 'toggleOption').mockReturnValue(undefined);
             expect(toggleOption).toHaveBeenCalledTimes(0);
             const options = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('thy-list-option'));
 
@@ -260,7 +260,7 @@ describe('ThySelectionList without forms', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             const selectionListIns = fixture.componentInstance.thySelectionListComponent();
-            spyOn(selectionListIns, 'clearActiveItem');
+            vi.spyOn(selectionListIns, 'clearActiveItem').mockReturnValue(undefined);
 
             const buttons = Array.from((fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('button'));
 
@@ -388,6 +388,8 @@ class SelectionListWithListOptionsComponent {
 class SelectionListWithListOptionsDefaultComponent {
     autoActiveFirstItem = false;
 
+    isMultipleSelectedMode: boolean | undefined;
+
     onValueChange(_change: ThySelectionListChange) {}
 }
 
@@ -409,9 +411,13 @@ class SelectionListWithListOptionsDefaultComponent {
     imports: [FormsModule, ThyListModule]
 })
 class SelectionListWithListOptionsByObjectTypeValueComponent {
-    @ViewChild(ThySelectionList, { static: true }) thySelectionListComponent: ThySelectionList;
+    @ViewChild(ThySelectionList, { static: true })
+    thySelectionListComponent: ThySelectionList;
 
-    selectedValue: { displayName: string; id: string };
+    selectedValue: {
+        displayName: string;
+        id: string;
+    };
 
     options = [
         {

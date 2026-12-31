@@ -13,7 +13,7 @@ import { ThySharedModule } from 'ngx-tethys/shared';
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveTrueViewComponent {
-    parentClick = jasmine.createSpy('thyStopPropagation callback');
+    parentClick = vi.fn().mockName('thyStopPropagation callback');
 }
 
 @Component({
@@ -25,7 +25,7 @@ class ThyStopPropagationDirectiveTrueViewComponent {
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveTrueComponent {
-    parentClick = jasmine.createSpy('thyStopPropagation callback');
+    parentClick = vi.fn().mockName('thyStopPropagation callback');
 }
 
 @Component({
@@ -37,7 +37,7 @@ class ThyStopPropagationDirectiveTrueComponent {
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveBooleanTrueComponent {
-    parentClick = jasmine.createSpy('thyStopPropagation callback');
+    parentClick = vi.fn().mockName('thyStopPropagation callback');
 }
 
 @Component({
@@ -49,7 +49,7 @@ class ThyStopPropagationDirectiveBooleanTrueComponent {
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveStringTrueComponent {
-    parentClick = jasmine.createSpy('thyStopPropagation callback');
+    parentClick = vi.fn().mockName('thyStopPropagation callback');
 }
 
 @Component({
@@ -61,7 +61,7 @@ class ThyStopPropagationDirectiveStringTrueComponent {
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveFalseComponent {
-    parentClick = jasmine.createSpy('thyStopPropagation callback');
+    parentClick = vi.fn().mockName('thyStopPropagation callback');
 }
 
 @Component({
@@ -73,7 +73,7 @@ class ThyStopPropagationDirectiveFalseComponent {
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveFalseViewComponent {
-    parentClick = jasmine.createSpy('thyStopPropagation callback');
+    parentClick = vi.fn().mockName('thyStopPropagation callback');
 }
 
 @Component({
@@ -85,7 +85,7 @@ class ThyStopPropagationDirectiveFalseViewComponent {
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveEventComponent {
-    parentClick = jasmine.createSpy('thyStopPropagation callback');
+    parentClick = vi.fn().mockName('thyStopPropagation callback');
 }
 
 @Component({
@@ -97,8 +97,8 @@ class ThyStopPropagationDirectiveEventComponent {
     imports: [ThySharedModule]
 })
 class ThyStopPropagationDirectiveValueIsEventNameComponent {
-    parentClick = jasmine.createSpy('thyStopPropagation click callback');
-    parentMouseOver = jasmine.createSpy('thyStopPropagation mouseover callback');
+    parentClick = vi.fn().mockName('thyStopPropagation click callback');
+    parentMouseOver = vi.fn().mockName('thyStopPropagation mouseover callback');
 }
 
 @Component({
@@ -111,7 +111,7 @@ class ThyStopPropagationDirectiveValueIsEventNameComponent {
 })
 class ThyStopPropagationDirectiveValueIsUndefinedComponent {
     isStopPropagation!: string | boolean;
-    parentClick = jasmine.createSpy('thyStopPropagation callback');
+    parentClick = vi.fn().mockName('thyStopPropagation callback');
 }
 
 @Component({
@@ -124,8 +124,8 @@ class ThyStopPropagationDirectiveValueIsUndefinedComponent {
 })
 class ThyStopPropagationDirectiveWithDynamicBindingComponent {
     stopPropagation!: string | boolean;
-    parentClick = jasmine.createSpy('thyStopPropagation click callback');
-    parentMouseover = jasmine.createSpy('thyStopPropagation mouseover callback');
+    parentClick = vi.fn().mockName('thyStopPropagation click callback');
+    parentMouseover = vi.fn().mockName('thyStopPropagation mouseover callback');
 }
 
 describe('thy-stop-propagation', () => {
@@ -401,7 +401,7 @@ describe('thy-stop-propagation', () => {
             fixture.detectChanges();
 
             const mouseoverEvent = new Event('mouseover');
-            spyOn(mouseoverEvent, 'stopPropagation').and.callThrough();
+            vi.spyOn(mouseoverEvent, 'stopPropagation');
             dispatchEvent(childElement.nativeElement, mouseoverEvent);
 
             expect(mouseoverEvent.stopPropagation).toHaveBeenCalled();

@@ -208,7 +208,12 @@ describe('ThyDatePickerComponent', () => {
 
         it('should get the correct preset value when time passes', fakeAsync(() => {
             const currentDate = new Date('2023-07-01');
-            jasmine.clock().mockDate(currentDate);
+            // fakeAsync replaces Date with Zone's FakeDate, so vi.setSystemTime alone does not
+            // change the clock that tick() advances.
+            const fakeAsyncZone = Zone.current.get('FakeAsyncTestZoneSpec') as {
+                setFakeBaseSystemTime(time: number): void;
+            };
+            fakeAsyncZone.setFakeBaseSystemTime(currentDate.getTime());
             assertPresets('2023-07-01');
 
             tick(24 * 60 * 60 * 1000);
@@ -278,7 +283,7 @@ describe('ThyDatePickerComponent', () => {
         it('should call onFocus methods when focus', fakeAsync(() => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const focusSpy = spyOn<any>(fixture.componentInstance.datePicker(), 'onFocus').and.callThrough();
+            const focusSpy = vi.spyOn(fixture.componentInstance.datePicker(), 'onFocus');
             const dataPickerElement = fixture.debugElement.query(By.directive(ThyDatePicker)).nativeElement;
             dispatchFakeEvent(dataPickerElement, 'focus');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -290,7 +295,7 @@ describe('ThyDatePickerComponent', () => {
         it('should call onBlur methods when blur', fakeAsync(() => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const blurSpy = spyOn<any>(fixture.componentInstance.datePicker(), 'onBlur').and.callThrough();
+            const blurSpy = vi.spyOn(fixture.componentInstance.datePicker(), 'onBlur');
             const datePickerElement = fixture.debugElement.query(By.directive(ThyDatePicker)).nativeElement;
             dispatchFakeEvent(datePickerElement, 'blur');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -303,7 +308,7 @@ describe('ThyDatePickerComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
-            const blurSpy = spyOn<any>(fixture.componentInstance.datePicker(), 'onTouchedFn');
+            const blurSpy = vi.spyOn(fixture.componentInstance.datePicker() as any, 'onTouchedFn').mockReturnValue(undefined);
             const trigger = fixture.debugElement.query(By.css('input')).nativeElement;
             fixture.componentInstance.datePicker().onBlur({ relatedTarget: trigger } as FocusEvent);
 
@@ -356,7 +361,7 @@ describe('ThyDatePickerComponent', () => {
             expect(fixtureInstance.thyValue).toBe(initial);
             expect(debugElement.query(clearBtnSelector)).toBeDefined();
 
-            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             debugElement.query(clearBtnSelector).nativeElement.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -548,7 +553,7 @@ describe('ThyDatePickerComponent', () => {
         }));
 
         it('should support thyOpenChange', () => {
-            const thyOpenChange = spyOn(fixtureInstance, 'thyOpenChange');
+            const thyOpenChange = vi.spyOn(fixtureInstance, 'thyOpenChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
@@ -564,7 +569,7 @@ describe('ThyDatePickerComponent', () => {
         });
 
         it('should not emit thyOpenChange when thyOpen is false and input is clicked', () => {
-            const thyOpenChange = spyOn(fixtureInstance, 'thyOpenChange');
+            const thyOpenChange = vi.spyOn(fixtureInstance, 'thyOpenChange').mockReturnValue(undefined);
             fixtureInstance.useSuite = 2;
             fixtureInstance.thyOpen = false;
 
@@ -608,8 +613,8 @@ describe('ThyDatePickerComponent', () => {
 
         it('should support thyOnChange', fakeAsync(() => {
             fixtureInstance.thyValue = new Date('2018-11-11');
-            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
-            const thyOnCalendarChange = spyOn(fixtureInstance, 'thyOnCalendarChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
+            const thyOnCalendarChange = vi.spyOn(fixtureInstance, 'thyOnCalendarChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
@@ -629,14 +634,14 @@ describe('ThyDatePickerComponent', () => {
             fixture.detectChanges();
             expect(thyOnChange).toHaveBeenCalled();
             expect(thyOnCalendarChange).not.toHaveBeenCalled();
-            const result = (thyOnChange.calls.allArgs()[0] as number[])[0];
+            const result = (vi.mocked(thyOnChange).mock.calls[0] as number[])[0];
             expect(fromUnixTime(result).getDate()).toBe(+cellText);
         }));
 
         it('should support clear', fakeAsync(() => {
             fixtureInstance.thyValue = new Date('2018-11-11');
             fixtureInstance.thyShowTime = true;
-            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
@@ -663,7 +668,7 @@ describe('ThyDatePickerComponent', () => {
             fixture.detectChanges();
 
             fixtureInstance.thyValue = new Date('2018-11-11');
-            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             fixtureInstance.thyShowTime = true;
             fixtureInstance.datePicker().setTimePickerState(true);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -685,7 +690,7 @@ describe('ThyDatePickerComponent', () => {
         }));
 
         it('should support thyDateChange', fakeAsync(() => {
-            const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            const thyDateChange = vi.spyOn(fixtureInstance, 'thyDateChange').mockReturnValue(undefined);
             const datePresets = shortcutDatePresets();
             const dateValue = new TinyDate(datePresets[0].value).getUnixTime();
             const triggerPreset = Object.assign(datePresets[0], { value: dateValue, disabled: false });
@@ -709,7 +714,7 @@ describe('ThyDatePickerComponent', () => {
 
         it('should support thyDateChange without triggerPreset when manual', fakeAsync(() => {
             fixtureInstance.thyValue = new Date('2018-11-11');
-            const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            const thyDateChange = vi.spyOn(fixtureInstance, 'thyDateChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -722,7 +727,7 @@ describe('ThyDatePickerComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyDateChange).toHaveBeenCalled();
-            const result = thyDateChange.calls.allArgs()[0][0];
+            const result = (vi.mocked(thyDateChange).mock.calls[0] as any[])[0];
 
             expect(result.value instanceof TinyDate).toBe(true);
             expect(result.value.getDate()).toBe(+cellText);
@@ -730,7 +735,7 @@ describe('ThyDatePickerComponent', () => {
         }));
 
         it('should support thyTimestampPrecision to milliseconds', fakeAsync(() => {
-            const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            const thyDateChange = vi.spyOn(fixtureInstance, 'thyDateChange').mockReturnValue(undefined);
             fixtureInstance.thyTimestampPrecision = 'milliseconds';
             const datePresets = shortcutDatePresets();
             const triggerPreset = Object.assign(datePresets[0], { value: new TinyDate(datePresets[0].value).getTime(), disabled: false });
@@ -1001,7 +1006,7 @@ describe('ThyDatePickerComponent', () => {
             flush();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             openPickerByClickTrigger();
             dispatchMouseEvent(getSelectedDayCell(), 'click');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -1079,7 +1084,7 @@ describe('ThyDatePickerComponent', () => {
 
             const minuteText = format(new TinyDate(date * 1000).startOfDay().nativeDate, 'yyyy-MM-dd HH:mm');
             expect(getPickerTrigger().value).toBe(minuteText);
-            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             commitPickerInput(`${minuteText.replace(/-(\d{2})-/, '-13-')}:30`);
 
             const expectedText = `${minuteText}:30`;
@@ -1106,7 +1111,7 @@ describe('ThyDatePickerComponent', () => {
             const shown = getPickerTrigger().value;
             expect(shown).toBe(format(new Date(date * 1000), 'yyyy-MM-dd HH:mm:ss'));
 
-            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             const datePart = shown.slice(0, 10);
             commitPickerInput(`${datePart} 11:00x`);
 
@@ -1133,7 +1138,7 @@ describe('ThyDatePickerComponent', () => {
             const shown = getPickerTrigger().value;
             const [datePart, timePart] = shown.split(' ');
             const [, minutes, seconds] = timePart.split(':');
-            spyOn(fixtureInstance, 'thyOnChange');
+            vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
 
             commitPickerInput(`${datePart} 15:${minutes}:99`);
             expect(getPickerTrigger().value).toBe(`${datePart} 15:${minutes}:${seconds}`);
@@ -1175,7 +1180,7 @@ describe('ThyDatePickerComponent', () => {
 
             const shown = getPickerTrigger().value;
             expect(shown).toBe(new TinyDate(date * 1000).format(formatValue));
-            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             const next = shown.replace(/\d{2}:\d{2}$/, '11:00');
             commitPickerInput(next);
 
@@ -1216,7 +1221,7 @@ describe('ThyDatePickerComponent', () => {
             flush();
             openPickerByClickTrigger();
 
-            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             dispatchMouseEvent(getSelectedDayCell(), 'click');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -1292,7 +1297,7 @@ describe('ThyDatePickerComponent', () => {
 
             const timeFields = () =>
                 overlayContainerElement.querySelectorAll('calendar-footer .thy-time-picker-field') as NodeListOf<HTMLInputElement>;
-            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             timeFields()[2].value = '30';
             dispatchFakeEvent(timeFields()[2], 'change');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -1333,7 +1338,10 @@ describe('ThyDatePickerComponent', () => {
             flush();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const result = thyOnChange.calls.mostRecent().args[0] as { date: number; with_time: number };
+            const result = (vi.mocked(thyOnChange).mock.lastCall as any[])[0] as {
+                date: number;
+                with_time: number;
+            };
             const saved = new TinyDate(result.date * 1000);
             expect(saved.getHours()).toBe(11);
             expect(saved.getMinutes()).toBe(22);
@@ -1342,7 +1350,7 @@ describe('ThyDatePickerComponent', () => {
         }));
 
         it('should save second precision after focusing empty seconds', fakeAsync(() => {
-            spyOn(Date, 'now').and.returnValue(new Date('2024-06-01 08:09:07').getTime());
+            vi.spyOn(Date, 'now').mockReturnValue(new Date('2024-06-01 08:09:07').getTime());
             const initial = new Date('2018-11-11 11:22:00');
             fixtureInstance.thyValue = { date: new TinyDate(initial).getUnixTime(), with_time: 1 } as DateEntry;
             fixtureInstance.thyShowTime = true;
@@ -1362,7 +1370,7 @@ describe('ThyDatePickerComponent', () => {
                 overlayContainerElement.querySelectorAll('calendar-footer .thy-time-picker-field') as NodeListOf<HTMLInputElement>;
             expect(timeFields()[2].value).toBe('');
 
-            const thyOnChange = spyOn(fixtureInstance, 'thyOnChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             dispatchFakeEvent(timeFields()[2], 'focus');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -1383,7 +1391,10 @@ describe('ThyDatePickerComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
 
-            const result = thyOnChange.calls.mostRecent().args[0] as { date: number; with_time: number };
+            const result = (vi.mocked(thyOnChange).mock.lastCall as any[])[0] as {
+                date: number;
+                with_time: number;
+            };
             const saved = new TinyDate(result.date * 1000);
             expect(saved.getHours()).toBe(11);
             expect(saved.getMinutes()).toBe(22);
@@ -1420,7 +1431,7 @@ describe('ThyDatePickerComponent', () => {
         }));
 
         it('should support thyOnPanelChange', fakeAsync(() => {
-            spyOn(fixtureInstance, 'thyOnPanelChange');
+            vi.spyOn(fixtureInstance, 'thyOnPanelChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -1436,7 +1447,7 @@ describe('ThyDatePickerComponent', () => {
         }));
 
         it('should support thyOnOk', fakeAsync(() => {
-            spyOn(fixtureInstance, 'thyOnOk');
+            vi.spyOn(fixtureInstance, 'thyOnOk').mockReturnValue(undefined);
             const date = new Date('2018-11-11 11:22:33');
             fixtureInstance.thyValue = new Date('2018-11-11 11:22:33');
             fixtureInstance.thyShowTime = true;
@@ -1665,7 +1676,7 @@ describe('ThyDatePickerComponent', () => {
             const confirmButton = getConfirmButton();
             expect(confirmButton.hasAttribute('disabled')).toBe(options.disabled);
 
-            const onOkSpy = spyOn(fixtureInstance, 'thyOnOk');
+            const onOkSpy = vi.spyOn(fixtureInstance, 'thyOnOk').mockReturnValue(undefined);
             dispatchMouseEvent(confirmButton, 'click');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -1682,7 +1693,7 @@ describe('ThyDatePickerComponent', () => {
             fixtureInstance.thyShowTime = true;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const onChange = spyOn(fixtureInstance, 'thyOnChange');
+            const onChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             openPickerByClickTrigger();
             const input = getPickerTrigger();
             input.value = '2023-11-01 08:00';
@@ -1710,7 +1721,7 @@ describe('ThyDatePickerComponent', () => {
         it('should fix input date to format date', fakeAsync(() => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const onChange = spyOn(fixtureInstance, 'thyOnChange');
+            const onChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             fixtureInstance.thyFormat = 'yyyy年MM月dd hh时mm分ss秒';
             fixtureInstance.thyShowTime = true;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -1740,7 +1751,7 @@ describe('ThyDatePickerComponent', () => {
             fixtureInstance.thyShowTime = false;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const onChange = spyOn(fixtureInstance, 'thyOnChange');
+            const onChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             openPickerByClickTrigger();
             const input = getPickerTrigger();
             input.value = '2023-11-01 08:00';
@@ -1762,7 +1773,7 @@ describe('ThyDatePickerComponent', () => {
             fixtureInstance.thyValue = { date: new Date(), with_time: 0 };
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
-            const onChange = spyOn(fixtureInstance, 'thyOnChange');
+            const onChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             openPickerByClickTrigger();
             const input = getPickerTrigger();
             input.value = '2023-11-01 08:00';
@@ -1857,7 +1868,7 @@ describe('ThyDatePickerComponent', () => {
         }));
 
         it('should limit date by thyMinDate、thyMaxDate and thyDisabledDate', fakeAsync(() => {
-            const onChange = spyOn(fixtureInstance, 'thyOnChange');
+            const onChange = vi.spyOn(fixtureInstance, 'thyOnChange').mockReturnValue(undefined);
             fixtureInstance.thyMinDate = new Date('2023-01-02 12:00');
             fixtureInstance.thyValue = null;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -2052,10 +2063,10 @@ class ThyTestDatePickerComponent {
     thyTimestampPrecision = 'seconds';
     thyMinDate!: Date | number;
     thyMaxDate!: Date | number;
-    thyOnChange(): void {}
+    thyOnChange(_event?: unknown): void {}
     thyOnCalendarChange(): void {}
     thyOpenChange(): void {}
-    thyDateChange(): void {}
+    thyDateChange(_event?: unknown): void {}
     thyOnPanelChange(): void {}
     thyTimeZone!: string;
 

@@ -122,7 +122,7 @@ describe('TestDateCarouselComponent', () => {
         }));
 
         it('should ndModelChange call', fakeAsync(() => {
-            const spy = spyOn(fixtureInstance, 'modelValueChange');
+            const spy = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             fixtureInstance.advancedSelectedValue = {
                 begin: new TinyDate('2022-04-01'),
                 dateGranularity: 'quarter',
@@ -337,5 +337,5 @@ class TestDateCarouselComponent {
         dateGranularity: undefined
     };
     activeDate!: TinyDate;
-    modelValueChange(): void {}
+    modelValueChange(_event?: unknown): void {}
 }

@@ -164,7 +164,7 @@ describe('ThyRangePickerComponent', () => {
 
         function assertAccordingToMinAndMaxDate(minDate: Date, maxDate: Date, expectValue: string) {
             // thyMinDate/thyMaxDate supports not only Date but also number
-            fixtureInstance.thyMinDate = minDate as Date;
+            fixtureInstance.thyMinDate = minDate as unknown as Date;
             fixtureInstance.thyMaxDate = maxDate.getTime() as number;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -276,7 +276,7 @@ describe('ThyRangePickerComponent', () => {
             expect(fixtureInstance.modelValue).toBe(initial);
             expect(debugElement.query(clearBtnSelector)).toBeDefined();
 
-            const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             debugElement.query(clearBtnSelector).nativeElement.click();
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -390,7 +390,7 @@ describe('ThyRangePickerComponent', () => {
         });
 
         it('should support thyOpenChange', fakeAsync(() => {
-            const thyOpenChange = spyOn(fixtureInstance, 'thyOpenChange');
+            const thyOpenChange = vi.spyOn(fixtureInstance, 'thyOpenChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             dispatchMouseEvent(getPickerTriggerWrapper(), 'click');
@@ -444,7 +444,7 @@ describe('ThyRangePickerComponent', () => {
                     value: [new Date('2022-01-29').getTime(), new Date('2022-02-8').getTime()]
                 }
             ];
-            const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -469,7 +469,7 @@ describe('ThyRangePickerComponent', () => {
             fixtureInstance.thyTimestampPrecision = 'milliseconds';
             const rangePresets = shortcutRangesPresets();
             const triggerPreset = Object.assign(rangePresets[0], { disabled: false });
-            const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            const thyDateChange = vi.spyOn(fixtureInstance, 'thyDateChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -544,7 +544,7 @@ describe('ThyRangePickerComponent', () => {
         }));
 
         it('should support thyOnCalendarChange', fakeAsync(() => {
-            const thyOnCalendarChange = spyOn(fixtureInstance, 'thyOnCalendarChange');
+            const thyOnCalendarChange = vi.spyOn(fixtureInstance, 'thyOnCalendarChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -557,7 +557,7 @@ describe('ThyRangePickerComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnCalendarChange).toHaveBeenCalled();
-            let result = (thyOnCalendarChange.calls.allArgs()[0] as Date[][])[0];
+            let result = (vi.mocked(thyOnCalendarChange).mock.calls[0] as Date[][])[0];
             expect((result[0] as Date).getDate()).toBe(+leftText);
             const right = getFirstCell('right');
             const rightText = right.textContent.trim();
@@ -568,13 +568,13 @@ describe('ThyRangePickerComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnCalendarChange).toHaveBeenCalled();
-            result = (thyOnCalendarChange.calls.allArgs()[1] as Date[][])[0];
+            result = (vi.mocked(thyOnCalendarChange).mock.calls[1] as Date[][])[0];
             expect((result[0] as Date).getDate()).toBe(+leftText);
             expect((result[1] as Date).getDate()).toBe(+rightText);
         }));
 
         it('should first date is startOfDay,last date is endOfDay', fakeAsync(() => {
-            const thyOnCalendarChange = spyOn(fixtureInstance, 'thyOnCalendarChange');
+            const thyOnCalendarChange = vi.spyOn(fixtureInstance, 'thyOnCalendarChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -586,7 +586,7 @@ describe('ThyRangePickerComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnCalendarChange).toHaveBeenCalled();
-            let result = (thyOnCalendarChange.calls.allArgs()[0] as Date[][])[0];
+            let result = (vi.mocked(thyOnCalendarChange).mock.calls[0] as Date[][])[0];
             expect(result[0]).toEqual(startOfDay(result[0]));
 
             const right = getFirstCell('right');
@@ -597,13 +597,13 @@ describe('ThyRangePickerComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnCalendarChange).toHaveBeenCalled();
-            result = (thyOnCalendarChange.calls.allArgs()[1] as Date[][])[0];
+            result = (vi.mocked(thyOnCalendarChange).mock.calls[1] as Date[][])[0];
             expect(result[1]).toEqual(endOfDay(result[1]));
         }));
 
         it('should support thyOnChange', fakeAsync(() => {
             fixtureInstance.modelValue = { begin: new Date('2018-11-11'), end: new Date('2018-11-11') };
-            const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -625,7 +625,7 @@ describe('ThyRangePickerComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyOnChange).toHaveBeenCalled();
-            const result = (thyOnChange.calls.allArgs()[0] as ThyDateRangeEntry[])[0];
+            const result = (vi.mocked(thyOnChange).mock.calls[0] as ThyDateRangeEntry[])[0];
             expect(fromUnixTime(result.begin as number).getDate()).toBe(+leftText);
             expect(fromUnixTime(result.end as number).getDate()).toBe(+rightText);
         }));
@@ -877,7 +877,7 @@ describe('ThyRangePickerComponent', () => {
         }));
 
         it('should select advanced year', fakeAsync(() => {
-            const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -898,7 +898,7 @@ describe('ThyRangePickerComponent', () => {
         }));
 
         it('should select advanced quarter', fakeAsync(() => {
-            const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -921,7 +921,7 @@ describe('ThyRangePickerComponent', () => {
         }));
 
         it('should select advanced month', fakeAsync(() => {
-            const thyOnChange = spyOn(fixtureInstance, 'modelValueChange');
+            const thyOnChange = vi.spyOn(fixtureInstance, 'modelValueChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -1009,7 +1009,7 @@ describe('ThyRangePickerComponent', () => {
         }));
 
         it('should thyDateChange trigger twice', fakeAsync(() => {
-            const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            const thyDateChange = vi.spyOn(fixtureInstance, 'thyDateChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             openPickerByClickTrigger();
@@ -1093,7 +1093,7 @@ describe('ThyRangePickerComponent', () => {
         }));
 
         it('should thyDateChange trigger twice by year mode', fakeAsync(() => {
-            const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            const thyDateChange = vi.spyOn(fixtureInstance, 'thyDateChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyMode = 'year';
@@ -1117,14 +1117,14 @@ describe('ThyRangePickerComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyDateChange).toHaveBeenCalled();
-            const result = (thyDateChange.calls.allArgs()[0] as any[])[0];
+            const result = (vi.mocked(thyDateChange).mock.calls[0] as any[])[0];
             expect(thyDateChange).toHaveBeenCalledWith({
                 value: [result.value[0].startOfYear(), result.value[1].endOfYear()]
             });
         }));
 
         it('should thyDateChange trigger twice by quarter mode', fakeAsync(() => {
-            const thyDateChange = spyOn(fixtureInstance, 'thyDateChange');
+            const thyDateChange = vi.spyOn(fixtureInstance, 'thyDateChange').mockReturnValue(undefined);
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             fixtureInstance.thyMode = 'quarter';
@@ -1148,7 +1148,7 @@ describe('ThyRangePickerComponent', () => {
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
             expect(thyDateChange).toHaveBeenCalled();
-            const result = (thyDateChange.calls.allArgs()[0] as any[])[0];
+            const result = (vi.mocked(thyDateChange).mock.calls[0] as any[])[0];
 
             expect(thyDateChange).toHaveBeenCalledWith({
                 value: [result.value[0].startOfQuarter(), result.value[1].endOfQuarter()]
@@ -1287,9 +1287,9 @@ class ThyTestRangePickerComponent {
     flexibleDateRange!: ThyDateRangeEntry;
     thySeparator = ' ~ ';
     thyOpenChange(): void {}
-    modelValueChange(): void {}
+    modelValueChange(_event?: unknown): void {}
     thyOnPanelChange(): void {}
     thyOnCalendarChange(): void {}
     thyOnOk(): void {}
-    thyDateChange(): void {}
+    thyDateChange(_event?: unknown): void {}
 }

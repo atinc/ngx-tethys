@@ -75,9 +75,9 @@ class ThyDemoColorPickerComponent {
 
     change(color: string) {}
 
-    panelOpen() {}
+    panelOpen(_event?: unknown) {}
 
-    panelClose() {}
+    panelClose(_event?: unknown) {}
 
     defaultPanelColorChange = (color: string) => {
         this.defaultPanelColor = color;
@@ -254,7 +254,7 @@ describe(`color-picker`, () => {
         it('should ignore a palette choice after the open color picker is disabled', fakeAsync(() => {
             openDefaultPanel();
             const picker = colorPickerDebugElement.componentInstance.colorPicker();
-            const change = spyOn(picker, 'onChangeFn');
+            const change = vi.spyOn(picker, 'onChangeFn').mockReturnValue(undefined);
             fixtureInstance.disabled = true;
             fixture.detectChanges();
 
@@ -380,7 +380,7 @@ describe(`color-picker`, () => {
 
         it('should model change', fakeAsync(() => {
             openDefaultPanel();
-            const change = spyOn(colorPickerDebugElement.componentInstance.colorPicker(), 'onChangeFn');
+            const change = vi.spyOn(colorPickerDebugElement.componentInstance.colorPicker(), 'onChangeFn').mockReturnValue(undefined);
 
             colorPickerDebugElement.componentInstance.colorPicker().onModelChange('#ffffff');
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
@@ -390,7 +390,7 @@ describe(`color-picker`, () => {
         }));
 
         it('should dispatch thyPanelOpen', fakeAsync(() => {
-            const panelOpen = jasmine.createSpy('panel open');
+            const panelOpen = vi.fn().mockName('panel open');
             fixture.componentInstance.panelOpen = panelOpen;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -402,7 +402,7 @@ describe(`color-picker`, () => {
         }));
 
         it('should dispatch thyPanelClose', fakeAsync(() => {
-            const panelClose = jasmine.createSpy('panel close');
+            const panelClose = vi.fn().mockName('panel close');
             fixture.componentInstance.panelClose = panelClose;
             fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
             fixture.detectChanges();
@@ -474,7 +474,7 @@ describe('color-default-panel', () => {
     let fixtureInstance!: ThyDemoColorDefaultPanelComponent;
     let overlayContainer!: OverlayContainer;
     let overlayContainerElement!: HTMLElement;
-    const closeCallback = jasmine.createSpy('popover close');
+    const closeCallback = vi.fn().mockName('popover close');
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -702,7 +702,11 @@ describe(`for touch usage`, () => {
     let fixture!: ComponentFixture<ThyDemoColorPickerComponent>;
     let overlayContainer!: OverlayContainer;
     let overlayContainerElement!: HTMLElement;
-    let platform: { IOS: boolean; isBrowser: boolean; ANDROID: boolean };
+    let platform: {
+        IOS: boolean;
+        isBrowser: boolean;
+        ANDROID: boolean;
+    };
     let buttonElement!: HTMLElement;
 
     beforeEach(() => {
