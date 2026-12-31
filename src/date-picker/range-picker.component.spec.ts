@@ -94,8 +94,11 @@ describe('ThyRangePickerComponent', () => {
         overlayContainerElement = oc.getContainerElement();
     }));
 
+    const defaultLocale = TinyDate.getDefaultLocale().locale;
+
     afterEach(() => {
         overlayContainer.ngOnDestroy();
+        TinyDate.setDefaultLocale(defaultLocale);
     });
 
     describe('get correct shortcut value', () => {

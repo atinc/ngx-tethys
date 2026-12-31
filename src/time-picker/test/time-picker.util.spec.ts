@@ -1,8 +1,12 @@
 import { isValidLimit, setTime } from 'ngx-tethys/time-picker';
-import { startOfDay, TinyDate } from 'ngx-tethys/util';
+import { DEFAULT_TIMEZONE, TinyDate } from 'ngx-tethys/util';
 import { Time, TimePickerComponentState } from '../inner/inner-time-picker.class';
 
 describe('ThyTimePickerUtil', () => {
+    beforeEach(() => {
+        TinyDate.setDefaultTimeZone(DEFAULT_TIMEZONE);
+    });
+
     describe('utils function test', () => {
         describe('isValidLimit', () => {
             it('min false', () => {
@@ -25,7 +29,7 @@ describe('ThyTimePickerUtil', () => {
         describe('setTime', () => {
             it('return value', () => {
                 const opts = {} as Time;
-                expect(setTime(null, opts).toString()).toEqual(new TinyDate(startOfDay(new Date())).nativeDate.toString());
+                expect(setTime(null, opts).toString()).toEqual(new TinyDate(undefined).startOfDay().nativeDate.toString());
             });
 
             it('return date with 2013-11-05 11:05:02', () => {
@@ -36,7 +40,7 @@ describe('ThyTimePickerUtil', () => {
                     seconds: 2,
                     isPM: false
                 } as Time;
-                expect(setTime(date, opts)).toEqual(new Date(2013, 10, 5, 11, 5, 2, date.getMilliseconds()));
+                expect(setTime(date, opts)).toEqual(new Date('2013-11-05T11:05:02+08:00'));
             });
 
             it('return date with 2013-11-05 23:05:02', () => {
@@ -47,7 +51,7 @@ describe('ThyTimePickerUtil', () => {
                     seconds: 2,
                     isPM: true
                 } as Time;
-                expect(setTime(date, opts)).toEqual(new Date(2013, 10, 5, 23, 5, 2, date.getMilliseconds()));
+                expect(setTime(date, opts)).toEqual(new Date('2013-11-05T23:05:02+08:00'));
             });
         });
     });
