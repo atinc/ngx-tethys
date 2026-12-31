@@ -62,6 +62,27 @@ thy-docgeni-home {
         text-decoration: none !important;
     }
 
+    // Docgeni's global `a:visited` color rule has higher specificity than Tethys button classes,
+    // which can make link-based primary buttons lose their text color after the link is visited.
+    a.thy-btn.btn-primary,
+    a.thy-btn.btn-primary:visited,
+    a.thy-btn.btn-primary:hover,
+    a.thy-btn.btn-primary:focus,
+    a.thy-btn.btn-primary:active {
+        color: #fff !important;
+    }
+
+    a.thy-btn.btn-outline-default,
+    a.thy-btn.btn-outline-default:visited {
+        color: var(--home-text-secondary) !important;
+    }
+
+    a.thy-btn.btn-outline-default:hover,
+    a.thy-btn.btn-outline-default:focus,
+    a.thy-btn.btn-outline-default:active {
+        color: var(--home-primary) !important;
+    }
+
     a:focus-visible,
     button:focus-visible {
         outline: 2px solid var(--home-primary);
