@@ -9,20 +9,20 @@ import { provideAnimations } from '@angular/platform-browser/animations';
     selector: 'thy-demo-stepper',
     template: `
         <thy-stepper [thySelectedIndex]="selectedIndex" [thySelected]="selectedStep" [thyShowStepHeader]="showStepHeader">
-            <thy-step label="第一步" [thyIcon]="icon">
+            <thy-step thyLabel="第一步" [thyIcon]="icon">
                 <div class="demo-stepper-body first-step">
                     <button thyButton="primary">下一步</button>
                     <p>This is first description.</p>
                 </div>
             </thy-step>
-            <thy-step label="第二步" #step2>
+            <thy-step thyLabel="第二步" #step2>
                 <div class="demo-stepper-body second-step">
                     <button thyButton="primary">下一步</button>
                     <a thyButton="default" thyAppearance="link">上一步</a>
                     <p>This is second description.</p>
                 </div>
             </thy-step>
-            <thy-step label="第三步">
+            <thy-step thyLabel="第三步">
                 <div class="demo-stepper-body third-step">
                     <a thyButton="default" thyAppearance="link">上一步</a>
                     <p>This is third description.</p>
@@ -128,5 +128,61 @@ describe('ThyStepper', () => {
 
             expect(stepCompletedIcon.nativeElement.classList.contains('thy-icon-check-circle-fill')).toBeTruthy();
         });
+
+        it('should render thyLabel on step header', () => {
+            const labels = fixture.debugElement.queryAll(By.css('.thy-step-label')).map(item => item.nativeElement.textContent.trim());
+            expect(labels).toEqual(['第一步', '第二步', '第三步']);
+        });
+    });
+
+    describe('deprecated label', () => {
+        it('should still render deprecated label on step header', () => {
+            const deprecatedFixture = TestBed.createComponent(ThyDemoStepperDeprecatedLabelComponent);
+            deprecatedFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            deprecatedFixture.detectChanges();
+            const labels = deprecatedFixture.debugElement
+                .queryAll(By.css('.thy-step-label'))
+                .map(item => item.nativeElement.textContent.trim());
+            expect(labels).toEqual(['旧第一步', '旧第二步']);
+        });
+
+        it('should prefer thyLabel when both label and thyLabel are set', () => {
+            const preferredFixture = TestBed.createComponent(ThyDemoStepperPreferredLabelComponent);
+            preferredFixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+            preferredFixture.detectChanges();
+            const labels = preferredFixture.debugElement
+                .queryAll(By.css('.thy-step-label'))
+                .map(item => item.nativeElement.textContent.trim());
+            expect(labels).toEqual(['新标签']);
+        });
     });
 });
+
+@Component({
+    selector: 'thy-demo-stepper-deprecated-label',
+    template: `
+        <thy-stepper>
+            <thy-step label="旧第一步">
+                <div class="demo-stepper-body">旧第一步内容</div>
+            </thy-step>
+            <thy-step label="旧第二步">
+                <div class="demo-stepper-body">旧第二步内容</div>
+            </thy-step>
+        </thy-stepper>
+    `,
+    imports: [ThyStepper, ThyStep]
+})
+class ThyDemoStepperDeprecatedLabelComponent {}
+
+@Component({
+    selector: 'thy-demo-stepper-preferred-label',
+    template: `
+        <thy-stepper>
+            <thy-step label="旧标签" thyLabel="新标签">
+                <div class="demo-stepper-body">内容</div>
+            </thy-step>
+        </thy-stepper>
+    `,
+    imports: [ThyStepper, ThyStep]
+})
+class ThyDemoStepperPreferredLabelComponent {}
